@@ -78,7 +78,7 @@ export function getStageList(
 
         return 0;
       })
-      // 诡异行商区域特殊排序 - 第二优先级
+      // 诡意行商区域特殊排序 - 第二优先级
       .sort((a, b) => {
         const isEvA = a.id.includes("_ev_");
         const isEvB = b.id.includes("_ev_");

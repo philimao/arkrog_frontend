@@ -5,8 +5,8 @@ import ModalTemplate from "~/components/Modal";
 const STORAGE_KEY = "blackflowmap-update-announcement";
 
 const announcement = {
-  id: "update-2026.11.09",
-  title: "更新公告 - 2026.11.09",
+  id: "update-2026.12.06",
+  title: "更新公告 - 2026.12.06",
   sections: [
     {
       title: "功能",
@@ -14,13 +14,14 @@ const announcement = {
     },
     {
       title: "优化",
-      items: [
-        "优化未知节点的可能出现节点列表，调整节点的显示顺序",
-      ],
+      items: [],
     },
     {
       title: "修复",
-      items: [],
+      items: [
+        "修正5层诡意行商显示范围",
+        "修正部分文本"
+      ],
     },
   ],
 };

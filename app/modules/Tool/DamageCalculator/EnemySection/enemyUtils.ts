@@ -116,7 +116,7 @@ const isDuel = (args: string[], i: number) => i > 1 && i < 5 && args[1] === "due
 // 不期而遇
 const isIncident = (args: string[]) => args[1] === "t" || args[2] === "t";
 
-// 诡异行商
+// 诡意行商
 const isShop = (args: string[]) => args[1] === "ev";
 
 // 指点迷津 fs为渡劫，dv为分明
@@ -248,7 +248,7 @@ export function getNavOfZone(rogueKey: RogueKey, zones: Record<string, ZoneOfRog
     },
     {
       id: "zone_shop",
-      name: "诡异行商",
+      name: "诡意行商",
       filter: (stage: StageData) => {
         const args = stage.id.split("_");
         return isShop(args);

@@ -15,4 +15,6 @@
     --black-gray-70: rgba(24, 24, 24, 0.7);
     --warning-yellow: #FACC15;
     --success-green: #008236;
+    --damage-true: #FADD00;
+    --damage-element: #3DBE63;
 }

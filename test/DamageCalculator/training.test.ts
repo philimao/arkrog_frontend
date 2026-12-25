@@ -235,4 +235,15 @@ describe("本地存的状态", () => {
     pick("银灰");
     expect(input()).toMatchObject({ phaseLevel: 0, level: 50, skillKey: "skchr_svrash_1", skillLevel: 3, uniEquip: undefined });
   });
+
+  test("伤害结果看哪一版：默认简洁；没有这一项的旧存档照样读得进来，不会因为版本不符被清空", async () => {
+    const { calculatorStorage } = await import("~/stores/damageCalculator/localStorage");
+    expect(store().resultView).toBe("simple");
+    store().setResultView("detail");
+    expect(store().resultView).toBe("detail");
+    store().setResultView("simple");
+    save(old);
+    expect(calculatorStorage.read()).toMatchObject({ charStates: { 银灰: { phaseLevel: 2 } } });
+    expect(calculatorStorage.read()?.resultView).toBeUndefined();
+  });
 });

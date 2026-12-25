@@ -99,7 +99,7 @@ export default function FooterPanel() {
           </div>
           <StyledRelicCount onClick={toggleShowRelics}>
             <Badge
-              content="待选择藏品"
+              content="未选择"
               isInvisible={selectedIds.length > 0}
               classNames={{
                 badge: "border-none bg-ak-dark-red text-[0.75rem] px-3 font-bold top-[-5%] right-[-50%]",
@@ -107,7 +107,7 @@ export default function FooterPanel() {
             >
               <StyledRelicCountInner>
                 <div className="text-lg">{selectedIds.length}</div>
-                <div>收藏品</div>
+                <div>藏品</div>
               </StyledRelicCountInner>
             </Badge>
           </StyledRelicCount>

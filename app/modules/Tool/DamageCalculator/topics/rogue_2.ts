@@ -121,7 +121,6 @@ export const rogue_2: TopicConfig = {
     {
       id: "rogue_2_variation",
       title: "大群的呼唤（回响）",
-      hint: "对当前所在的一层生效。",
       max: 2,
       items: [
         {
@@ -173,7 +172,7 @@ export const rogue_2: TopicConfig = {
           id: "rogue_2_virtue_1",
           name: "乌萨斯的怒号",
           description: "战斗开始后30秒内，所有敌人攻击力-30%，移动速度-30%",
-          note: "限时效果（强化后为 300 秒内），按需勾选",
+          // 强化后是 300 秒内，数值相同
           buffs: [
             enemyBuff([
               { key: "atk", value: 0.7, valueStr: null },
@@ -185,15 +184,17 @@ export const rogue_2: TopicConfig = {
     },
     {
       id: "rogue_2_mutation",
+      // 干员灯火不足时产生。只列了直接改面板的一种
       title: "排异反应（当前干员）",
-      hint: "干员灯火不足时产生。只列了直接改面板的一条；造血障碍、专注失调、神经退行与「进化」没有计入。",
+      uncounted: "造血障碍、专注失调、神经退行、进化",
       max: 1,
       items: [
         {
           id: "rogue_2_mutation_4",
           name: "血肉畸变",
           description: "产生排异反应的干员生命上限、防御力、攻击力、部署费用和再部署时间-50%",
-          note: "最终乘算；只计入了攻击力",
+          // 都是最终乘算，乘区里只有攻击力的位置（calculator/blackboard.ts 的 char_attribute_final_scaler）
+          uncounted: "生命、防御、部署费用、再部署",
           buffs: [
             {
               key: "char_attribute_final_scaler",
@@ -208,7 +209,7 @@ export const rogue_2: TopicConfig = {
           id: "rogue_2_mutation_8",
           name: "血肉畸变+",
           description: "干员生命上限、防御力、攻击力、部署费用和再部署时间-75%，但初始技力+80",
-          note: "最终乘算；只计入了攻击力，初始技力没有计入",
+          uncounted: "生命、防御、部署费用、再部署、初始技力",
           minDifficulty: 16,
           buffs: [
             {
@@ -225,13 +226,11 @@ export const rogue_2: TopicConfig = {
     {
       id: "rogue_2_difficulty",
       title: "难度限时效果",
-      hint: "只在敌人登场后的一段时间内成立，按需勾选。",
       items: [
         {
           id: "rogue_2_n18_entry",
           name: "登场强化",
           description: "所有精英和领袖单位登场后20秒内受到物理和法术伤害-50%，攻击力+30%",
-          note: "波涛迭起·18 的词条",
           minDifficulty: 18,
           buffs: entryEmpowerBuffs(),
         },

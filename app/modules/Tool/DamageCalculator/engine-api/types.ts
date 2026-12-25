@@ -69,6 +69,9 @@ export interface EngineModifiers {
   damageScale: { phy: number; mag: number; pure: number };
 }
 
+/** 只影响面板的那几项，每一项的含义和 `EngineModifiers` 里的相同 */
+export type EnginePanelModifiers = Omit<EngineModifiers, "spRecoveryPerSecAdd" | "damageScale">;
+
 /** 干员得到的常驻加成 */
 export interface EngineOperatorModifiers extends EngineModifiers {
   /**
@@ -122,8 +125,8 @@ export interface EngineOperatorInput {
     attackSpeed: number;
     /** 每秒回复的技力 */
     spRecoveryPerSec: number;
-    /** 阻挡数：基础 + 模组固定加值。技能期间的变化在技能黑板里，藏品给的没有算进来 */
-    blockCnt: number;
+    /** 阻挡数：基础 + 模组固定加值。技能期间的变化在技能黑板里，藏品给的没有算进来。后加的可选字段，旧页面不带 */
+    blockCnt?: number;
   };
   /** 当前练度、模组下的特性黑板 */
   trait: Blackboard;
@@ -199,7 +202,13 @@ export interface EngineInput {
     dice?: EngineDice;
   };
   operator: EngineOperatorInput;
+  /** 算伤害用的。带条件的加成按条件成立算在里面 */
   modifiers: EngineOperatorModifiers;
+  /**
+   * 游戏里干员面板上看得到的那部分，要等触发的不在里面。只用来算结果里的 `shown`，不影响伤害。`base` 是刚部署完有的，
+   * `skill` 是刚开技能时还有的。不写表示都和 `modifiers` 一样。`operator.base.attackSpeed` 是几份共用的，里面只能放一直有的
+   */
+  panelModifiers?: { base: EnginePanelModifiers; skill: EnginePanelModifiers };
   enemy: EngineEnemyInput;
   /** 战场假设，界面上可调：选项的键 → 值。这个技能有哪些选项、能取什么值，见清单的 `scenarioOptions`。清单里没有的键不会采用 */
   scenario: Record<string, ScenarioValue>;
@@ -240,10 +249,10 @@ export interface EnginePublicSummary {
   /** 稳态循环：普攻期、技能期、两者合计。模拟长度里没有完整循环时为 null */
   steady: { attack: SegmentSummary; skill: SegmentSummary; cycle: SegmentSummary } | null;
   /**
-   * 选了几个敌人时才有：每个敌人各挨多少，和 `steady` 同一段时间，加起来等于 `steady`（那是几个合计）。
-   * 先后就是编号，第一个是一直被瞄准的那个。只有一个敌人、没有稳态时没有这个字段，旧版本的后端也没有
+   * 稳态里干员自己每一击用的攻击力，最小的和最大的，还没有乘技能倍率。这一段他自己没有打出伤害时是 null。
+   * 没有稳态时没有这个字段，旧的后端也没有
    */
-  enemies?: Record<"attack" | "skill" | "cycle", SegmentSummary>[];
+  atkUsed?: Record<SegmentName, { min: number; max: number } | null>;
   /** 技能整局放不出来，等于只打普攻：只有 `steady.attack` 有意义 */
   idle: boolean;
   /** 部署即放、整局只放一次的技能：只有 `steady.skill` 有意义 */
@@ -251,6 +260,11 @@ export interface EnginePublicSummary {
   /** 稳态取的是包含好几次技能的「大循环」时不为 null；`skills` 是里面有几次技能 */
   bigCycle: { skills: number } | null;
   hitKinds: EnginePublicHitKind[];
+  /**
+   * 选了几个敌人时才有：每个敌人各挨多少，和 `steady` 同一段时间，次数、总伤、DPS 加起来等于 `steady`（`steady` 是几个合计）。
+   * 先后就是编号，第一个是一直被瞄准的那个。只有一个敌人、没有稳态时没有这个字段，旧的后端也没有
+   */
+  enemies?: { attack: SegmentSummary; skill: SegmentSummary; cycle: SegmentSummary }[];
 }
 
 /** 影响结果的概率是怎么掷的 */
@@ -261,11 +275,15 @@ export interface EnginePublicDice {
   cycleDps: { min: number; max: number } | null;
 }
 
-/** 一个阶段的面板，各种加成都已经算进去 */
+/** 干员自己的面板，已经含藏品、词条这些局外加成。可以带小数，显示时自己取整 */
 export interface EnginePublicPanel {
+  /** 攻击力 */
   atk: number;
+  /** 防御 */
   def: number;
+  /** 生命上限 */
   maxHp: number;
+  /** 攻速，100 是正常速度 */
   attackSpeed: number;
 }
 
@@ -279,14 +297,25 @@ export interface EnginePublicResult {
   status: "ok" | "unsupported";
   operatorId: string;
   skillId: string;
-  /** 引擎答不支持时的原因，有结果时为 null。旧版本的后端没有这个字段 */
+  /**
+   * 没有算的原因：`status` 是 `unsupported` 时是那一条（`unsupported` 里也有它），`ok` 时为 null。
+   * 要显示原因就用它，不要靠 `unsupported` 里的先后去找。旧的后端没有这个字段
+   */
   reason?: EngineNotice | null;
   /** 没有算时为 null */
   summary: EnginePublicSummary | null;
   /**
-   * 干员自己的面板，不含召唤物的。没有算时为 null，旧版本的后端没有这个字段。
-   * `base` 是技能没开的时候；`skill` 是技能加成全部生效、能叠的叠满时的，刚开技能时实际可能更低。
-   * 司霆惊蛰例外，取最后一次技能结束前的实际数值
+   * 游戏里干员面板上显示的数，不含召唤物的：只部署了他自己、没有敌人、什么都没触发。没有算时为 null，旧的后端没有这个字段。
+   * - `base`：没开技能的时候
+   * - `skill`：刚开技能的时候。技能自带的加成都在，打起来才叠的不在
+   */
+  shown?: { base: EnginePublicPanel; skill: EnginePublicPanel } | null;
+  /**
+   * 算伤害时的面板，不含召唤物的：带条件的加成按条件成立算在里面。没有算时为 null，旧的后端没有这个字段。
+   * - `base`：平时，也就是部署之后、技能没开的时候。随时间或命中一层层叠上去的加成一层都不算
+   * - `skill`：技能期内能到的最高一档。技能给的加成全部生效，会一层层叠的按叠满算，所以刚开技能时实际可能比它低；
+   *   技能一次都放不出来的，也照样给出「要是放了」的数。
+   *   个别会慢慢叠起来的技能，给的是最后一次技能结束前的实际数值
    */
   panel?: { base: EnginePublicPanel; skill: EnginePublicPanel } | null;
   /** 没有影响结果的概率时为 null */
@@ -295,11 +324,29 @@ export interface EnginePublicResult {
   unsupported: EngineNotice[];
   /** 本次计算用到的假设 */
   assumptions: EngineNotice[];
-  /** 时间是估计值的那几项 */
+  /** 时间用的是估计值的那几项 */
   estimated: EngineNotice[];
 }
 
 /* ---------- 清单 ---------- */
+
+/** 另一个选项现在的值：正好是哪个，或者不小于几 */
+export type ScenarioCondition = { key: string; is: ScenarioValue } | { key: string; atLeast: number };
+
+/**
+ * 一个场景选项什么时候才有用。写了的几项要都成立；不成立时它取什么值结果都一样，页面不显示它。
+ * 只看干员现在的模组、练度，和别的选项现在的值（没显示的也算，没选过的按默认值）
+ */
+export interface ScenarioWhen {
+  /** 装着其中一个模组，而且等级不低于写的 */
+  equip?: { id: string; minLevel: number }[];
+  /** 练度不低于：阶段更高，或者阶段相同、等级不低于。和天赋的解锁条件同一个写法 */
+  training?: { phase: number; level: number };
+  /** 别的选项现在的值，每一条都要成立。几个选项不会互相等：顺着找总有一个不看别的选项 */
+  scenario?: ScenarioCondition[];
+  /** 在这个技能上从来不起作用。还列着，是因为干员的别的技能用得上，而且「当前假设」里要写明按哪种算 */
+  never?: true;
+}
 
 interface ScenarioOptionBase {
   /** `EngineInput.scenario` 里的键 */
@@ -308,6 +355,8 @@ interface ScenarioOptionBase {
   label: string;
   /** 小字说明 */
   description?: string;
+  /** 什么时候才有用。不写表示一直有用。旧页面不认识，照旧显示 */
+  when?: ScenarioWhen;
 }
 
 /** 一个场景选项：叫什么、能取什么值、默认取什么。界面照它渲染，不认识的 `kind` 不显示、也不发 */
@@ -346,6 +395,6 @@ export interface EngineCatalog {
   /** `ENGINE_API_VERSION` */
   schemaVersion: number;
   operators: EngineCatalogOperator[];
-  /** 不造成伤害、不用算的技能：技能 id → 给用户看的说明 */
+  /** 不造成伤害、不用算的技能：技能 id → 为什么，和要看伤害该选哪个。页面只写「这个技能不造成伤害」 */
   noDamageSkills: Record<string, string>;
 }

@@ -10,8 +10,9 @@ import { immer } from "zustand/middleware/immer";
 import { CalculatorHelper } from "~/modules/Tool/DamageCalculator/calculator";
 import { getDisabledRelicIds, isKingSuitRelic } from "~/modules/Tool/DamageCalculator/relics/availability";
 import { getRelicCondition, RELIC_CONDITIONS } from "~/modules/Tool/DamageCalculator/relics/conditions";
+import { shownLayerCap } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 import { getRelicNotes, UNCOUNTED_EFFECTS } from "~/modules/Tool/DamageCalculator/relics/notes";
-import { bestOperatorHp, resolveOperatorHp } from "~/modules/Tool/DamageCalculator/relics/operator-hp";
+import { bestOperatorHp, isInactiveAtOperatorHp, resolveOperatorHp } from "~/modules/Tool/DamageCalculator/relics/operator-hp";
 import { disallowedValueStrs } from "~/modules/Tool/DamageCalculator/utils";
 import { initialState } from "~/stores/damageCalculator/calcConstants";
 import type { DCalculatorActions, DCalculatorState } from "~/stores/damageCalculator/calcTypes";
@@ -100,26 +101,43 @@ describe("能不能选", () => {
     expect(getDisabledRelicIds([sameName])).toEqual([]);
   });
 
-  test("只停了其中一条的仍可选，并写明哪一条没有算", () => {
+  test("只停了其中一条的仍可选，「未计入」后面写是哪一样", () => {
     for (const [id, text] of [
-      ["rogue_4_relic_fight_8", "没有计入：每 2 秒回复 3% 生命"], // 国王的延伸：技力照算
-      ["rogue_5_relic_return_25", "没有计入：每 2 秒回复 3% 生命"],
-      ["rogue_6_relic_fight_25", "没有计入：敌人出现时 3% 概率生命 +100%"], // 猎犬咖啡：我方生命、攻击照算
+      ["rogue_4_relic_fight_8", "回复生命"], // 国王的延伸：技力照算
+      ["rogue_5_relic_return_25", "回复生命"],
+      ["rogue_6_relic_fight_25", "敌人生命"], // 猎犬咖啡：我方生命、攻击照算
     ]) {
       expect(getDisabledRelicIds([relicOf(id)]), id).toEqual([]);
       expect(getRelicNotes(relicOf(id)), id).toEqual([text]);
     }
-    expect(getRelicNotes(relicOf("rogue_1_relic_q33"))[0]).not.toContain("没有计入");
+    // 都算了的什么都不写，带条件、带层数的也一样
+    for (const id of ["rogue_1_relic_q33", "rogue_5_relic_legacy_156", "rogue_2_relic_fight_141"]) expect(getRelicNotes(relicOf(id)), id).toEqual([]);
+  });
+
+  test("只给某一名干员的 7 种都能选，卡片上不另加说明", () => {
+    for (const id of [
+      "rogue_4_relic_fight_20", // 无惧之刃
+      "rogue_5_relic_return_9",
+      "rogue_5_relic_fight_7", // 长明灯引
+      "rogue_5_relic_cardg_1", // 四方绘料
+      "rogue_5_relic_cardg_2", // 四时丹青毫
+      "rogue_5_relic_cardg_5", // 艺影
+      "rogue_5_relic_cardg_6", // 商影
+      "rogue_6_relic_cargo_10", // 同行者
+    ]) {
+      expect(getDisabledRelicIds([relicOf(id)]), id).toEqual([]);
+      expect(getRelicNotes(relicOf(id)), id).toEqual([]);
+    }
   });
 
   test("disallowedValueStrs 里每一条都有给用户看的说法", () => {
     expect(Object.keys(UNCOUNTED_EFFECTS).sort()).toEqual([...disallowedValueStrs].sort());
   });
 
-  test("溃决之手可选（要能勾），但写明还没有算进结果", () => {
+  test("溃决之手可选（要能勾），但整件都标「未计入」", () => {
     const relic = relicOf("rogue_3_relic_hand_3");
     expect(getDisabledRelicIds([relic])).toEqual([]);
-    expect(getRelicNotes(relic).join()).toContain("勾不勾结果都一样");
+    expect(getRelicNotes(relic)).toEqual([""]);
   });
 });
 
@@ -130,18 +148,19 @@ describe("藏品上的勾选项", () => {
     expect("conditionOn" in relicOf("rogue_1_relic_n11")).toBe(false);
   });
 
-  test("战斗里自己叠的初始就是满层；多半叠不满的卡片上有提醒；击败敌人累计的不动", () => {
-    const cases: [name: string, layer: number, noted: boolean][] = [
-      ["掠食之手", 10, false], ["久居之手", 5, false], ["鸣脊兽", 40, true], ["老磨盘", 10, true], ["《拳经三问》", 40, true],
-      ["刻勋之手", 1, false], ["仇名录", 1, false],
+  test("战斗里自己叠的初始就是满层，击败敌人累计的不动；层数框后面写着上限，数据里写 999 的等于没有上限，不写", () => {
+    const cases: [name: string, layer: number, caps: (number | undefined)[]][] = [
+      // 久居之手：萨卡兹那件带着锈刃-久居能到 8 层
+      ["掠食之手", 10, [10]], ["久居之手", 5, [5, 8]], ["鸣脊兽", 40, [40]], ["老磨盘", 10, [10]], ["《拳经三问》", 40, [40]],
+      ["刻勋之手", 1, [99]], ["仇名录", 1, [undefined]],
     ];
     const all = Object.keys(raw).map((id) => relicOf(id));
-    for (const [name, layer, noted] of cases) {
+    for (const [name, layer, caps] of cases) {
       const found = all.filter((relic) => relic.name === name);
       expect(found.length, name).toBeGreaterThan(0);
       for (const relic of found) {
         expect(relic.layer, relic.id).toBe(layer);
-        expect(getRelicNotes(relic).some((note) => note.includes("默认填满")), relic.id).toBe(noted);
+        expect(caps, relic.id).toContain(shownLayerCap(relic));
       }
     }
   });
@@ -194,14 +213,16 @@ describe("干员当前生命", () => {
     expect(resolveOperatorHp([relicOf("rogue_2_relic_fight_122"), stim()])).toBe("low");
   });
 
-  test("两类同带：默认按满血，低血那件没有加成并说明原因；改成 30% 就反过来", () => {
-    const both = [tonic(), stim()];
-    expect([atkOf(both), aspdOf(both)]).toEqual([1.3, 0]);
-    expect(getRelicNotes(both[1], both)).toEqual(["干员现在按满血算，这件没有加成"]);
-    expect(getRelicNotes(both[0], both)).toEqual([]);
+  test("两类同带：默认按满血，低血那件没有加成、显示成没有生效；改成 30% 就反过来", () => {
+    const inactive = (relics: Relic[]) => relics.map((relic) => isInactiveAtOperatorHp(relic, relics));
+    const both = [tonic(), stim(), relicOf("rogue_2_relic_fight_122")];
+    expect([atkOf(both.slice(0, 2)), aspdOf(both.slice(0, 2))]).toEqual([1.3, 0]);
+    expect(inactive(both)).toEqual([false, true, false]);
     const low = both.map((relic) => ({ ...relic, hpState: "low" as const }));
-    expect([atkOf(low), aspdOf(low)]).toEqual([1, 60]);
-    expect(getRelicNotes(low[0], low)).toEqual(["干员现在按 30% 生命算，这件没有加成"]);
+    expect([atkOf(low.slice(0, 2)), aspdOf(low.slice(0, 2))]).toEqual([1, 60]);
+    expect(inactive(low)).toEqual([true, false, false]);
+    // 没选的、用户手动停用的不在 `selected` 里，说不上吃不吃得到，不变灰
+    expect(isInactiveAtOperatorHp(stim(), [tonic()])).toBe(false);
   });
 
   test("用户选过的优先，只带一类时也照选的算", () => {

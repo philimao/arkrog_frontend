@@ -53,5 +53,7 @@ export function entryEmpowerBuffs(): RelicBuff[] {
 
 /** 黑板注册键：主题机制给敌人的局内减伤（见 calculator/blackboard.ts） */
 export const TOPIC_ENEMY_DAMAGE_RESISTANCE = "topic_enemy_damage_resistance";
+/** 黑板注册键：主题机制给干员的局内攻击力，和天赋、技能的百分比相加（见 calculator/blackboard.ts） */
+export const TOPIC_CHAR_ATK = "topic_char_atk";
 /** 黑板注册键：对干员攻击力的最终乘算（见 calculator/blackboard.ts） */
 export const CHAR_ATTRIBUTE_FINAL_SCALER = "char_attribute_final_scaler";

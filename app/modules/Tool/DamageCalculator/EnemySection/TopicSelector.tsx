@@ -22,11 +22,11 @@ export default function TopicSelector() {
 
   return (
     <StyledTopicSelector>
-      <StyledTitle>选择主题</StyledTitle>
+      <StyledTitle>主题</StyledTitle>
       <div className="grid gap-x-4 gap-y-1" style={{ gridTemplateColumns: "repeat(auto-fill, 15rem)" }}>
         <ToolSelect<{ id: string; name: string }>
           disallowEmptySelection={true}
-          label="肉鸽主题"
+          label="主题"
           // 只列登记了主题配置（topics/<主题>.ts）的主题，新主题没接入前不会出现在这里
           array={Object.values(topics!).filter((item) => !!getTopicConfig(item.id))}
           getKey={(item) => item.id}
@@ -36,7 +36,7 @@ export default function TopicSelector() {
         />
         <ToolSelect
           disallowEmptySelection={true}
-          label="难度选择"
+          label="难度"
           array={difficulties}
           getKey={(levelItem) => levelItem.value.toString()}
           getValue={(levelItem) => levelItem.label}

@@ -5,7 +5,7 @@ import OperatorAvatar from "~/components/Character/Operator/OperatorAvatar";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
 import OperatorModifier from "~/modules/Tool/DamageCalculator/OperatorSection/OperatorModifier";
-import { isSkillSelectable } from "../skill-status";
+import { isSkillSelectable, showsCharSpecs } from "../skill-status";
 import { allowedBlackboardKeyMap, parseBlackboardDescription } from "../utils";
 import CustomIcon from "~/components/Character/CustomIcon";
 import ToolButton from "../../components/ToolButton";
@@ -119,7 +119,7 @@ function LevelInput({ level, max, setLevel }: { level: number; max: number; setL
   const { text, setText, commit } = useDraftText(level, (draft) => setLevel(parseLevel(draft, limit, level)));
   return (
     <Input
-      label="选择等级"
+      label="等级"
       labelPlacement="outside"
       radius="none"
       inputMode="numeric"
@@ -159,6 +159,7 @@ export default function OperatorDisplay() {
     setCandleHolder,
     setDygmnyTile,
     engineCatalog,
+    engineState,
   } = useDamageCalculatorStore();
 
   const {
@@ -185,6 +186,7 @@ export default function OperatorDisplay() {
   const training = { phaseLevel, level };
   const locked = charData ? lockedSkills(charData, training) : [];
   const lockedEquips = (equips ?? []).filter((equip) => !isEquipUnlocked(equip, training)).map((equip) => equip.uniEquipId);
+  const shownSpecConfigs = showsCharSpecs(activeCharName, skillKey, engineCatalog, engineState) ? charSpecConfigs : [];
 
   // 面板显示模式
   const [mode, setMode] = useState<"out_game" | "in_game" | "skill">("in_game");
@@ -199,7 +201,7 @@ export default function OperatorDisplay() {
           {phases && (
             <ToolSelect
               disallowEmptySelection={true}
-              label="选择精英化阶段"
+              label="精英化"
               array={phases}
               getKey={(_, i) => i.toString()}
               getValue={(_, i) => "精英" + i}
@@ -212,7 +214,7 @@ export default function OperatorDisplay() {
           {charData && (
             <ToolSelect
               disallowEmptySelection={true}
-              label="选择潜能"
+              label="潜能"
               array={Array(6).fill(0)}
               getKey={(_, i) => i.toString()}
               getValue={(_, i) => "潜能" + (i + 1)}
@@ -224,7 +226,7 @@ export default function OperatorDisplay() {
             <>
               <ToolSelect
                 disallowEmptySelection={true}
-                label="选择技能"
+                label="技能"
                 array={skills}
                 getKey={(skillItem) => skillItem.skillId}
                 getValue={(skillItem, i) => `${i + 1}-${skillItem.levels[0].name}`}
@@ -251,7 +253,7 @@ export default function OperatorDisplay() {
             <>
               <ToolSelect
                 disallowEmptySelection={true}
-                label="选择模组"
+                label="模组"
                 selectedKeys={[uniEquipId]}
                 array={equips}
                 getKey={(equip) => equip.uniEquipId}
@@ -319,7 +321,7 @@ export default function OperatorDisplay() {
           {rogueKey === "rogue_5" && (
             <div>
               <StyledGridLabel>
-                <span>是否为伺烛客</span>
+                <span>伺烛客</span>
                 <Tooltip content={<div>成为伺烛客的干员将享受部分藏品效果加成</div>} closeDelay={100}>
                   <svg className="w-4 h-4" viewBox="0 0 24 24" color="#9A9A9A">
                     <use href="#question_circle" />
@@ -337,7 +339,7 @@ export default function OperatorDisplay() {
           {rogueKey === "rogue_5" && (
             <div>
               <StyledGridLabel>
-                <span>是否在化境地块上</span>
+                <span>在化境地块上</span>
                 <Tooltip content={<div>在化境地块上的干员将享受部分藏品/通宝效果加成</div>} closeDelay={100}>
                   <svg className="w-4 h-4" viewBox="0 0 24 24" color="#9A9A9A">
                     <use href="#question_circle" />
@@ -350,7 +352,7 @@ export default function OperatorDisplay() {
             </div>
           )}
 
-          {charSpecConfigs.map((config, index) => {
+          {shownSpecConfigs.map((config, index) => {
             const charSpecItem = charSpec[index]!;
             const optionIndex = config.options.findIndex((option) => option.key === charSpecItem.key);
             return (

@@ -96,6 +96,15 @@ export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedC
       undefined,
       "setRelicAnalysisResult",
     ),
+  setPanelAnalysis: (analysis) => {
+    set(
+      (state) => {
+        state.panelAnalysis = analysis;
+      },
+      undefined,
+      "setPanelAnalysis",
+    );
+  },
   setGlobalAnalysisResult: (context) => {
     set(
       (state) => {

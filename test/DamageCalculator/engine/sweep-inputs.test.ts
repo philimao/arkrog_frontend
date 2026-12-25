@@ -1,5 +1,5 @@
 /**
- * 生成「真实页面拼得出来的」请求体（非回归测试），交给后端过一遍校验、再实际算一遍。平时跳过，设 SWEEP_FILE 才跑：
+ * 生成「真实页面拼得出来的」请求体（非回归测试），交给后端过一遍校验、再实际算一遍。生成平时跳过，设 SWEEP_FILE 才跑：
  *
  *   SWEEP_FILE=<输出.jsonl> DATA_PATH=<解包仓库> corepack pnpm exec vitest run test/DamageCalculator/engine/sweep-inputs.test.ts
  *
@@ -10,7 +10,7 @@
  *   关卡只有 `data/engine-validation/backend-levels.json` 里的那些。
  * - SWEEP_TOPICS=rogue_4,rogue_5 只跑其中几个主题。
  *
- * 怎么拿去扫、怎么看结果，见 app/modules/Tool/DamageCalculator/docs/13-engine-client.md 第 6.3 节。
+ * 怎么用、怎么看结果，见后端仓库的 `engine-client.md` 第 6.4 节。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -105,6 +105,17 @@ function pick<T>(list: T[], count: number, seed: number): T[] {
     .slice(0, count)
     .map(({ item }) => item);
 }
+
+// 平时就跑。这几份配置和界面写在一起，界面换了组件、离线导入不了，要等到下次扫描才会发现
+test("主题机制、敌人词条的配置，离线能导入", { timeout: 60_000 }, async () => {
+  await createCalculator();
+  const { getRogue4Disasters } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue4Selector");
+  const { getRogue5Coppers } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items");
+  const { getRogue6Scraps } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue6-topic-spec-items");
+  const { EnemySpecConfigs } = await import("~/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector");
+  for (const read of [getRogue4Disasters, getRogue5Coppers, getRogue6Scraps]) expect(read).toBeTypeOf("function");
+  expect(Object.keys(EnemySpecConfigs).length).toBeGreaterThan(0);
+});
 
 test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async () => {
   expect(fs.existsSync(TABLE), `DATA_PATH 下没有 ${TABLE}：没有全量藏品就扫不全`).toBe(true);

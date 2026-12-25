@@ -1,5 +1,5 @@
 /**
- * 会公开的文件里没有内部说法：扫计算器的代码和文档、它的 store、测试和夹具、仓库的 `docs/`、`scripts/`、`CONTRIBUTING.md`。
+ * 会公开的文件里没有内部说法：扫计算器的代码和文档、它的 store、测试和夹具、仓库的 `docs/`、`scripts/`、`CONTRIBUTING.md`、`DESIGN.md`。
  * 数据文件也扫。命中时报出文件、行号和那一行，换个说法就行。
  */
 import fs from "node:fs";
@@ -11,9 +11,11 @@ const ROOTS = [
   "app/modules/Tool/DamageCalculator",
   "app/stores/damageCalculator",
   "test/DamageCalculator",
+  "test/components",
   "docs",
   "scripts",
   "CONTRIBUTING.md",
+  "DESIGN.md",
 ];
 const TEXT = /\.([mc]?[jt]sx?|md|json|jsonl|txt|css|ya?ml)$/;
 

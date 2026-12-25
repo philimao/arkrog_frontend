@@ -23,6 +23,8 @@
   --color-black-gray-70: var(--black-gray-70);
   --color-warning-yellow: var(--warning-yellow);
   --color-success-green: var(--success-green);
+  --color-damage-true: var(--damage-true);
+  --color-damage-element: var(--damage-element);
 
   --font-sans:
     "Inter", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",

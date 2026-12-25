@@ -6,6 +6,7 @@ import { cosHost } from "~/utils/tools";
 import { memo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { ITopicSpecItem } from "./TopicSpecSelector";
+import { Uncounted } from "../RelicSection/Shared";
 import { getTopicConfig } from "../topics";
 
 const triggerConfigs: Record<RogueTopic, { text: string; background: string }> = {
@@ -228,6 +229,7 @@ export function TopicSpecTriggerNode({
             <div className="px-1 py-2">
               <div className="font-bold">{item.name}</div>
               <div className="text-small">{item.description}</div>
+              {item.uncounted && <Uncounted>{item.uncounted}</Uncounted>}
             </div>
           }
         >

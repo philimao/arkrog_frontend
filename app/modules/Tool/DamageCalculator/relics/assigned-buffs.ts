@@ -17,10 +17,8 @@ export interface AssignedCharBuff {
   name: string;
   /** 解包 `charBuffData` 的键；对应关系由那边的 `iconId`（= 藏品 id）给出 */
   charBuffId: string;
-  /** 限定的职业；不写表示不限 */
-  professionName?: string;
-  /** 给用户看的补充：说明里有、但没有计入的部分 */
-  note?: string;
+  /** 整件都没有算进伤害，界面上标「未计入」 */
+  notComputed?: boolean;
   buffs: RelicBuff[];
 }
 
@@ -33,7 +31,6 @@ export const ASSIGNED_CHAR_BUFFS: Record<string, AssignedCharBuff> = {
   rogue_6_relic_assign_1: {
     name: "钝爪-新典训",
     charBuffId: "rogue_6_from_relic_1",
-    professionName: "先锋",
     buffs: [
       {
         key: "char_ability_new",
@@ -44,7 +41,6 @@ export const ASSIGNED_CHAR_BUFFS: Record<string, AssignedCharBuff> = {
   rogue_6_relic_assign_2: {
     name: "断杖-新典训",
     charBuffId: "rogue_6_from_relic_2",
-    professionName: "术师",
     buffs: [
       {
         key: "char_ability_new",
@@ -60,7 +56,6 @@ export const ASSIGNED_CHAR_BUFFS: Record<string, AssignedCharBuff> = {
   rogue_6_relic_assign_8: {
     name: "支柱-新典训",
     charBuffId: "rogue_6_from_relic_8",
-    professionName: "辅助",
     buffs: [
       {
         key: "char_ability_new",
@@ -81,7 +76,8 @@ export const ASSIGNED_CHAR_BUFFS: Record<string, AssignedCharBuff> = {
   rogue_6_relic_assign_10: {
     name: "指中狼",
     charBuffId: "rogue_6_from_relic_10",
-    note: "只算了攻击力和攻速。「不能使用技能」没有计入，请不要看技能的伤害",
+    // 「不能使用技能」没有做，算伤害时连攻击力、攻速也没有算。面板上照样显示
+    notComputed: true,
     buffs: [
       {
         key: "char_ability_new",
@@ -97,7 +93,6 @@ export const ASSIGNED_CHAR_BUFFS: Record<string, AssignedCharBuff> = {
   rogue_6_relic_assign_11: {
     name: "“老妈的鼓励”",
     charBuffId: "rogue_6_from_relic_11",
-    note: "按首次部署期间算",
     buffs: [
       {
         key: "char_ability_new",

@@ -2,16 +2,16 @@
  * 场景选项：有哪些、叫什么、默认是什么都由引擎的清单说，这里只按类型通用地处理。
  * store 里只记用户改过的那几项，要显示、要发给引擎的完整一份用 `resolveScenario` 现算。
  */
-import type { EngineCatalog, ScenarioOption, ScenarioValue } from "../engine-api/types";
+import type { CharInput } from "~/stores/damageCalculator/calcTypes";
+import type { EngineCatalog, EngineOperatorInput, ScenarioOption, ScenarioValue } from "../engine-api/types";
 
 export type ScenarioValues = Record<string, ScenarioValue>;
 
-/** 下拉里的一项 */
+/** 一个选项能取的一个值 */
 export interface ScenarioChoice {
-  /** 下拉用的键 */
+  /** 页面上区分几个值用的键 */
   key: string;
   label: string;
-  description?: string;
   /** 选了它，`scenario` 里写什么 */
   value: ScenarioValue;
 }
@@ -32,7 +32,7 @@ export function scenarioChoices(option: ScenarioOption): ScenarioChoice[] {
         { key: "0", label: "否", value: false },
       ];
     case "choice":
-      return option.choices.map(({ value, label, description }) => ({ key: value, label, description, value }));
+      return option.choices.map(({ value, label }) => ({ key: value, label, value }));
     case "count":
       return Array.from({ length: option.max - option.min + 1 }, (_, i) => option.min + i).map((value) => ({
         key: String(value),
@@ -60,4 +60,42 @@ export function resolveScenario(options: ScenarioOption[], picked: ScenarioValue
     .filter((option) => scenarioChoices(option).length > 0)
     .map(({ key, default: value }) => [key, typeof value === "object" ? value[position === "MELEE" ? "melee" : "ranged"] : value]);
   return { ...Object.fromEntries(defaults), ...keepScenario(options, picked) };
+}
+
+/** 判断选项有没有用要看的：干员现在的练度和模组 */
+export type ScenarioOperator = Pick<EngineOperatorInput, "phase" | "level" | "equip">;
+
+/** 和适配层写给引擎的同一个口径：带不了的模组不算装着，等级从 1 起 */
+export const scenarioOperatorOf = ({ phaseLevel, level, uniEquipId, uniEquip }: CharInput): ScenarioOperator => ({
+  phase: phaseLevel,
+  level,
+  equip: uniEquip ? { id: uniEquipId, level: uniEquip.equipLevel } : null,
+});
+
+/**
+ * 这个选项现在有没有用。没用的取什么值结果都一样，页面不显示它，照样按现在的值发给引擎。
+ * 规则都写在清单的 `when` 里（意思见 `engine-api/types.ts`），这里和后端照同一套写法判断；没写的一直有用。
+ * `scenario` 要用 `resolveScenario` 给的完整一份：看别的选项时，没显示的、没选过的也算
+ */
+export function isOptionUseful({ when }: ScenarioOption, operator: ScenarioOperator, scenario: ScenarioValues): boolean {
+  if (!when) return true;
+  const { equip, training, scenario: others = [], never } = when;
+  if (never) return false;
+  if (equip && !equip.some(({ id, minLevel }) => operator.equip?.id === id && operator.equip.level >= minLevel)) return false;
+  if (training && !(operator.phase > training.phase || (operator.phase === training.phase && operator.level >= training.level))) return false;
+  return others.every((condition) => {
+    const value = scenario[condition.key];
+    return "is" in condition ? value === condition.is : typeof value === "number" && value >= condition.atLeast;
+  });
+}
+
+/**
+ * 页面上摆哪几个选项，按什么先后。要看别的选项才有用的排到后面：
+ * 它们随着点别的选项出现、消失，排在前面会把正在点的那一个挤走
+ */
+export function shownOptions(options: ScenarioOption[], operator: ScenarioOperator, scenario: ScenarioValues): ScenarioOption[] {
+  // 页面不认识的类型（后端比页面新）没有可选的值，不显示
+  const shown = options.filter((option) => scenarioChoices(option).length > 0 && isOptionUseful(option, operator, scenario));
+  const depends = ({ when }: ScenarioOption) => !!when?.scenario?.length;
+  return [...shown.filter((option) => !depends(option)), ...shown.filter(depends)];
 }

@@ -18,10 +18,12 @@ import {
   type EngineInput,
   type EngineModifiers,
   type EngineNotice,
+  type EnginePanelModifiers,
   type EngineTokenInput,
 } from "../../engine-api/types";
 import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
-import { dropSpEffects, filterRelics, filterStageRunes, type EffectContext } from "./effects";
+import { panelRelics, type PanelPhase } from "../../relics/on-panel";
+import { dropSpEffects, filterRelics, filterStageRunes, initialSpAdd, type EffectContext } from "./effects";
 import { resolveOperatorData, toBlackboard } from "./operator-data";
 import { asTokenRelic, pickTokenFrame } from "./tokens";
 import { maxLevelOf, operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
@@ -119,6 +121,19 @@ function toModifiers(context: BuffContext): EngineModifiers {
   };
 }
 
+/** 只影响面板的那几项 */
+const panelPart = ({ outer, atkAdd, atkMul, atkFinalAdd, atkFinalMul, defAdd, defMul, maxHpMul, attackSpeedAdd }: EngineModifiers): EnginePanelModifiers => ({
+  outer,
+  atkAdd,
+  atkMul,
+  atkFinalAdd,
+  atkFinalMul,
+  defAdd,
+  defMul,
+  maxHpMul,
+  attackSpeedAdd,
+});
+
 /** 精英化阶段、等级、技能等级三项有没有都到顶。潜能、模组等级不看 */
 export const isFullyTrained = ({ charInput, charData }: Pick<AdapterState, "charInput" | "charData">): boolean =>
   charInput.phaseLevel >= charData.phases.length - 1 &&
@@ -154,8 +169,9 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         unsupported.push({ scope: "enemySpec", id: `${spec.label}.${bbKey}`, message: "敌人词条的这一项没有算进结果" });
 
   /** 一个我方单位得到的全部加成。召唤物也走这一遍，只是换成它自己的 `charData`、`charInput` */
-  const contextFor = (unit: Pick<EffectContext, "charData" | "charInput" | "relics"> & { topicItems: EffectContext["relics"] }): BuffContext => {
-    let result = CalculatorHelper.analyzeRelics({ ...unit, allRelics: state.relics, enemyData, stageData });
+  type Unit = Pick<EffectContext, "charData" | "charInput" | "relics"> & { topicItems: EffectContext["relics"]; allRelics?: EffectContext["relics"] };
+  const contextFor = ({ allRelics = state.relics, ...unit }: Unit): BuffContext => {
+    let result = CalculatorHelper.analyzeRelics({ ...unit, allRelics, enemyData, stageData });
     result = CalculatorHelper.analyzeRogueDifficulty({ rogueInput, enemyData }, result);
     result = CalculatorHelper.analyzeTopicSpec(
       { topicSpecItems: unit.topicItems as unknown as ITopicSpecItem[], enemyData, charData: unit.charData, charInput: unit.charInput, stageData },
@@ -164,24 +180,35 @@ export function buildEngineInput(state: AdapterState): EngineInput {
     return CalculatorHelper.analyzeEnemySpec({ enemySpec, enemyData, stageData, levelData: { ...levelData, runes } }, result);
   };
   const context = contextFor({ charData, charInput, relics, topicItems });
+  /**
+   * 面板上显示得出来的那部分，和算伤害用的分开走一遍：带条件的只进伤害（荣耀绶带），也有只上面板的（古乔治营养原浆，伤害按 30% 生命算时）
+   */
+  const shownAt = (phase: PanelPhase) => {
+    const onPanel = panelRelics(state.relics, phase);
+    return contextFor({ charData, charInput, relics: onPanel, topicItems: panelRelics(allTopicItems, phase), allRelics: onPanel });
+  };
+  const shown = { base: shownAt("base"), skill: shownAt("skill") };
 
   /* ---------- 白值：基础 + 信赖 + 潜能 + 模组。局外加成另放在 modifiers.outer 里 ---------- */
   const attributes = operatorAttributes(charInput);
   const favor = charData.favorKeyFrames[charData.favorKeyFrames.length - 1].data;
   const { relic_rune_add: outerAdd } = context;
+  /** 局外的攻速并进白值，那是面板和伤害共用的，所以只并一直有的（技能面板上有的）；各自差的那部分放进局内攻速，总数不变 */
+  const outerSpeed = ({ relic_rune_add }: BuffContext) => relic_rune_add.attack_speed.calculate();
+  const sharedSpeed = outerSpeed(shown.skill);
   const base = {
     atk: attributes.atk + favor.atk,
     def: attributes.def + favor.def,
     maxHp: attributes.maxHp + favor.maxHp,
     baseAttackTime: attributes.baseAttackTime,
-    attackSpeed: attributes.attackSpeed + favor.attackSpeed + outerAdd.attack_speed.calculate(),
+    attackSpeed: attributes.attackSpeed + favor.attackSpeed + sharedSpeed,
     spRecoveryPerSec: attributes.spRecoveryPerSec,
     blockCnt: attributes.blockCnt,
   };
   for (const rank of charData.potentialRanks.slice(0, charInput.potential)) {
     for (const { attributeType, formulaItem, value } of rank.buff?.attributes.attributeModifiers ?? []) {
       if (formulaItem !== "ADDITION") {
-        unsupported.push({ scope: "operator", id: `潜能.${attributeType}`, message: `潜能的计算方式 ${formulaItem} 没有实现` });
+        unsupported.push({ scope: "operator", id: `潜能.${attributeType}`, message: "潜能的这一项没有算进结果" });
         continue;
       }
       if (attributeType === "ATK") base.atk += value;
@@ -267,6 +294,13 @@ export function buildEngineInput(state: AdapterState): EngineInput {
 
   // 藏品、词条一共加的攻速。干员自己加的攻速不在这两项里
   const speedAdd = outerAdd.attack_speed.calculate() + context.in_game_buff_add.attack_speed.calculate();
+  const modifiersOf = (from: BuffContext): EngineModifiers => {
+    const all = toModifiers(from);
+    return { ...all, attackSpeedAdd: all.attackSpeedAdd + (outerSpeed(from) - sharedSpeed) };
+  };
+  const modifiers = { ...modifiersOf(context), relicAttackSpeedAdd: speedAdd };
+  const panelModifiers = { base: panelPart(modifiersOf(shown.base)), skill: panelPart(modifiersOf(shown.skill)) };
+  const used = JSON.stringify(panelPart(modifiers));
   return {
     schemaVersion: ENGINE_API_VERSION,
     dataVersion: state.dataVersion,
@@ -282,7 +316,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         id: charInput.skillKey,
         spType: String(skill.spData.spType),
         spCost: skill.spData.spCost,
-        initSp: skill.spData.initSp,
+        initSp: skill.spData.initSp + initialSpAdd(relics),
         spIncrement: skill.spData.increment,
         maxCharge: skill.spData.maxChargeTime,
         durationSec: skill.duration,
@@ -290,10 +324,13 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         blackboard: toBlackboard(skill.blackboard),
       },
       equip: uniEquip ? { id: charInput.uniEquipId, level: uniEquip.equipLevel } : null,
-      charSpecs: charInput.charSpec.filter((spec) => spec.active).map(({ label, key }) => ({ label, key })),
+      // 干员特殊配置只有旧公式看，页面上也不摆（`skill-status.ts` 的 `showsCharSpecs`）。走到这里的都是引擎接入了的技能，一律不发
+      charSpecs: [],
       ...(Object.keys(tokens).length > 0 ? { tokens } : {}),
     },
-    modifiers: { ...toModifiers(context), relicAttackSpeedAdd: speedAdd },
+    modifiers,
+    // 多数时候都一样，就不发
+    ...([panelModifiers.base, panelModifiers.skill].every((part) => JSON.stringify(part) === used) ? {} : { panelModifiers }),
     enemy: {
       id: enemy.id,
       def: enemy.attributes.def,

@@ -4577,6 +4577,643 @@
      ]
     }
    ]
+  },
+  "rogue_1_relic_m10": {
+   "id": "rogue_1_relic_m10",
+   "topic": "rogue_1",
+   "name": "“刀舞”",
+   "usage": "战斗开始时，使随机一名干员在本局内攻击力+100%，生命+100%",
+   "buffs": [
+    {
+     "key": "char_random_target_attribute",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@max_hp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "relic_1_m17_buff_01_start"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_sp01": {
+   "id": "rogue_1_relic_sp01",
+   "topic": "rogue_1",
+   "name": "国王的新枪",
+   "usage": "目标生命值为1时，所有我方单位的攻击速度+50",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "AttackSpeedUp[LifePoint]"
+      },
+      {
+       "key": "life_point",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 50,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_fight_8": {
+   "id": "rogue_3_relic_fight_8",
+   "topic": "rogue_3",
+   "name": "凝冰砥石",
+   "usage": "战斗开始时，使随机一名干员生命值、攻击力、防御力、法术抗性、阻挡数、初始技力、部署费用翻倍",
+   "buffs": [
+    {
+     "key": "char_random_target_attribute",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@max_hp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@def",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@magic_resistance",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@block_cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@cost",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "rogue_3_relic_fight_8"
+      },
+      {
+       "key": "dynamicability",
+       "value": 0,
+       "valueStr": "rogue_3_DoubleInitialSP"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_fight_4": {
+   "id": "rogue_4_relic_fight_4",
+   "topic": "rogue_4",
+   "name": "佣兵的饰物",
+   "usage": "使随机一名干员的攻击力、防御力、最大生命值+5%，且每次完美作战结束后额外+5%（最多叠加10层）",
+   "buffs": [
+    {
+     "key": "layer_char_random_target_attribute",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@def",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@max_hp",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "rogue_4_relic_fight_4"
+      }
+     ]
+    },
+    {
+     "key": "layer_after_perfect_battle",
+     "blackboard": [
+      {
+       "key": "max",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "init",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_7": {
+   "id": "rogue_5_relic_return_7",
+   "topic": "rogue_5",
+   "name": "生还者合约",
+   "usage": "战斗开始时，使随机一名干员攻击力和防御力+20%，且每次战斗胜利后额外+20%",
+   "buffs": [
+    {
+     "key": "layer_after_battle_data",
+     "blackboard": [
+      {
+       "key": "src",
+       "value": 0,
+       "valueStr": "rogue_5_relic_return_7"
+      },
+      {
+       "key": "max",
+       "value": 99,
+       "valueStr": null
+      },
+      {
+       "key": "init",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "is_success",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "layer_char_random_target_attribute",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@def",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "rogue_2_relic_fight_158"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_final_4": {
+   "id": "rogue_5_relic_final_4",
+   "topic": "rogue_5",
+   "name": "墨化残碑",
+   "usage": "战斗开始时，随机选择一名干员，使该干员本场战斗的部署费用变为0，携带此收藏品时，可以在命运所指中让探索开启不同的方向",
+   "buffs": [
+    {
+     "key": "char_random_target_attribute",
+     "blackboard": [
+      {
+       "key": "addition@cost",
+       "value": -99,
+       "valueStr": null
+      },
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "level_hidden_group_disable",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "copper_b"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_fight_20": {
+   "id": "rogue_4_relic_fight_20",
+   "topic": "rogue_4",
+   "name": "无惧之刃",
+   "usage": "作战开始时，我方部署费用最高的干员攻击力与防御力+50%",
+   "buffs": [
+    {
+     "key": "char_specific_target_attribute_cost",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "filter_operator",
+       "value": 0,
+       "valueStr": "max"
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@def",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "rogue_4_relic_fight_20"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_9": {
+   "id": "rogue_5_relic_return_9",
+   "topic": "rogue_5",
+   "name": "无惧之刃",
+   "usage": "作战开始时，我方部署费用最高的干员攻击力与防御力+50%",
+   "buffs": [
+    {
+     "key": "char_specific_target_attribute_cost",
+     "blackboard": [
+      {
+       "key": "cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "filter_operator",
+       "value": 0,
+       "valueStr": "max"
+      },
+      {
+       "key": "multiplier@atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "multiplier@def",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "effect",
+       "value": 0,
+       "valueStr": "rogue_4_relic_fight_20"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_fight_7": {
+   "id": "rogue_5_relic_fight_7",
+   "topic": "rogue_5",
+   "name": "长明灯引",
+   "usage": "第一名部署的地面干员攻击力+50%、并获得抵抗、50%元素损伤减免，持续至被击倒或撤离",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "first_deploy_char_attri_up"
+      },
+      {
+       "key": "atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "one_minus_status_resistance",
+       "value": -0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "melee"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "first_deploy_char_element_damage_resistance"
+      },
+      {
+       "key": "ep_damage_resistance",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "melee"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_cardg_1": {
+   "id": "rogue_5_relic_cardg_1",
+   "topic": "rogue_5",
+   "name": "四方绘料",
+   "usage": "每场战斗仅一次，已部署4名干员时，下一名部署的干员获得生命值+50%，防御力+50%，阻挡数+5",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_attri_up_count_deploy"
+      },
+      {
+       "key": "max_hp",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_cardg_2": {
+   "id": "rogue_5_relic_cardg_2",
+   "topic": "rogue_5",
+   "name": "四时丹青毫",
+   "usage": "每场战斗仅一次，已部署4名干员时，下一名部署的干员获得抵抗，攻击力+50%，受到的元素损伤降低50%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_attri_up_count_deploy[unique]"
+      },
+      {
+       "key": "one_minus_status_resistance",
+       "value": -0.5,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "ep_damage_resistance",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_cardg_5": {
+   "id": "rogue_5_relic_cardg_5",
+   "topic": "rogue_5",
+   "name": "艺影",
+   "usage": "进入战斗时，待部署区最左侧的干员初始技力+10，攻击速度+30，攻击力+30%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_deck_buff_attri_up[global]"
+      },
+      {
+       "key": "atk",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 30,
+       "valueStr": null
+      },
+      {
+       "key": "sp",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "selector.char",
+       "value": 0,
+       "valueStr": "trap_251_buftrp"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "trap"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_cardg_6": {
+   "id": "rogue_5_relic_cardg_6",
+   "topic": "rogue_5",
+   "name": "商影",
+   "usage": "进入战斗时，待部署区最右侧的干员阻挡数+2，防御力+50%，最大生命值+50%，部署后返回50%的部署费用",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_deck_buff_attri_up_right[global]"
+      },
+      {
+       "key": "max_hp",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "scale",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.char",
+       "value": 0,
+       "valueStr": "trap_251_buftrp"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "trap"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_cargo_10": {
+   "id": "rogue_6_relic_cargo_10",
+   "topic": "rogue_6",
+   "name": "同行者",
+   "usage": "应急助力节点中招募所需源石锭-50%，应急干员的生命值、攻击力和防御力+40%",
+   "buffs": [
+    {
+     "key": "shop_discount_item",
+     "blackboard": [
+      {
+       "key": "type",
+       "value": 0,
+       "valueStr": "CHARACTER"
+      },
+      {
+       "key": "rarity",
+       "value": 0,
+       "valueStr": "SUPER_RARE"
+      },
+      {
+       "key": "ratio",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_relic_employ"
+      },
+      {
+       "key": "atk",
+       "value": 0.4,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 0.4,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 0.4,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
   }
  }
 }

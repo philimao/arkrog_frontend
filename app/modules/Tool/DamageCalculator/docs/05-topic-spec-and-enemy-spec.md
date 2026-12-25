@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
@@ -28,6 +28,7 @@ sources:
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
   - test/DamageCalculator/stage-rune.test.ts
   - test/DamageCalculator/copper-layer.test.ts
+  - test/DamageCalculator/enemy-specs.test.ts
 ---
 
 # 主题特殊机制与敌人词条（伪黑板语义表）
@@ -95,7 +96,7 @@ sources:
 
 | 机制 | 数据源 | 位置 | 档位 |
 |---|---|---|---|
-| 实托邦 | **手抄硬编码** | `use-rogue6-topic-spec-items.ts` 的 `UTOPIA_CONFIG` | `getUtopiaLevel`：N2 以下不出现；早期 / 中期 / 晚期 |
+| 实托邦 | **手抄硬编码** | `use-rogue6-topic-spec-items.ts` 的 `UTOPIA_CONFIG` | `getUtopiaLevel`：N2（`UTOPIA_MIN_DIFFICULTY`）以下不出现，标题旁写「N2 起」；早期 / 中期 / 晚期 |
 | 乌托邦 | **手抄硬编码** | 同文件 `VARIATION_CONFIG` | 无档位 |
 | 零件 | 手抄数值加解包派生 | 同文件 `SCRAP_CONFIG`；其余零件由 `getRogue6Scraps` 从 `items.rogue_6` 补成禁选的展示项 | 无档位 |
 
@@ -134,23 +135,26 @@ sources:
 | 字段 | 语义 |
 |---|---|
 | `id` / `name` | 同上；通宝为解包藏品 id/名称 |
-| `description` | 展示文案：手抄项 = `functionDesc(当前档位黑板)`；通宝 = 解包 `usage` |
+| `description` | 展示文案：手抄项 = `functionDesc(当前档位黑板)`；通宝 = 解包 `usage`；通用面板的条目 = 原文，`note` 和 `hint` 用括号接在后面 |
 | `userActive` | 用户开关，默认 `true`；`TopicSpecTrigger` 点击切换；`false` 时被 CalcCenter 与 `analyzeTopicSpec` 双重过滤 |
 | `buffs` | `RelicBuff[]`，当前档位的黑板数据，进入 `applyRelic` |
 | `layer` | 层数；通宝由"共计投出"输入，其余恒为 1 |
 | `url` / `invert` / `rows` | 图标渲染参数（年代图标 `invert: 1` 反色；岁时 `rows: 1`、其余 2） |
 | `disabled` | 同上；通宝由 `getRogue5Coppers` 自动判定 |
 | `usage` / `hasLayer` | 通宝从 `RelicWrapper` 继承的可选字段 |
+| `uncounted` | 说明里有、但没有算进去的几样，底栏的悬停提示里接在「未计入」后面。只有通用面板的条目用 |
 
 `EnemySpecConfig`（每个特殊敌人一份，键 = 敌人解包 id）：
 
 | 字段 | 语义 |
 |---|---|
 | `id` / `name` | 敌人解包 id 与名称 |
-| `selects[].label` | 下拉框标题（机制描述） |
-| `selects[].options` | `{label, key}` 候选项，`key` 是数值参数（源石锭数、减伤比例等），会被字符串化传给 `apply` |
-| `selects[].apply` | `(key) => {label, key, blackboard: [{bbKey, value}]}`——产出**伪黑板**条目 |
+| `selects[].label` | 控件的标题，写成短名词，用游戏里的说法。敌人面板的算式里标的来源也是它。不存本地，不发给后端，可以放心改 |
+| `selects[].options` | `{label, key}` 候选项，默认选第一项。`key` 是数值参数（源石锭数、减伤比例等），会被字符串化传给 `apply`；减伤多少写在 `label` 里，用例核对它和算出来的一致 |
+| `selects[].apply` | `(key) => {label, key, blackboard: [{bbKey, value}]}`——产出**伪黑板**条目。用文件里的 `spec(标题, 选项, 算加成的函数)` 拼，标题只写一处 |
 | `selects[].img` | 可选示意图（如特雷西斯距离减伤示意） |
+
+用哪种控件由选项决定（`EnemySpecSelector`）：加起来一行放得下的并排摆开，多的、长的用下拉，只有一项的不摆控件，写成敌人名字后面的标签（`FixedSpecTags`）。
 
 `EnemySpec`（store 中的当前选择状态）：`{ id, value: apply产物[] }`。装配时机见 3.3 节。
 
@@ -198,9 +202,9 @@ sources:
 `enemySlice.ts`（`app/stores/damageCalculator/slices/`）的 `setEnemyData` 在用户点选敌人时装配：
 
 1. 查 `EnemySpecConfigs[enemyData.id]`，无配置则给空 `selects`；
-2. rogue_4 主题下**给所有敌人追加** `Rogue4SkzdwxSelect`（年代印痕，最终乘算 50 减伤）——但 `EnemySpecSelector` 组件仅在 `难度 ≥ 14 且非木桩` 时显示该下拉（`showSkzdwx`），未显示时默认选"否"（value 0，对 union 槽位无影响）；
+2. rogue_4 主题下**给所有敌人追加** `Rogue4SkzdwxSelect`（年代印痕，最终乘算 50 减伤）——但界面仅在 `难度 ≥ 14 且非木桩` 时显示它（`EnemySpecSelector.tsx` 的 `useSpecs`），未显示时默认是「无」（value 0，对 union 槽位无影响）；
 3. `enemySpec.value` 以每个 select 的**第一个 option** 调 `apply` 初始化——注意默认值不一定是"无效果"（特雷西斯距离减伤默认即 90%）；
-4. 难度 ≥ 14 且敌人为年代之刺/饮泣之刺（`trap_760_skztzs` / `enemy_2073_skzrck`）时，强制把 `value[0]` 写为年代印痕减伤 0.5，UI 上对应下拉禁用"否"选项。
+4. 难度 ≥ 14 且敌人为年代之刺/饮泣之刺（`trap_760_skztzs` / `enemy_2073_skzrck`）时，强制把 `value[0]` 写成 `Rogue4SkzdwxSelect.apply("0.5")`，界面上不能选，写成标签「年代印痕 减伤 50%」。选着它改难度时，`gameDataSlice.ts` 的 `setRogueDifficulty` 同样处理。
 
 用户改选项时 `updateEnemySpec` 按下标覆盖 `value[index]`。
 
@@ -255,7 +259,6 @@ sources:
 本篇涉及的手抄配置已确认存在笔误，**登记与修复进度以 [known-issues.md](./known-issues.md) 为准**，此处只列索引不展开：
 
 - 岁时"寅诗"档 0 的黑板 key 残缺（`enemy_damage_`，应为 `extra_damage`）——`WRATH_CONFIG` 内，当前该条 `disabled: true` 暂无实际影响；
-- 怪葫芦"24源石锭"选项的 `key` 写成 `1.2`（应为 `24`）——`EnemySpecConfigs` 内，选中该档时加成按 1.2 源石锭计算；
 - 岁时"申铸"档 0 的第一条 buff 同时含 `atk` 与 `max_hp` 词条，与第二条 buff 的 `max_hp` 重复计入（难度 < 6 时生命加成 ×1.21 而非 ×1.1）。
 
 ## 7. 维护时机表：上游什么变化 → 改哪个配置

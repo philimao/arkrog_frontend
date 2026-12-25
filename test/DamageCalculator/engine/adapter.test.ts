@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import fs from "node:fs";
 import { buildEngineInput } from "~/modules/Tool/DamageCalculator/engine-client/adapter";
-import { pickTokenFrame } from "~/modules/Tool/DamageCalculator/engine-client/adapter/tokens";
+import { asTokenRelic, pickTokenFrame } from "~/modules/Tool/DamageCalculator/engine-client/adapter/tokens";
 import { CalculatorHelper } from "~/modules/Tool/DamageCalculator/calculator";
 import { getRelicsData, getRelicWrappers } from "~/stores/damageCalculator/calcUtils/relicUtils";
 import routing from "../data/relic-routing.json";
@@ -122,7 +122,7 @@ describe("适配层：藏品、词条、干员", () => {
         relic("减费", "char_attribute_add", { cost: -2 }),
         relic("奖励", "immediate_reward", { count: 1 }),
         // 公式路径按「最佳情况」写进乘区的条件型效果
-        relic("极速之手", "char_ability_new", { key: "AttackSpeedUp[NoAllyInRange]", attack_speed: 100 }),
+        relic("《归来》", "global_buff_normal", { key: "rogue_2_attr_up_2[evade]", atk: 1.3, duration: 6 }),
         relic("按资源叠层", "char_attribute_mul", { atk: 0.05, stack_by_res: "gold", stack_by_res_cnt: 10 }),
         relic("没见过的", "some_new_buff", { whatever: 1 }),
         relic("初始技力", "global_buff_stack", { key: "modify_sp[born]", sp: 18 }),
@@ -131,8 +131,9 @@ describe("适配层：藏品、词条、干员", () => {
     });
     const { outer } = plain.modifiers;
     expect(input.modifiers).toEqual({ ...plain.modifiers, outer: { ...outer, mul: { ...outer.mul, atk: 0.1 } } });
+    expect(input.notices.unsupported[0].message).toBe("触发闪避后的几秒里才有，没有算进结果");
     expect(ids(input.notices.unsupported)).toEqual([
-      "relic:极速之手",
+      "relic:《归来》",
       "relic:按资源叠层",
       "relic:没见过的",
       "relic:初始技力",
@@ -154,17 +155,17 @@ describe("适配层：藏品、词条、干员", () => {
     const whole = calculator.build({ topicItems: [combine("厉-神农守", onHit, slower)] });
     expect(whole.modifiers).toEqual(plain.modifiers);
     expect(whole.notices.unsupported).toEqual([
-      { scope: "topic", id: "厉-神农守", message: "这件有一部分效果引擎还不算（造成伤害时回技力），只算剩下的会算反，所以整件没有算进去" },
+      { scope: "topic", id: "厉-神农守", message: "整件的效果没有算进结果" },
     ]);
     const mixed = calculator.build({ extraRelics: [combine("还加攻击", slower, attack, onHit)] });
     expect(mixed.modifiers).toEqual({ ...plain.modifiers, outer: { ...plain.modifiers.outer, mul: { ...plain.modifiers.outer.mul, atk: 0.1 } } });
     expect(mixed.notices.unsupported.map(({ message }) => message)).toEqual([
-      "这件有一部分效果引擎还不算（造成伤害时回技力），只算剩下的会算反，所以和技力有关的都没有算进去",
+      "和技力有关的效果没有算进结果",
     ]);
-    // 技力都算得了的、没算的和技力无关的（国王的延伸另有一条回生命），不受影响
+    // 技力都算得了的、没算的和技力无关的（猎犬咖啡另有一条敌人生命），不受影响
     expect(calculator.build({ extraRelics: [slower] }).modifiers.spRecoveryPerSecAdd).toBe(-1);
-    const heal = relic("", "char_ability_new", { key: "rogue_4_recover_hp[life_point]", hp_ratio: 0.03, interval: 2 });
-    const king = calculator.build({ extraRelics: [combine("别的没算", { ...slower, name: "x" }, heal)] });
+    const hound = relic("", "global_buff_normal", { key: "rogue_6_enemy_prob_max_hp", prob: 0.03, max_hp: 1 });
+    const king = calculator.build({ extraRelics: [combine("别的没算", { ...slower, name: "x" }, hound)] });
     expect(king.modifiers.spRecoveryPerSecAdd).toBe(-1);
     expect(king.notices.unsupported).toHaveLength(1);
   });
@@ -262,11 +263,32 @@ describe("适配层：藏品、词条、干员", () => {
     expect(ids(input.notices.unsupported)).toEqual(["topic:颓废"]);
   });
 
-  test("六种写法的藏品混带：只算常驻的两件，取决于编队的四件报未支持", async () => {
+  test("六种写法的藏品混带：常驻的、看编队的、只给一名干员的都算", async () => {
     const input = await calculator.prepare(loadSample("银灰三技能打高普尼克，混带六件写法不同的藏品"));
-    // 全体 +8%，加上叠到 4 层的每层 +5%
-    expect(input.modifiers.outer.mul.atk).toBeCloseTo(0.08 + 0.05 * 4, 12);
-    expect(ids(input.notices.unsupported)).toEqual(["relic:突击协议-利刃", "relic:老蒲扇", "relic:无惧之刃", "relic:几丁质刺刃"]);
+    // 全体 +8%，叠到 4 层的每层 +5%，编队里 1 名先锋近卫 +8%、1 种职业 +10%，再加费用最高那名的 +50%、随机一名干员的 +100%
+    expect(input.modifiers.outer.mul.atk).toBeCloseTo(0.08 + 0.05 * 4 + 0.08 + 0.1 + 0.5 + 1, 12);
+    expect(input.notices.unsupported).toEqual([]);
+    expect(input.notices.assumptions.map(({ message }) => message)).toEqual([
+      "突击协议-利刃按编队里有 1 名符合条件的干员算",
+      "老蒲扇按编队里有 1 种职业算",
+      "无惧之刃按给了这名干员算",
+      "几丁质刺刃按给了这名干员算",
+    ]);
+    expect(input).not.toHaveProperty("panelModifiers");
+  });
+
+  test("看干员旁边有谁的，不算给召唤物；所有我方单位都有的照给", async () => {
+    await calculator.prepare(loadSample("电弧二技能打高普尼克"));
+    const speedOf = (input: Any) => Object.values<Any>(input.operator.tokens)[0].base.attackSpeed + Object.values<Any>(input.operator.tokens)[0].modifiers.attackSpeedAdd;
+    const atkOf = (input: Any) => Object.values<Any>(input.operator.tokens)[0].modifiers.atkMul;
+    const plain = calculator.build();
+    const aura = relic("支柱-援护", "char_ability_new", { key: "rogue_2_atk_up_in_range", "selector.profession": "support", atk: 0.2 });
+    const alone = relic("丝契之谜", "char_ability_new", { key: "AttackSpeedUp[NoCharInRange]", attack_speed: 50 });
+    const gold = relic("金酒之杯", "layer_char_attribute_add", { attack_speed: 7, stack_by_res_cnt: 5 });
+    const input = calculator.build({ extraRelics: [aura, alone, { ...gold, layer: 2 }] as Any[] });
+    expect([atkOf(input) - atkOf(plain), speedOf(input) - speedOf(plain)]).toEqual([0, 14]);
+    expect(input.modifiers.atkMul - plain.modifiers.atkMul).toBeCloseTo(0.2, 12);
+    expect(input.modifiers.relicAttackSpeedAdd).toBe(64);
   });
 
   test("局外加成：固定加值不并进白值，多件藏品的百分比相加", async () => {
@@ -313,14 +335,13 @@ describe("适配层：藏品、词条、干员", () => {
     expect((await speedOf(loadSample("麒麟R夜刀一技能打高普尼克"), speed(8))).relics).toBe(8);
   });
 
-  test("干员特殊配置：只带激活的，顺序照界面；引擎有没有对应选项由引擎判断，适配层不提", async () => {
+  test("干员特殊配置只有旧公式看：选了什么都不发给引擎，也不提", async () => {
     await calculator.prepare(svrash);
     const { useDamageCalculatorStore } = await import("~/stores/damageCalculatorStore");
-    const spec = (label: string, key: string, active: boolean) => ({ label, key, active, value: 1, blackboard: [] });
-    useDamageCalculatorStore.setState((s) => ({ ...s, charInput: { ...s.charInput, charSpec: [spec("乙", "是", true), spec("丙", "否", false), spec("甲", "3", true)] } }));
-    const { operator, notices } = calculator.build();
-    expect(operator.charSpecs).toEqual([{ label: "乙", key: "是" }, { label: "甲", key: "3" }]);
-    expect(notices.unsupported).toEqual([]);
+    const before = calculator.build();
+    useDamageCalculatorStore.setState((s) => ({ ...s, charInput: { ...s.charInput, charSpec: [{ label: "攻击主目标", key: "否", active: true, value: 1, blackboard: [] }] } }));
+    expect(before.operator.charSpecs).toEqual([]);
+    expect(calculator.build()).toEqual(before);
   });
 });
 
@@ -347,6 +368,8 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     return {
       atkMul: modifiers.atkMul,
       formulaAtkMul: formula.in_game_buff_mul.atk.calculate() - 1,
+      outerMul: modifiers.outer.mul,
+      formulaOuterMul: { atk: formula.relic_rune_mul.atk.calculate() - 1, def: formula.relic_rune_mul.def.calculate() - 1, maxHp: formula.relic_rune_mul.max_hp.calculate() - 1 },
       speed: modifiers.relicAttackSpeedAdd,
       formulaSpeed: formula.in_game_buff_add.attack_speed.calculate() + formula.relic_rune_add.attack_speed.calculate(),
       enemy: [enemy.def, enemy.magicResistance],
@@ -375,7 +398,7 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     });
     const blade = run([real("rogue_4_relic_book_5")], "SPECIAL");
     expect(blade.atkMul).toBeCloseTo(0.7, 12);
-    expect(blade.assumptions).toEqual(["锈刃-遗世独立按『周围 4 格没有其他友方』一直成立算"]);
+    expect(blade.assumptions).toEqual(["锈刃-遗世独立按『周围 4 格没有友方』一直成立算"]);
     // 别的职业与它无关，勾没勾都不提
     for (const conditionOn of [true, false]) expect(run([real("rogue_4_relic_book_5", { conditionOn })])).toMatchObject(NOTHING);
   });
@@ -385,12 +408,12 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     expect(run([real("rogue_5_relic_custog_7", { conditionOn: false })])).toMatchObject({
       ...NOTHING,
       enemy: [def, res],
-      ignored: ["“见衡”：条件没有勾选：敌人处于失衡后的 10 秒内"],
+      ignored: ["“见衡”：条件没有勾选：失衡后 10 秒内"],
     });
     const on = run([real("rogue_5_relic_custog_7")]);
     expect(on.enemy[0]).toBe(Math.round(def * 0.7));
     expect(on.enemy[1]).toBeCloseTo(res * 0.7, 9);
-    expect(on.assumptions).toEqual(["“见衡”按『敌人处于失衡后的 10 秒内』一直成立算"]);
+    expect(on.assumptions).toEqual(["“见衡”按『失衡后 10 秒内』一直成立算"]);
   });
 
   test("溃决之手：勾了报未支持，没勾列进忽略", () => {
@@ -402,9 +425,9 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
         .map((b: Any) => ({ ...b, blackboard: b.blackboard.filter((bb: Any) => bb.key !== "selector.sub_profession") }));
       return run([{ ...relic, buffs }]);
     };
-    expect(hand(false)).toMatchObject({ ...NOTHING, ignored: ["溃决之手：条件没有勾选：目标只剩约 20% 生命（伤害 +50%）"] });
+    expect(hand(false)).toMatchObject({ ...NOTHING, ignored: ["溃决之手：条件没有勾选：目标只剩约 20% 生命"] });
     // 默认就是勾上的
-    expect(hand()).toMatchObject({ ...NOTHING, unsupported: ["溃决之手：它是伤害倍率，引擎还没有实现，没有算进结果"] });
+    expect(hand()).toMatchObject({ ...NOTHING, unsupported: ["溃决之手：伤害倍率没有算进结果"] });
   });
 
   test("干员当前生命：拿全部选中的藏品来定，吃不到的列进忽略，和公式一致", () => {
@@ -464,11 +487,91 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     expect(run([real("rogue_6_relic_assign_11")])).toMatchObject({ ...NOTHING, atkMul: 0.5, assumptions: ["“老妈的鼓励”按首次部署期间算"] });
     expect(run([real("rogue_6_relic_assign_10")])).toMatchObject({
       ...NOTHING,
-      unsupported: ["指中狼：它会让干员不能使用技能，引擎还没有实现；它加的攻击力和攻速也没有算进结果"],
+      unsupported: ["指中狼：禁用技能、攻击力和攻击速度没有算进结果"],
     });
     // 疗养礼品卡、发泡胶是普通的属性键，本来就收
     expect(run([real("rogue_6_relic_assign_9")])).toMatchObject({ ...NOTHING, speed: 50 });
     expect(run([real("rogue_6_relic_assign_12")])).toMatchObject({ ...NOTHING, speed: -50 });
+  });
+
+  test("随机给一名干员的：按给了这名干员算，层数照填的，和公式一致；召唤物不吃", () => {
+    const cases: [relic: Any, mul: { atk: number; def: number; maxHp: number }, assumption: string][] = [
+      [real("rogue_1_relic_m10"), { atk: 1, def: 0, maxHp: 1 }, "“刀舞”按给了这名干员算"],
+      [real("rogue_4_relic_fight_4", { layer: 10 }), { atk: 0.5, def: 0.5, maxHp: 0.5 }, "佣兵的饰物按给了这名干员算"],
+      // 这两件没有写职业，不能因此也算给召唤物
+      [real("rogue_5_relic_return_7", { layer: 3 }), { atk: 0.6, def: 0.6, maxHp: 0 }, "生还者合约按给了这名干员算"],
+      [real("rogue_3_relic_fight_8"), { atk: 1, def: 1, maxHp: 1 }, "凝冰砥石按给了这名干员算，初始技力翻倍没有算"],
+    ];
+    for (const [relic, mul, assumption] of cases) {
+      const got = run([relic]);
+      expect(got).toMatchObject({ ...NOTHING, assumptions: [assumption] });
+      for (const key of ["atk", "def", "maxHp"] as const) {
+        expect(got.outerMul[key], relic.name).toBeCloseTo(mul[key], 9);
+        expect(got.formulaOuterMul[key], relic.name).toBeCloseTo(mul[key], 9);
+      }
+      expect(asTokenRelic(relic).buffs.filter((buff) => /random_target/.test(buff.key)), relic.name).toEqual([]);
+    }
+    // 只改部署费用的，和输出无关
+    expect(run([real("rogue_5_relic_final_4")])).toMatchObject({ outerMul: { atk: 0, def: 0, maxHp: 0 }, assumptions: [], ignored: ["墨化残碑：不影响站桩输出：addition@cost"] });
+  });
+
+  /** [藏品 id, 名字, 引擎输入里比不带时多了什么]。没写的就是没有变 */
+  const SINGLE: [id: string, name: string, gain: Record<string, number>][] = [
+    ["rogue_4_relic_fight_20", "无惧之刃", { "outer.atk": 0.5, "outer.def": 0.5 }],
+    ["rogue_5_relic_return_9", "无惧之刃", { "outer.atk": 0.5, "outer.def": 0.5 }],
+    ["rogue_5_relic_fight_7", "长明灯引", { atkMul: 0.5 }],
+    ["rogue_5_relic_cardg_1", "四方绘料", { defMul: 0.5, maxHpMul: 0.5 }],
+    ["rogue_5_relic_cardg_2", "四时丹青毫", { atkMul: 0.5 }],
+    ["rogue_5_relic_cardg_5", "艺影", { atkMul: 0.3, baseSpeed: 30, relicAttackSpeedAdd: 30, initSp: 10 }],
+    ["rogue_5_relic_cardg_6", "商影", { defMul: 0.5, maxHpMul: 0.5 }],
+    ["rogue_6_relic_cargo_10", "同行者", { atkMul: 0.4, defMul: 0.4, maxHpMul: 0.4 }],
+  ];
+  /** 带上一件藏品，干员本人和各个召唤物的加成、技力各变了多少 */
+  const gainsOf = (id: string) => {
+    const flat = ({ outer, ...rest }: Any) => ({ ...rest, ...Object.fromEntries(Object.entries(outer.mul).map(([k, v]) => [`outer.${k}`, v])), damageScale: 0 });
+    const unit = ({ base, skill }: Any, modifiers: Any): Record<string, number> => ({ ...flat(modifiers), baseSpeed: base.attackSpeed, initSp: skill?.initSp ?? 0 });
+    const [none, input] = [calculator.build(), calculator.build({ extraRelics: [real(id)] })];
+    const minus = (now: Record<string, number>, was: Record<string, number>) =>
+      Object.fromEntries(Object.keys(now).flatMap((k) => (now[k] === was[k] ? [] : [[k, Math.round((now[k] - was[k]) * 1e6) / 1e6]])));
+    const tokens = Object.entries(input.operator.tokens ?? {}).map(([token, t]) => minus(unit(t, t.modifiers), unit(none.operator.tokens![token], none.operator.tokens![token].modifiers)));
+    return { own: minus(unit(input.operator, input.modifiers), unit(none.operator, none.modifiers)), tokens, input };
+  };
+
+  test("只给某一名干员的 7 种：当作给了当前这名，局内、局外各进各的，面板和伤害一样，不报没有算", async () => {
+    await calculator.prepare(svrash);
+    for (const [id, name, gain] of SINGLE) {
+      const { own, input } = gainsOf(id);
+      expect([id, own]).toEqual([id, gain]);
+      expect(input, id).not.toHaveProperty("panelModifiers");
+      expect(input.notices.unsupported, id).toEqual([]);
+      expect(input.notices.assumptions.map(({ message }) => message)).toEqual([`${name}按给了这名干员算`]);
+    }
+  });
+
+  test("黑流树海手写的主题机制没有效果键：属性照收；不认识的键照样报未支持", async () => {
+    const { getRogue6Scraps, getRogue6Utopias, getRogue6Variations } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue6-topic-spec-items");
+    const items = [...getRogue6Utopias(15), ...getRogue6Variations(), ...getRogue6Scraps({} as Any)];
+    const pick = (...names: string[]) => names.map((name) => ({ ...items.find((item) => item.name === name)!, userActive: true }));
+    const build = (topicItems: Any[]) => buildEngineInput(calculator.state({ topicItems }));
+    const zero = build([]).modifiers;
+    const { modifiers, notices } = build(pick("“希望的沃土”", "白模鸟", "涂装黎博利", "“孤立石林”（攻速+30）"));
+    const formula = CalculatorHelper.analyzeTopicSpec({ ...calculator.state(), topicSpecItems: pick("“希望的沃土”") }, CalculatorHelper.createAdditionContext());
+    expect(modifiers.outer.mul.atk - zero.outer.mul.atk).toBeCloseTo(formula.relic_rune_mul.atk.calculate() - 1, 9);
+    expect(modifiers.outer.mul.atk).toBeGreaterThan(zero.outer.mul.atk);
+    expect(modifiers.relicAttackSpeedAdd - zero.relicAttackSpeedAdd).toBe(50 + 35 + 30);
+    expect([notices.unsupported, notices.assumptions]).toEqual([[], []]);
+    // 用户勾上就是「方向不同」，写进假设。减的攻击力在局内，和天赋、技能的百分比相加
+    const dune = build(pick("“倾斜沙丘”"));
+    expect([dune.modifiers.outer.mul.atk - zero.outer.mul.atk, dune.modifiers.atkMul - zero.atkMul]).toEqual([0, -0.5]);
+    expect(dune.notices.assumptions.map(({ id, message }) => [id, message])).toEqual([
+      ["relicAssumption.“倾斜沙丘”", "“倾斜沙丘”按部署方向和沙尘暴不同算"],
+    ]);
+    const odd = { ...pick("白模鸟")[0], buffs: [{ key: "", blackboard: [{ key: "没见过的", value: 1, valueStr: null }] }] };
+    expect(build([odd]).notices.unsupported.map(({ message }) => message)).toEqual(["有一部分效果没有算进结果"]);
+  });
+
+  test("傀影的国王的新枪：键和别的主题不同，同样按目标生命是 1 算", () => {
+    expect(run([real("rogue_1_relic_sp01")])).toMatchObject({ ...NOTHING, speed: 50, formulaSpeed: 50, assumptions: ["国王的新枪按目标生命一直是 1 算"] });
   });
 
   test("国王套：标记不报未支持，冠冕按全部选中的藏品数件数，和公式一致", () => {
@@ -497,8 +600,8 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     };
     expect(gains("rogue_2_relic_fight_122")).toEqual([50, 0, ["国王的新枪按目标生命一直是 1 算"], [], []]);
     expect(gains("rogue_2_relic_fight_145")).toEqual([0, 0.5, ["国王的枝条按目标生命一直是 1 算"], [], []]);
-    // 延伸的回血被 `disallowedValueStrs` 停掉，照旧不算
-    expect(gains("rogue_5_relic_return_25")).toEqual([0, 0.5, ["国王的延伸按目标生命一直是 1 算"], ["计算器黑名单里的效果（限时、叠层或难以计入）"], []]);
+    // 延伸的回血被 `disallowedValueStrs` 停掉，照旧不算；和伤害无关，不报
+    expect(gains("rogue_5_relic_return_25")).toEqual([0, 0.5, ["国王的延伸按目标生命一直是 1 算"], [], ["生命回复"]]);
     expect(gains("rogue_3_relic_legacy_168")).toEqual([0, 0, [], [], ["不影响站桩输出：阻挡数"]]);
   });
 
@@ -515,7 +618,7 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     const mark = relic("王命凡形", "global_buff_normal", { key: "rogue_4_relic_mark[LordOfFiends_suit]" });
     expect(run([mark])).toMatchObject(NOTHING);
     const kill = relic("扼喉之手", "global_buff_normal", { key: "rogue_2_extra_damage[pure]", hp_ratio: 0.2, damage: 999999 });
-    expect(run([kill])).toMatchObject({ ...NOTHING, unsupported: ["扼喉之手：敌人生命低到一定比例就直接击败：引擎里的敌人不会死，这一条没有算"] });
+    expect(run([kill])).toMatchObject({ ...NOTHING, unsupported: ["扼喉之手：敌人生命低于一定比例时直接击败没有算进结果"] });
   });
 
   test("召唤物：勾选项说的是干员本人，不给它；冠冕写着所有我方单位的给，写明职业的（界园）不给", async () => {
@@ -543,6 +646,18 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
     expect(gun("rogue_2_relic_fight_122")).toEqual([50, 50, 0]);
     expect(gun("rogue_5_relic_return_23")).toEqual([50, 0, 0]);
     expect(gun("rogue_2_relic_fight_145")).toEqual([0, 0, 0]);
+  });
+
+  test("只给某一名干员的 7 种：召唤物没有吃到；长明灯引只给地面干员，远程位的不算，也不提示", async () => {
+    await calculator.prepare(wisdel);
+    for (const [id, name, gain] of SINGLE) {
+      const { own, tokens, input } = gainsOf(id);
+      expect([id, tokens]).toEqual([id, [{}]]);
+      const melee = name === "长明灯引";
+      expect([id, own]).toEqual([id, melee ? {} : gain]);
+      const { unsupported, ignored, assumptions } = input.notices;
+      if (melee) expect([unsupported, ignored, assumptions.filter(({ message }) => message.includes(name))]).toEqual([[], calculator.build().notices.ignored, []]);
+    }
   });
 });
 

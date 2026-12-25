@@ -1,5 +1,6 @@
 import { VersionLocalStorage } from "~/components/VersionLocalStoarge";
 import type { RogueTopic } from "~/types/gameData";
+import type { ResultViewMode } from "./calcTypes";
 
 export interface RougeBaseState {
   /** 科技 */
@@ -53,6 +54,8 @@ interface CalculatorLocalState {
   charName?: string;
   /** 当前选中主题 */
   topic?: RogueTopic;
+  /** 伤害结果看哪一版。以前没有这一项，没有的当成简洁版 */
+  resultView?: ResultViewMode;
   /** 干员状态 */
   charStates: Partial<
     Record<
@@ -112,5 +115,5 @@ export function createBaseState(): CalculatorLocalState {
 
 // v2：新增 Rouge6State（黑流树海理想域）。CalculatorLocalState 结构变更需 bump，
 // 版本不一致时 VersionLocalStorage 会清空存储——这是有意的取舍。
-// 干员状态里的 `level` 是后加的可选字段，旧的 `frameIndex` 仍然读得进来，所以没有升版本。
+// 干员状态里的 `level`、最外层的 `resultView` 是后加的可选字段，旧存档仍然读得进来，所以没有升版本。
 export const calculatorStorage = new VersionLocalStorage<CalculatorLocalState>("calculator-local-state", 2);

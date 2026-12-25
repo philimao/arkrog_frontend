@@ -62,20 +62,20 @@ export const rogue_1: TopicConfig = {
   /**
    * 文案取自解包 `details.rogue_1.variationData / fusionData` 与 `items`（剧目）。
    * 幻觉的具体数值解包里没有，取自 prts.wiki「傀影与猩红孤钻/猩红珍藏」的「幻觉报告册」。
+   * N1 起进入区域时可能出现幻觉，N2 起可能同时出现两种，N11 起特定组合会融合出额外的一种，所以最多选 3 个；剧目一次只有一出。
    * 只列了会改变敌我面板的条目；其余幻觉、剧目不影响伤害计算。
    */
   mechanics: [
     {
       id: "rogue_1_variation",
       title: "幻觉",
-      hint: "正式调查·1 起进入区域时可能出现，·2 起可能同时出现两种，·11 起特定组合会融合出额外效果。",
       max: 3,
       items: [
         {
           id: "rogue_1_variation_7",
           name: "臆想",
           description: "本层中所有敌方单位攻击力、防御力和生命提升。",
-          note: "攻击力、防御力、生命值提升至 110%",
+          note: "+10%",
           minDifficulty: 1,
           buffs: [
             enemyBuff([
@@ -89,7 +89,9 @@ export const rogue_1: TopicConfig = {
           id: "rogue_1_variation_8",
           name: "生存",
           description: "本层中所有我方单位和非领袖敌人都持续受到伤害，但攻击力与攻击速度提升。",
-          note: "我方攻击力 +50%、攻速 +50；非领袖敌人攻击力提升至 150%、攻速 +50。每秒的真实伤害没有计入",
+          // 我方和非领袖敌人一样
+          note: "攻击力 +50%，攻击速度 +50",
+          uncounted: "持续伤害",
           minDifficulty: 1,
           buffs: [
             {
@@ -110,7 +112,8 @@ export const rogue_1: TopicConfig = {
           id: "rogue_1_variation_10",
           name: "焦虑",
           description: "本层中敌人的移动速度增加，作战时获得临时生命",
-          note: "敌方移动速度提升至 200%",
+          note: "移动速度 +100%",
+          uncounted: "临时生命",
           minDifficulty: 8,
           buffs: [enemyBuff([{ key: "move_speed", value: 2, valueStr: null }])],
         },
@@ -118,15 +121,16 @@ export const rogue_1: TopicConfig = {
           id: "rogue_1_variation_12",
           name: "颓废",
           description: "本层中干员的技力回复速度和技力消耗降低，初始技力增加",
-          note: "技力回复速度 -80%、技力消耗 -70%、初始技力 +15。计算器暂不支持改技力消耗，未计入",
           minDifficulty: 8,
+          // 技力回复速度 -80%、技力消耗 -70%、初始技力 +15。计算器不支持改技力消耗，整条不算
           buffs: [],
         },
         {
           id: "rogue_1_variation_14",
           name: "慎敏症",
           description: "所有敌人出现后攻击力逐渐提升",
-          note: "敏感 + 谨慎的融合。出现后 50 秒内逐渐提升至最高 +50%，这里按最高值算",
+          // 敏感 + 谨慎的融合。敌人出现后 50 秒里慢慢升到最高，按最高算
+          note: "最高 +50%",
           minDifficulty: 11,
           buffs: [enemyBuff([{ key: "atk", value: 1.5, valueStr: null }])],
         },
@@ -134,7 +138,7 @@ export const rogue_1: TopicConfig = {
           id: "rogue_1_variation_16",
           name: "慎想症",
           description: "本层中我方再部署时间+100%，生命+100%，防御+100%",
-          note: "谨慎 + 臆想的融合",
+          // 谨慎 + 臆想的融合
           minDifficulty: 11,
           buffs: [
             {
@@ -152,7 +156,6 @@ export const rogue_1: TopicConfig = {
     {
       id: "rogue_1_capsule",
       title: "剧目",
-      hint: "对本层下一次战斗生效，一次只有一出；猩红剧目在正式调查·6 起出现。",
       max: 1,
       items: [
         {
@@ -205,13 +208,11 @@ export const rogue_1: TopicConfig = {
     {
       id: "rogue_1_difficulty",
       title: "难度限时效果",
-      hint: "只在敌人登场后的一段时间内成立，按需勾选。",
       items: [
         {
           id: "rogue_1_n14_entry",
           name: "登场强化",
           description: "所有精英和领袖单位登场后20秒内受到物理和法术伤害-50%，攻击力+30%",
-          note: "正式调查·14 的词条",
           minDifficulty: 14,
           buffs: entryEmpowerBuffs(),
         },

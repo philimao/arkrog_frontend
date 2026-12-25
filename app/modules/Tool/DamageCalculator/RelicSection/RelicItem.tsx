@@ -5,10 +5,12 @@ import type { RelicWrapper } from "~/types/gameData";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { Tooltip } from "@heroui/react";
 import { manualRangeText } from "../manual-input";
-import { relicLayerLimit } from "../relics/layer-limit";
+import { relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
 import { useDraftText } from "../use-draft-text";
 import { getRelicNotes } from "../relics/notes";
+import { isInactiveAtOperatorHp } from "../relics/operator-hp";
 import RelicConditionCheckbox from "./RelicConditionCheckbox";
+import { INACTIVE_LOOK, Uncounted } from "./Shared";
 import { useSelectedRelics } from "./use-selected-relics";
 
 const StyledRelicItem = styled.div<{
@@ -39,9 +41,10 @@ const StyledInner = styled.div`
   pointer-events: none;
 `;
 
-const StyledRelicImg = styled.img`
+const StyledRelicImg = styled.img<{ $inactive: boolean }>`
   height: 100%;
   object-fit: contain;
+  ${(props) => props.$inactive && INACTIVE_LOOK}
 `;
 
 const StyledCloseButton = styled.button`
@@ -69,17 +72,22 @@ const StyledLayerWrapper = styled.div`
   right: 0;
   bottom: 0;
   height: 1rem;
-  width: 2rem;
+  padding: 0 0.125rem;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
   font-size: 0.75rem;
+  line-height: 1rem;
   background: var(--black-gray);
-  text-align: center;
-  & > * {
-    width: 100%;
+  & > input {
+    width: 1.5rem;
     height: 100%;
-    padding: 0 0.25rem;
+    text-align: right;
+  }
+  & > input:only-child {
     text-align: center;
   }
-  & > *:focus-visible {
+  & > input:focus-visible {
     outline: none;
   }
 `;
@@ -97,7 +105,8 @@ export default function RelicItem({
 
   const relicData = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic][relicWrapper.id]);
   const relic = { ...relicData, ...relicWrapper };
-  const notes = getRelicNotes(relic, useSelectedRelics());
+  const layerCap = shownLayerCap(relic);
+  const inactive = isInactiveAtOperatorHp(relic, useSelectedRelics());
 
   return (
     <Tooltip
@@ -106,11 +115,10 @@ export default function RelicItem({
       content={
         <div>
           <div>{relicWrapper.usage || "无"}</div>
-          {notes.map((note) => (
-            <div key={note} className="text-ak-blue">
-              {note}
-            </div>
+          {getRelicNotes(relic).map((note) => (
+            <Uncounted key={note}>{note}</Uncounted>
           ))}
+          <RelicConditionCheckbox relic={relic} />
         </div>
       }
     >
@@ -121,6 +129,7 @@ export default function RelicItem({
       >
         <StyledInner>
           <StyledRelicImg
+            $inactive={inactive}
             draggable={false}
             src={assetsHost + `roguelike_topic_itempic/${relicAlterToBasic(relicWrapper.id)}.png`}
             alt={relicWrapper.name}
@@ -149,9 +158,10 @@ export default function RelicItem({
               onKeyDown={(evt) => evt.key === "Enter" && evt.currentTarget.blur()}
               onBlur={layer.commit}
             />
+            {layerCap !== undefined && <span>/{layerCap}</span>}
           </StyledLayerWrapper>
         )}
-        <RelicConditionCheckbox relic={relic} />
+        <RelicConditionCheckbox relic={relic} corner />
       </StyledRelicItem>
     </Tooltip>
   );

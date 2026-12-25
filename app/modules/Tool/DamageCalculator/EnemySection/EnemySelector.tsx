@@ -1,6 +1,6 @@
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { styled } from "styled-components";
-import React, { useState } from "react";
+import React from "react";
 import StageSelector from "~/modules/Tool/DamageCalculator/EnemySection/StageSelector";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 
@@ -9,18 +9,11 @@ const StyledEnemySelector = styled.div`
 `;
 
 export default function EnemySelector() {
-  const [activeMode, setActiveMode] = useState("关卡模式");
   const { enemyIllust } = useDamageCalculatorStore();
   return (
     <StyledEnemySelector>
-      <StyledTitle modes={["关卡模式"]} activeMode={activeMode} setActiveMode={setActiveMode}>
-        {/* <StyledTitle modes={["快速选择", "关卡模式"]} activeMode={activeMode} setActiveMode={setActiveMode}> */}
-        选择敌人
-      </StyledTitle>
-
-      {/* {activeMode === "快速选择" && <QuickSelector />} */}
-
-      {activeMode === "关卡模式" && <StageSelector />}
+      <StyledTitle>敌人</StyledTitle>
+      <StageSelector />
 
       {enemyIllust}
     </StyledEnemySelector>

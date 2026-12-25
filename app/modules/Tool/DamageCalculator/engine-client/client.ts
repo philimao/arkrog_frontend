@@ -2,7 +2,7 @@
  * 界面调用逐帧引擎的两个入口：`loadEngineCatalog` 问引擎能算什么，`runEngineLatest` 算一次。
  * 引擎在后端，这里只管请求：防抖、取消、缓存、重试，以及把各种失败变成一句给用户看的话。
  *
- * 失败一律 reject `EngineRequestError`，`message` 可以直接显示。
+ * 失败一律 reject `EngineRequestError`，`message` 是一句短话，页面直接显示，旁边有「重试」。
  */
 import { ENGINE_API_VERSION, type EngineCatalog, type EngineInput, type EnginePublicResult } from "../engine-api/types";
 
@@ -77,9 +77,9 @@ function toError(response: Response, body: unknown): EngineRequestError {
   if (status === 400 || status === 413) {
     // 是页面拼的输入有问题，用户看不懂细节，也帮不上忙
     console.error(`逐帧引擎拒收了页面发的数据（HTTP ${status}，${knownCode ?? "没有错误码"}）：`, message);
-    return new EngineRequestError("页面发给引擎的数据有问题，这次没有算出结果", knownCode, status, retryAfterMs);
+    return new EngineRequestError("页面发出的数据有问题，算不出来", knownCode, status, retryAfterMs);
   }
-  const text = typeof message === "string" && message ? message : `引擎服务暂时不可用（HTTP ${status}），请稍后再试`;
+  const text = typeof message === "string" && message ? message : `计算服务暂时不可用（HTTP ${status}）`;
   return new EngineRequestError(text, knownCode, status, retryAfterMs);
 }
 
@@ -92,7 +92,7 @@ async function requestOnce<T>(path: string, init: RequestInit): Promise<T> {
     text = await response.text();
   } catch (error) {
     if (init.signal?.aborted) throw error;
-    throw new EngineRequestError("引擎服务暂时连不上");
+    throw new EngineRequestError("连不上计算服务");
   }
   let body: unknown = null;
   try {
@@ -102,7 +102,7 @@ async function requestOnce<T>(path: string, init: RequestInit): Promise<T> {
   }
   if (!response.ok) throw toError(response, body);
   const { code, data } = (body ?? {}) as { code?: unknown; data?: T };
-  if (code !== 0 || !data) throw new EngineRequestError("引擎服务返回的内容不对，请稍后再试", null, response.status);
+  if (code !== 0 || !data) throw new EngineRequestError("计算服务返回的内容不对", null, response.status);
   return data;
 }
 

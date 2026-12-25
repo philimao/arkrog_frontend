@@ -26,9 +26,9 @@ sources:
 
 阅读前提：了解生产计算管线（见 [01-architecture.md](01-architecture.md)）与干员期望公式写法（见 [04-char-impl-cookbook.md](04-char-impl-cookbook.md)）。
 
-## 1. 生产路径声明：模拟引擎零参与
+## 1. 这些模拟代码不参与任何计算
 
-**当前所有 DPS 输出 100% 由 charImpl 期望公式产出，帧模拟引擎对生产结果的贡献为零。**
+**本文盘点的模拟代码对页面上的任何数字都没有贡献。** 伤害由后端计算，说明在后端仓库；`charImpl` 的期望公式给出仅供对照的估算。
 
 调用链：`calculator/CalcCenter.tsx` 的 `CalcCenter` 组件在重算 effect 中调用 `calculator/calculator.ts` 的 `calculator`，后者按 `input.charData.name` 经 `calculator/impls.ts` 的 `getCalculatorImpl` 查注册表，分发到 `calculator/charImpl/<职业>/<干员名>.ts` 的同步期望公式实现，结果经 `setCalcOutput` 进入 store。这条链上没有任何模拟代码。
 
@@ -38,7 +38,7 @@ sources:
 - `calculator/calculator.ts` 的 `calculator_beta`（模拟路径预留入口）全仓库零调用方；
 - `calculator/charImpl/Hoederer_beta.ts` 从未被模块加载（原因见下表）。
 
-"为什么选期望公式而非帧模拟"的决策背景见 [adr/0002-expectation-formula-vs-frame-simulation.md](adr/0002-expectation-formula-vs-frame-simulation.md)，它已被 [adr/0008-frame-engine-alongside-formula.md](adr/0008-frame-engine-alongside-formula.md) 接替。
+"为什么选期望公式而非帧模拟"的决策背景见 [adr/0002-expectation-formula-vs-frame-simulation.md](adr/0002-expectation-formula-vs-frame-simulation.md)，它已被接替，见那篇开头的说明。
 
 > ⚠️ **不要在残骸上继续开发。** 新人最常见的误判是认为某份 simulate 代码在生产中起作用，进而去"维护"它，或在一代 demo（被调用即抛 ReferenceError，见 §2）上叠加功能。改 DPS 数值结果只有一个去处：charImpl 期望公式实现。
 
@@ -137,7 +137,7 @@ flowchart TB
 
 ## 6. 重启模拟路线：前置条件与一代资产备忘
 
-> **逐帧引擎已经决定重做**，见 [ADR-0008](adr/0008-frame-engine-alongside-formula.md)；引擎在后端仓库，前端留下的部分见 [13-engine-client.md](13-engine-client.md)。下面的清单是当时的设想，只作历史记录，新引擎没有按它做。
+> 伤害现在由后端计算，说明在后端仓库，没有用这里的代码。下面的清单是当时的设想，只作历史记录。
 
 ### 6.1 前置条件清单
 

@@ -26,6 +26,7 @@ import type {
 import type { GameDataState } from "../gameDataStore";
 import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
 import type { EngineCatalog, EnginePublicResult, ScenarioValue } from "~/modules/Tool/DamageCalculator/engine-api/types";
+import type { PanelPhase } from "~/modules/Tool/DamageCalculator/relics/on-panel";
 
 export type SliceCreator<T> = StateCreator<
   DCalculatorState & DCalculatorActions,
@@ -384,6 +385,8 @@ export interface SlicedCalcRelicActions {
   unselectRelic: (id: string) => void;
 }
 
+export type PanelAnalysis = Record<PanelPhase, BuffContext>;
+
 export interface SlicedCalculatorState {
   /** 应用所有藏品加成上下文 */
   anyRelicContextMap: Record<RogueKey, BuffContext>;
@@ -391,9 +394,11 @@ export interface SlicedCalculatorState {
   globalAnalysisResult: BuffContext;
   /** 仅有藏品的加成上下文 */
   relicAnalysisResult: BuffContext;
+  /** 面板用的加成上下文，局内面板、技能面板各一份：要等触发的不在里面（`relics/on-panel.ts`） */
+  panelAnalysis: PanelAnalysis;
   /** 计算结果 */
   calcOutput: CalculatorOutput;
-  /** 逐帧引擎的状态（ADR-0008）。与公式结果并排展示，互不影响 */
+  /** 后端计算伤害的状态。与公式的估算互不影响 */
   engineState: EngineState;
   /** 逐帧引擎的场景选项，**只记用户改过的**：键 → 值，换干员时清空。没改过的跟着清单的默认值走，完整的一份用 `resolveScenario` 算 */
   engineScenario: Record<string, ScenarioValue>;
@@ -422,6 +427,7 @@ export interface SlicedCalculatorActions {
   initStore: (gameDataStore: GameDataState) => void;
   setGlobalAnalysisResult: (context: BuffContext) => void;
   setRelicAnalysisResult: (relicAnalysisResult: BuffContext) => void;
+  setPanelAnalysis: (analysis: PanelAnalysis) => void;
   setCalcOutput: (output: CalculatorOutput) => void;
   setEngineState: (engineState: EngineState) => void;
   setEngineScenario: (scenario: Record<string, ScenarioValue>) => void;
@@ -440,9 +446,15 @@ export interface SlicedCalcUIState {
   showRelics: boolean;
   /** 是否显示肉鸽主题特殊效果选择器页面 */
   showTopicSpec: boolean;
+  /** 伤害结果看哪一版。用户选过的存在本地 */
+  resultView: ResultViewMode;
 }
+
+/** 伤害结果的两版：简洁、详细 */
+export type ResultViewMode = "simple" | "detail";
 
 export interface SlicedCalcUIActions {
   toggleShowRelics: () => void;
   toggleShowTopicSpec: () => void;
+  setResultView: (view: ResultViewMode) => void;
 }

@@ -76,6 +76,8 @@ sources:
 | max_hp | `+` | 1 | 最大生命值百分比 | `commonCharRelicBlackboard.apply`（含 `multiplier@max_hp`）；`analyzeRogueDifficulty`（科技树、rogue_3 成长节点） |
 | respawn_time | `+` | 1 | 再部署时间百分比 | `commonCharRelicBlackboard.apply`；独立黑板（契心聆铃 `rogue_5_character_in_candle_holder_buff[respawn_time]`） |
 | cost | `+` | 1 | 部署费用百分比 | `commonCharRelicBlackboard.apply`（`multiplier@cost`） |
+| magic_resistance | `+` | 1 | 法术抗性百分比 | `commonCharRelicBlackboard.apply`（`multiplier@magic_resistance`，只有凝冰砥石） |
+| block_cnt | `+` | 1 | 阻挡数百分比 | 同上（`multiplier@block_cnt`） |
 | enemy_atk | `+` | 1 | 敌人攻击力局外百分比 | 当前无写入者（恒 1） |
 | enemy_def | `+` | 1 | 敌人防御力局外百分比 | 当前无写入者（恒 1） |
 | enemy_max_hp | `+` | 1 | 敌人最大生命值局外百分比 | 独立黑板 `rune_mul_enemy_max_hp`；`analyzeRogueDifficulty`（年代之刺/雕伥等定向词条） |
@@ -98,7 +100,7 @@ sources:
 
 | 键 | operator | 基数 | 语义 | 典型写入者 |
 |---|---|---|---|---|
-| atk | `+` | 1 | 攻击力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；大量独立黑板（诸王的冠冕、轰鸣之手、岩角号、未叙魔王残片、支柱-援护、久居之手、折戟-裂岩、荣耀绶带、伺烛客系列等）；`analyzeRelics`（用户修正 atkInPercent，血怒） |
+| atk | `+` | 1 | 攻击力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；主题机制 `topic_char_atk`（“倾斜沙丘”）；大量独立黑板（诸王的冠冕、轰鸣之手、岩角号、未叙魔王残片、支柱-援护、久居之手、折戟-裂岩、荣耀绶带、伺烛客系列等）；`analyzeRelics`（用户修正 atkInPercent，血怒） |
 | max_hp | `+` | 1 | 最大生命值局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；独立黑板（湖中神盾、城墙之子、奔兽战车、刻勋之手、伺烛客系列） |
 | def | `+` | 1 | 防御力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；伺烛客系列独立黑板 |
 

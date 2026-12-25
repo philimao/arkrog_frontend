@@ -47,9 +47,7 @@ export function loadSample(name: string): CalculatorSample {
 }
 
 /**
- * 引擎的清单，这里只用来查「这名干员要带哪些召唤物」。清单是后端公开接口 `GET /calc-engine/catalog` 返回的 `data`，
- * 这份从后端仓库的 `test/calc-engine/snapshots/catalog.json` 原样复制。后端给引擎加了干员或技能、改了某名干员的召唤物、
- * 升了 `ENGINE_API_VERSION` 之后要重新复制，否则导出的输入会缺召唤物。
+ * 后端清单接口返回的 `data`，这里只用来查「这名干员要带哪些召唤物」。什么时候要更新，见后端仓库的 `engine-client.md` 第 6.3 节。
  */
 function loadCatalog(): EngineCatalog {
   const catalog: EngineCatalog = readJson(path.join(DATA, "engine-catalog.json"));
@@ -73,6 +71,8 @@ export interface BuildOptions {
   dummyEnemy?: boolean;
   /** 干员特殊配置改选别的：配置的名字 → 选哪一项。没写的保持 store 里的样子 */
   charSpec?: Record<string, string>;
+  /** 页面上的两个开关：是伺烛客、站在化境地块上 */
+  place?: { candleHolder?: boolean; dygmnyTile?: boolean };
 }
 
 /** 只有 store 里才有、引擎输入里没有的几项事实。都是纯数据，能原样写进 JSON */
@@ -113,8 +113,8 @@ export async function createCalculator(): Promise<Calculator> {
   };
   // 之后的动态导入都会用到这两个替身
   vi.doMock("~/utils/tools", async (importOriginal) => ({ ...(await importOriginal<object>()), _get: get }));
-  // 敌人词条配置和选择器写在同一个 tsx 里，导入会带进组件库，node 环境里取不到 document
-  vi.doMock("~/modules/Tool/components/ToolSelect", () => ({ default: () => null }));
+  // 敌人词条、主题机制的配置和界面写在同一个 tsx 里，导入会带进组件库，node 环境里取不到 document。这里不渲染，给个空壳就行
+  vi.doMock("@heroui/react", () => ({}));
 
   const { useGameDataStore } = await import("~/stores/gameDataStore");
   const { useDamageCalculatorStore } = await import("~/stores/damageCalculatorStore");
@@ -135,7 +135,7 @@ export async function createCalculator(): Promise<Calculator> {
   const { skill_table, uniequip_table, character_table, token_table } = useGameDataStore.getState() as Any;
 
   const catalog = loadCatalog();
-  const state: Calculator["state"] = ({ scenario, sim, extraRelics = [], topicItems = [], levelRunes, dummyEnemy, charSpec, tokenTable = token_table } = {}) => {
+  const state: Calculator["state"] = ({ scenario, sim, extraRelics = [], topicItems = [], levelRunes, dummyEnemy, charSpec, place, tokenTable = token_table } = {}) => {
     const s = store();
     const { topic } = s.rogueInput;
     const relics = s.rogueInput[topic].relics
@@ -147,7 +147,11 @@ export async function createCalculator(): Promise<Calculator> {
       if (!s.charInput.charSpec.some((spec) => spec.label === label)) throw new Error(`${s.charData.name}没有「${label}」这项特殊配置`);
     return {
       charId,
-      charInput: charSpec ? { ...s.charInput, charSpec: s.charInput.charSpec.map((spec) => ({ ...spec, key: charSpec[spec.label] ?? spec.key })) } : s.charInput,
+      charInput: {
+        ...s.charInput,
+        ...place,
+        ...(charSpec && { charSpec: s.charInput.charSpec.map((spec) => ({ ...spec, key: charSpec[spec.label] ?? spec.key })) }),
+      },
       charData: s.charData,
       enemyData: dummyEnemy ? (undefined as Any) : s.enemyData,
       enemyBase: dummyEnemy ? dummy : s.enemyBase,

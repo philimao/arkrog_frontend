@@ -1,12 +1,28 @@
 /**
- * 场景选项：清单怎么说，请求就怎么写；换干员、换技能时怎么整理。界面怎么摆见 `engine-panel.test.ts`。
+ * 场景选项：清单怎么说，请求就怎么写；什么时候才显示；换干员、换技能时怎么整理。界面怎么摆见 `scenario-bar.test.ts`。
  */
 import { describe, expect, test } from "vitest";
 import catalogFixture from "./data/engine-catalog.json";
 import { everyKind } from "./scenario-options";
-import { ENGINE_API_VERSION, type EngineCatalog, type ScenarioValue } from "~/modules/Tool/DamageCalculator/engine-api/types";
-import { damageTypeLabel, damageTypesOf } from "~/modules/Tool/DamageCalculator/engine-client/damage-types";
-import { keepScenario, resolveScenario, scenarioChoices, scenarioOptionsOf } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
+import {
+  ENGINE_API_VERSION,
+  type EngineCatalog,
+  type ScenarioOption,
+  type ScenarioValue,
+  type ScenarioWhen,
+} from "~/modules/Tool/DamageCalculator/engine-api/types";
+import { damageTypeStyle, damageTypesOf } from "~/modules/Tool/DamageCalculator/engine-client/damage-types";
+import {
+  isOptionUseful,
+  keepScenario,
+  resolveScenario,
+  scenarioChoices,
+  scenarioOperatorOf,
+  scenarioOptionsOf,
+  shownOptions,
+  type ScenarioOperator,
+  type ScenarioValues,
+} from "~/modules/Tool/DamageCalculator/engine-client/scenario";
 
 const real = catalogFixture as EngineCatalog;
 const { blocking, policy, count, unknown, all } = everyKind;
@@ -29,9 +45,9 @@ describe("取值", () => {
     for (const bad of bads) expect(keepScenario(all, bad), JSON.stringify(bad)).toEqual({});
   });
 
-  test("下拉的每一项", () => {
+  test("每种类型能取哪些值", () => {
     expect(scenarioChoices(blocking).map(({ label, value }) => [label, value])).toEqual([["是", true], ["否", false]]);
-    expect(scenarioChoices(policy)[1]).toEqual({ key: "burst", label: "攒满连放", description: "先攒满", value: "burst" });
+    expect(scenarioChoices(policy)[1]).toEqual({ key: "burst", label: "攒满连放", value: "burst" });
     expect(scenarioChoices(count).map(({ value }) => value)).toEqual([1, 2, 3]);
     expect(scenarioChoices(unknown)).toEqual([]);
   });
@@ -54,9 +70,74 @@ describe("取值", () => {
   });
 });
 
-test("伤害类型：认识的按固定顺序，不认识的也带上、用键名", () => {
+describe("什么时候才显示", () => {
+  /** 精英 2、90 级、没装模组 */
+  const usual: ScenarioOperator = { phase: 2, level: 90, equip: null };
+
+  test("每种条件单独判断：几项都要成立，几个模组装着一个就行", () => {
+    const useful = (when: ScenarioWhen | undefined, operator: Partial<ScenarioOperator> = {}, scenario: ScenarioValues = {}) =>
+      isOptionUseful({ ...blocking, when } as ScenarioOption, { ...usual, ...operator }, scenario);
+    expect([useful(undefined), useful({}), useful({ never: true })]).toEqual([true, true, false]);
+
+    const equip = [{ id: "a", minLevel: 2 }, { id: "b", minLevel: 1 }];
+    const wearing = (id: string, level: number) => useful({ equip }, { equip: { id, level } });
+    expect([wearing("a", 1), wearing("a", 2), wearing("a", 3), wearing("b", 1), wearing("c", 3)]).toEqual([false, true, true, true, false]);
+    expect(useful({ equip })).toBe(false);
+
+    const training = { phase: 1, level: 50 };
+    const trained = (phase: number, level: number) => useful({ training }, { phase, level });
+    expect([trained(0, 80), trained(1, 49), trained(1, 50), trained(2, 1)]).toEqual([false, false, true, true]);
+
+    const scenario = [{ key: "count", atLeast: 3 }, { key: "blocking", is: false }];
+    const values: ScenarioValues[] = [{ count: 3, blocking: false }, { count: 2, blocking: false }, { count: 3, blocking: true }, { count: 3 }, { count: "3", blocking: false }];
+    expect(values.map((value) => useful({ scenario }, {}, value))).toEqual([true, false, false, false, false]);
+
+    // 模组对了、练度不够，也不显示
+    expect(useful({ equip, training }, { phase: 0, equip: { id: "b", level: 1 } })).toBe(false);
+    expect(useful({ equip, never: true }, { equip: { id: "b", level: 1 } })).toBe(false);
+  });
+
+  const shownFor = (skillId: string, operator: Partial<ScenarioOperator> = {}, picked: ScenarioValues = {}) => {
+    const options = scenarioOptionsOf(real, skillId);
+    return shownOptions(options, { ...usual, ...operator }, resolveScenario(options, picked, "MELEE")).map(({ key }) => key);
+  };
+
+  test("赫德雷 3：精英 0 还没有那个天赋，不问敌人有没有被晕眩；装了 Y 模组才问有没有阻挡", () => {
+    const hodrer = (operator?: Partial<ScenarioOperator>) => shownFor("skchr_hodrer_3", operator);
+    expect(hodrer({ phase: 0, level: 50 })).toEqual(["enemyCount"]);
+    expect(hodrer({ phase: 1, level: 1 })).toEqual(["enemyControlled", "enemyCount"]);
+    expect(hodrer({ equip: { id: "uniequip_002_hodrer", level: 3 } })).toEqual(["enemyControlled", "enemyCount"]);
+    expect(hodrer({ equip: { id: "uniequip_003_hodrer", level: 1 } })).toEqual(["blocking", "enemyControlled", "enemyCount"]);
+  });
+
+  test("玛恩纳 3：3 个敌人起才问有没有阻挡，没有阻挡才问近不近。后出现的排在后面，不把「敌人数量」挤走", () => {
+    const mlynar = (picked: ScenarioValues) => shownFor("skchr_mlynar_3", {}, picked);
+    expect(mlynar({ enemyCount: 2 })).toEqual(["enemyCount"]);
+    expect(mlynar({ enemyCount: 3 })).toEqual(["enemyCount", "blocking"]);
+    expect(mlynar({ enemyCount: 3, blocking: false })).toEqual(["enemyCount", "blocking", "enemyNear"]);
+    // 收起来的照样按选过的值发给引擎，条件恢复时还在
+    const picked = { enemyCount: 2, blocking: false, enemyNear: false };
+    expect(mlynar(picked)).toEqual(["enemyCount"]);
+    expect(resolveScenario(scenarioOptionsOf(real, "skchr_mlynar_3"), picked, "MELEE")).toEqual(picked);
+  });
+
+  test("从来不起作用的不显示；一个都不剩的就是空的", () => {
+    for (const id of ["skchr_mlynar_1", "skchr_mlynar_2", "skchr_yato2_1"]) expect(shownFor(id), id).toEqual([]);
+    expect(shownFor("skchr_yato2_2")).toEqual(["enemyCount"]);
+  });
+
+  test("旧版本的后端没有 `when`：全部显示，先后照清单；不认识的类型不显示", () => {
+    expect(shownOptions(all, usual, resolveScenario(all, {}, "MELEE"))).toEqual(all.filter((option) => option !== unknown));
+  });
+});
+
+test("伤害类型：认识的按固定顺序，不认识的也带上、用键名，方块里放第一个字符", () => {
   expect(damageTypesOf({ pure: 1, plasma: 3, mag: 0, phy: 2, element: 4 })).toEqual(["phy", "pure", "element", "plasma"]);
-  expect(["phy", "mag", "pure", "element", "plasma", "constructor"].map(damageTypeLabel)).toEqual(["物理", "法术", "真实", "元素", "plasma", "constructor"]);
+  const styles = ["phy", "mag", "pure", "element", "plasma", "constructor"].map(damageTypeStyle);
+  expect(styles.map(({ label }) => label)).toEqual(["物理", "法术", "真实", "元素", "plasma", "constructor"]);
+  expect(styles.map(({ mark }) => mark)).toEqual(["物", "法", "真", "元", "p", "c"]);
+  // 认识的四种颜色各不相同
+  expect(new Set(styles.slice(0, 4).map(({ color }) => color)).size).toBe(4);
 });
 
 /* ---------- 换干员、换技能（真的 store） ---------- */
@@ -103,5 +184,32 @@ describe("换干员、换技能", async () => {
     expect(now()).toEqual({ blocking: false, enemyCount: 1 });
     store().setSkillKey("skchr_leizi2_1");
     expect(now()).toEqual({ blocking: false, chargePolicy: "keep", enemyCount: 1 });
+  });
+
+  test("迷迭香 3 换模组、换等级、降练度：只有带着 3 级特限模组时才问范围，看的和发给引擎的是同一份", async () => {
+    await calculator.prepare(loadSample("电弧二技能打高普尼克"));
+    store().setEngineCatalog(real);
+    goTo("迷迭香");
+    store().setPhaseLevel("2");
+    store().setSkillKey("skchr_rosmon_3");
+    const shown = () => {
+      const operator = scenarioOperatorOf(store().charInput);
+      expect(calculator.build().operator).toMatchObject(operator);
+      return shownOptions(scenarioOptionsOf(real, "skchr_rosmon_3"), operator, now()).map(({ key }) => key);
+    };
+    const equip = (id: string, level: number) => {
+      store().setUniEquipId(id);
+      store().setUniEquipLevel(String(level - 1));
+    };
+    equip("uniequip_003_rosmon", 3);
+    expect(shown()).toEqual(["moduleShield", "enemyCount"]);
+    equip("uniequip_003_rosmon", 2);
+    expect(shown()).toEqual(["enemyCount"]);
+    equip("uniequip_002_rosmon", 3);
+    expect(shown()).toEqual(["enemyCount"]);
+    // 记着要带的是特限模组，但精英 1 带不了，不算装着
+    equip("uniequip_003_rosmon", 3);
+    store().setPhaseLevel("1");
+    expect(scenarioOperatorOf(store().charInput)).toMatchObject({ phase: 1, equip: null });
   });
 });

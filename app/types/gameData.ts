@@ -393,7 +393,7 @@ export interface RelicWrapper {
   hasLayer: boolean;
   /** 藏品层数 */
   layer: number;
-  /** 右下角的勾选项：条件成不成立。没有登记条件的藏品不带这个字段（登记表见 relics/conditions.ts） */
+  /** 勾选项：条件成不成立。没有登记条件的藏品不带这个字段（登记表见 relics/conditions.ts） */
   conditionOn?: boolean;
   /** 干员当前生命，用户没选过时不带（见 relics/operator-hp.ts） */
   hpState?: OperatorHp;

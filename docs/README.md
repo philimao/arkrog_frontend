@@ -14,6 +14,8 @@ sources:
   - docs/relic-free-doc-plan.md
   - CONTRIBUTING.md
   - CLAUDE.md
+  - DESIGN.md
+  - docs/component-library-plan.md
   - app/modules/Tool/DamageCalculator/docs/README.md
   - app/modules/RelicFree/docs/README.md
   - app/modules/Tool/BlackFlowMap/docs/README.md
@@ -45,6 +47,8 @@ arkrog_frontend（明日方舟集成战略工具站前端）的文档总入口�
 | [docs/doc-generation.md](doc-generation.md) | 文档生成器（docs:gen）架构与新模块扩展手册 | 已验证 |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | 工程约定 +「代码改动 → 必须同步文档」映射表 | 已验证 |
 | [../CLAUDE.md](../CLAUDE.md) | AI 协作导航：项目速述、高危约定、命令速查 | 已验证 |
+| [../DESIGN.md](../DESIGN.md) | 界面规范：颜色、字号、间距、组件的样子、文案写法 | 已验证 |
+| [docs/component-library-plan.md](component-library-plan.md) | 组件库抽取计划：现有写法盘点、先抽哪几个、分批 | 规划 |
 | [docs/damage-calculator-doc-plan.md](damage-calculator-doc-plan.md) | 伤害计算器 doc-as-code 落地计划 | 规划 |
 | [docs/relic-free-doc-plan.md](relic-free-doc-plan.md) | 无藏收录 doc-as-code 落地计划 | 规划 |
 | [docs/gamedata-auto-sync-plan.md](gamedata-auto-sync-plan.md) | 解包数据自动同步（cron）设计：水位/闸门/两遍执行的取舍 | 规划 |
@@ -67,7 +71,6 @@ arkrog_frontend（明日方舟集成战略工具站前端）的文档总入口�
 | [.../docs/09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md) | 夹具生成与金值基线管理 | 已验证 |
 | [.../docs/10-relic-buff-verification.md](../app/modules/Tool/DamageCalculator/docs/10-relic-buff-verification.md) | 新增藏品 buff 量自动验证设计 | 已验证 |
 | [.../docs/11-topic-config.md](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md) | 主题配置：难度、导航、主题机制的数据与解释器，数值来源与证据等级 | 已验证 |
-| [.../docs/13-engine-client.md](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md) | 逐帧引擎留在前端的部分：适配层、接口、调用端（引擎在后端） | 已验证 |
 | [.../docs/14-relic-triage.md](../app/modules/Tool/DamageCalculator/docs/14-relic-triage.md) | 藏品、通宝分诊：类别、数字、更新后怎么查漏 | 已验证 |
 | [.../docs/known-issues.md](../app/modules/Tool/DamageCalculator/docs/known-issues.md) | 已知问题与笔误登记簿 | 已验证 |
 | [.../docs/version-sensitive-hardcode.md](../app/modules/Tool/DamageCalculator/docs/version-sensitive-hardcode.md) | 版本敏感硬编码清单 | 已验证 |
@@ -80,7 +83,6 @@ arkrog_frontend（明日方舟集成战略工具站前端）的文档总入口�
 | [.../docs/adr/0005-manual-ingame-relic-name-lists.md](../app/modules/Tool/DamageCalculator/docs/adr/0005-manual-ingame-relic-name-lists.md) | ADR：手工局内藏品名单 | 已验证 |
 | [.../docs/adr/0006-exact-golden-values-and-frozen-prng.md](../app/modules/Tool/DamageCalculator/docs/adr/0006-exact-golden-values-and-frozen-prng.md) | ADR：精确金值基线与冻结 PRNG | 已验证 |
 | [.../docs/adr/0007-relic-adaptation-scope-and-best-case.md](../app/modules/Tool/DamageCalculator/docs/adr/0007-relic-adaptation-scope-and-best-case.md) | ADR：藏品适配范围与"最佳情况"建模口径 | 已验证 |
-| [.../docs/adr/0008-frame-engine-alongside-formula.md](../app/modules/Tool/DamageCalculator/docs/adr/0008-frame-engine-alongside-formula.md) | ADR：自建逐帧引擎，伤害以引擎为准、公式收起仅供对照，引擎在后端（接替 0002） | 已验证 |
 | [.../docs/generated/relic-blackboard-registry.md](../app/modules/Tool/DamageCalculator/docs/generated/relic-blackboard-registry.md) | 已适配独立黑板清单 | 生成物 |
 | [.../docs/generated/allowed-keys.md](../app/modules/Tool/DamageCalculator/docs/generated/allowed-keys.md) | 白名单/黑名单/局内名单/层数同步组 | 生成物 |
 | [.../docs/generated/char-impl-coverage.md](../app/modules/Tool/DamageCalculator/docs/generated/char-impl-coverage.md) | 干员×技能实现覆盖矩阵 | 生成物 |

@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
   - app/modules/Tool/DamageCalculator/calculator/index.ts
@@ -185,17 +185,17 @@ export const calculator: CalculatorImpl = (input: CalculatorInput): CalculatorOu
 | 成员 | 必选 | 调用方（导出符号） | 调用时机 | 影响范围 |
 |---|---|---|---|---|
 | `calculator` | 是 | `calculator/calculator.ts` 的 `calculator`，由 `calculator/CalcCenter.tsx` 的核心计算 effect 触发 | 任意输入变化后的重算 | DPS / 总伤输出 |
-| `applyTalent` | 否 | `calculator/helper.ts` 的 `CalculatorHelper.analyzeChar` | 全局 BuffContext 装配的第一段 | **计算与面板都生效** |
+| `applyTalent` | 否 | `calculator/helper.ts` 的 `CalculatorHelper.analyzeChar` | 全局 BuffContext 装配的第一段 | **公式的计算与面板都生效** |
 | `applySkill` | 否 | `OperatorSection/OperatorAttributes.tsx` 的 `OperatorAttributes`（`mode === "skill"`） | 渲染"技能"页签的属性面板时 | **仅 UI 展示** |
-| `charSpecConfigs` | 否 | `app/stores/damageCalculator/slices/charSlice.ts` 的 `createCharSlice` | 选中干员 / 改练度、技能、模组时 | UI 配置项，其产物经 `charSpec` 进入计算 |
+| `charSpecConfigs` | 否 | `app/stores/damageCalculator/slices/charSlice.ts` 的 `createCharSlice` | 选中干员 / 改练度、技能、模组时 | UI 配置项，其产物经 `charSpec` 进入公式的计算。后端能算的技能用不上，页面不摆（`skill-status.ts` 的 `showsCharSpecs`） |
 
-> ⚠️ **`applySkill` 只影响面板展示，不参与 DPS 计算。** 引擎给了技能期面板时，攻击力、防御、生命、攻速四项显示引擎的数（[13 的 4.2 节](./13-engine-client.md#42-干员区的技能面板)），它只在引擎没有面板时起作用。 `OperatorAttributes` 在技能页签下先 `context.clone()` 再调用 `applySkill`，这个克隆上下文只用来生成展示用表达式，从不流回 `calculator()` 的输入。计算器内的技能加攻全部是 `calculator` 函数里的硬编码常量（如赫德雷.ts 各分支的 `skillBuffIn`），与 `applySkill` 读取的 `skill.blackboard` 是**两套数据源**——只改一处必然出现"面板属性与伤害数值对不上"。新增实现时，两处都要写，且数值要同源核对。
+> ⚠️ **`applySkill` 只影响面板展示，不参与 DPS 计算。** 局内、技能两页的攻击力、防御、生命、攻速四项优先显示后端算的数，`applyTalent`、`applySkill` 对这四项的数只在后端没有给出面板时起作用；点开看到的算式仍是它们的，和后端差的数补在最外面（`matchEngine`）。`OperatorAttributes` 在技能页签下先 `context.clone()` 再调用 `applySkill`，这个克隆上下文只用来生成展示用表达式，从不流回 `calculator()` 的输入。计算器内的技能加攻全部是 `calculator` 函数里的硬编码常量（如赫德雷.ts 各分支的 `skillBuffIn`），与 `applySkill` 读取的 `skill.blackboard` 是**两套数据源**——只改一处必然出现"面板属性与伤害数值对不上"。新增实现时，两处都要写，且数值要同源核对。
 
 各钩子写法要点：
 
 - **`applyTalent`**：把天赋 / 模组的增益以 `NumericLiteralNode` 加进乘区，`tooltip` 参数写来源名（如 `"模组"`），用于面板溯源。参考银灰.ts 的 `applyTalent`：遍历 `charInput.uniEquip.parts` 的 `addOrOverrideTalentDataBundle.candidates`，按潜能 `findLast` 选中后**从解包黑板自取数值**写入 `in_game_buff_mul.atk`——这是"模组数值自取"的推荐范式，不要手抄模组数值。背景：`CalculatorHelper.analyzeChar` 只自动应用模组的 `attributeBlackboard` 基础属性，模组天赋部分被注释掉了（源码中标注 TODO），所以模组天赋必须由各干员的 `applyTalent` 自行处理。
 - **`applySkill`**：从 `input.charInput.skill.blackboard` 读键值写入克隆上下文，参考银灰.ts 的 `applySkill`。注意 `calculator/impls.ts` 的 `getByKeySafe` 在键不存在时**直接 throw**；可选键请用 `getByKey`（返回 `undefined`）。
-- **`charSpecConfigs`**：导出 `Record<string, CharSpecConfig[]>`，**键只能是 `"default"`、技能 skillId、模组 uniEquipId 三种**。`charSlice` 在选中干员和每次改练度、技能、模组时按 `["default", skillKey, uniEquipId]` 三键取值合并，渲染为开关（`switch`）或下拉（`select`）。类型定义见 `app/stores/damageCalculator/calcTypes.ts` 的 `CharSpecConfig` / `CharSpec`。
+- **`charSpecConfigs`**：导出 `Record<string, CharSpecConfig[]>`，**键只能是 `"default"`、技能 skillId、模组 uniEquipId 三种**。`charSlice` 在选中干员和每次改练度、技能、模组时按 `["default", skillKey, uniEquipId]` 三键取值合并，渲染为开关（`switch`）或下拉（`select`）。只有公式看它们：后端能算当前技能时页面上不显示（`skill-status.ts` 的 `showsCharSpecs`）。类型定义见 `app/stores/damageCalculator/calcTypes.ts` 的 `CharSpecConfig` / `CharSpec`。
 - **`charSpec` 的两条消费路径**：`apply` 函数产出的 `CharSpec` 进入 `charInput.charSpec` 后——
   1. 若 `blackboard` 含 `atk_scale` 键且 `active`，由 `CalculatorHelper.analyzeChar` 通用应用到 `in_game_buff_final_mul.atk_scale`（目前通用路径只认 `atk_scale` 这一个键）；
   2. 其余配置需在 `calculator` 内手动读取，惯用法是 `input.charInput.charSpec.find((spec) => spec.label === "..." && spec.key === "...")`，参考维什戴尔.ts 的 `charSpecConfigs`（键为 `uniequip_002_wisdel`，"攻击主目标"开关）与其 `calculator` 内的消费。
@@ -249,11 +249,11 @@ Mon3tr: {
 },
 ```
 
-消费方是 `skill-status.ts` 的 `skillStatus`：它把「公式路径有没有实现」（干员有脚本、技能不在这张名单里）和「逐帧引擎有没有接入」合在一起。`OperatorSection/OperatorDisplay.tsx` 的技能下拉只把**两条路径都没有**的技能置灰（`isSkillSelectable`）；公式路径没有实现、引擎能算的技能照样能选，这时 `OperatorSection/ResultDisplay.tsx` 在公式的折叠区里写明「公式路径没有实现这个技能」（`formulaNotice`），免得把全 0 当成真的没有伤害。所以这张名单现在的意思是「公式路径没有实现」，不等于「界面上选不了」。名单里的技能，`calculator/CalcCenter.tsx` 不调用公式脚本，直接给全 0 的结果。
+消费方是 `skill-status.ts` 的 `skillStatus`：它把「公式路径有没有实现」（干员有脚本、技能不在这张名单里）和「后端能不能算」合在一起。`OperatorSection/OperatorDisplay.tsx` 的技能下拉只把**两条路径都没有**的技能置灰（`isSkillSelectable`）；公式路径没有实现、后端能算的技能照样能选。公式的结果全是 0 时，页面不摆「公式估算」（`OperatorSection/result-view.ts` 的 `formulaView` 返回 null），免得把全 0 当成真的没有伤害。所以这张名单现在的意思是「公式路径没有实现」，不等于「界面上选不了」。名单里的技能，`calculator/CalcCenter.tsx` 不调用公式脚本，直接给全 0 的结果。
 
 只实现了部分技能的干员，**实现文件里的空分支与黑名单条目必须成对出现**：黑名单让界面知道这个技能公式没有实现，空分支兜底防御。补全某个技能的实现后，记得同步从黑名单移除。
 
-> ⚠️ `app/stores/damageCalculator/slices/charSlice.ts` 的 `setActiveCharName` 在恢复 localStorage 里保存的 `skillKey` 时**不经过黑名单过滤**——用户上次选中的技能后来被加入黑名单时，仍会选中它。这时 `calculator/CalcCenter.tsx` 不跑公式脚本（给全 0，上方有提示），引擎接入了的照常给引擎结果。直接调用 `calculator()` 的地方（测试、脚本）不经过这层判断，所以实现文件里的空分支仍然要留着兜底。
+> ⚠️ `app/stores/damageCalculator/slices/charSlice.ts` 的 `setActiveCharName` 在恢复 localStorage 里保存的 `skillKey` 时**不经过黑名单过滤**——用户上次选中的技能后来被加入黑名单时，仍会选中它。这时 `calculator/CalcCenter.tsx` 不跑公式脚本（给全 0，页面不显示公式的估算），后端能算的照常显示后端的结果。直接调用 `calculator()` 的地方（测试、脚本）不经过这层判断，所以实现文件里的空分支仍然要留着兜底。
 
 ## 8. 上线 Checklist
 

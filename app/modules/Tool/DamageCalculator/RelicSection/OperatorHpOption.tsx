@@ -5,7 +5,10 @@ import { OPERATOR_HP_LABEL } from "../relics/notes";
 import { bestOperatorHp, resolveOperatorHp } from "../relics/operator-hp";
 import { useSelectedRelics } from "./use-selected-relics";
 
-/** 「干员当前生命」：带了加成随干员生命变化的藏品时才出现（relics/operator-hp.ts）。选择藏品的浮层和页面底栏用的是同一个组件，状态在 store 里 */
+/**
+ * 「干员当前生命」：带了加成随干员生命变化的藏品时才出现（relics/operator-hp.ts）。选择藏品的浮层和页面底栏用的是同一个组件，状态在 store 里。
+ * 选项后面跟着这时吃得到加成的藏品；带着的没有吃这一头的，就只有选项，照样能选
+ */
 export default function OperatorHpOption() {
   const updateRelics = useDamageCalculatorStore((state) => state.updateRelics);
   const relicData = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic]);
@@ -18,7 +21,6 @@ export default function OperatorHpOption() {
       .filter((relic) => bestOperatorHp(relic) === hp)
       .map((relic) => relic.name)
       .join("、");
-  const lost = names(current === "full" ? "low" : "full");
   // 同一主题里这几件存同一个值，之后再带上另一件也照这个算
   const select = (hp: OperatorHp) =>
     updateRelics(
@@ -36,17 +38,21 @@ export default function OperatorHpOption() {
     >
       <span className="font-bold">干员当前生命</span>
       {(["full", "low"] as const).map((hp) => (
-        <button key={hp} type="button" aria-pressed={current === hp} onClick={() => select(hp)}>
+        <button
+          key={hp}
+          type="button"
+          aria-pressed={current === hp}
+          className="flex items-baseline gap-2"
+          onClick={() => select(hp)}
+        >
           <StyledModeOption $active={current === hp}>{OPERATOR_HP_LABEL[hp].trim()}</StyledModeOption>
+          {names(hp) && (
+            <span className="text-light-gray text-[0.8rem]" style={{ opacity: current === hp ? 1 : 0.5 }}>
+              {names(hp)}
+            </span>
+          )}
         </button>
       ))}
-      <span className="text-light-gray text-[0.8rem]">
-        {names("full") && names("low")
-          ? `${names("full")}要满血，${names("low")}要 30% 生命，两类不能同时吃满。现在按${OPERATOR_HP_LABEL[current]}算，${lost}没有加成`
-          : lost
-            ? `现在按${OPERATOR_HP_LABEL[current]}算，${lost}没有加成`
-            : `${names(current)}按${OPERATOR_HP_LABEL[current]}时的最大加成算`}
-      </span>
     </div>
   );
 }

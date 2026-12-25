@@ -1,35 +1,35 @@
 import type { RelicBuff, RelicWrapper } from "~/types/gameData";
 
 /**
- * 藏品图标右下角的勾选项：「这个条件现在成不成立」。
+ * 藏品上的勾选项：「这个条件现在成不成立」。选择列表的卡片上是游戏说明下面的一行，小图标上是右下角的一个框。
  *
  * 带条件的藏品，公式一直按「最佳情况一直生效」算（ADR-0007）。登记在这里的，由用户决定条件算不算成立。默认按成立算，用户可以取消，没勾就不算。
  * 按效果键（buff 黑板里 `key` 那一项的 valueStr）登记，不按藏品名：同一个效果在几个主题里往往有好几件同名藏品。
  * 怎么登记一件新的，见 docs/03-relic-adaptation-guide.md 第 5.2 节。
  */
 export interface RelicCondition {
-  /** 条件的文案，接在「条件：」后面 */
+  /** 勾选框后面的字。藏品自己的说明就在上面，只写条件本身，越短越好 */
   label: string;
   /** 默认勾不勾。现在都是 true：能勾的先按最高档算 */
   defaultOn: boolean;
-  /** 公式路径不算这个效果（伤害倍率归逐帧引擎）时写明原因，界面上会显示 */
-  notComputed?: string;
+  /** 公式路径不算这个效果（伤害倍率归逐帧引擎），引擎也还没有接：勾不勾结果都一样，界面上标「未计入」 */
+  notComputed?: boolean;
 }
 
 export const RELIC_CONDITIONS: Record<string, RelicCondition> = {
   // 溃决之手（萨米）：对目标的伤害随目标生命从 100% 降到 20%，由 +0% 升到 +50%，20% 以下直接击败。
   // +50% 只在击败前一瞬间达到；默认按条件成立算，用户可以取消
   rogue_3_dmgScaleViaTargetHpRatio: {
-    label: "目标只剩约 20% 生命（伤害 +50%）",
+    label: "目标只剩约 20% 生命",
     defaultOn: true,
-    notComputed: "这是伤害倍率，还没有接进计算结果，勾不勾结果都一样",
+    notComputed: true,
   },
   // 荣耀绶带：攻击力 +100%
   "AtkUp[BlockJustOne]": { label: "只阻挡着 1 名敌人", defaultOn: true },
   // 锈刃-遗世独立（萨卡兹）：特种攻击力 +70%
-  "AtkUp[NoAllyInRange]": { label: "周围 4 格没有其他友方", defaultOn: true },
+  "AtkUp[NoAllyInRange]": { label: "周围 4 格没有友方", defaultOn: true },
   // “见衡”（界园）：敌人防御、法抗 -30%，每次失衡只持续 10 秒；默认按条件成立算，用户可以取消
-  "rogue_5_attri_down[unbalance]": { label: "敌人处于失衡后的 10 秒内", defaultOn: true },
+  "rogue_5_attri_down[unbalance]": { label: "失衡后 10 秒内", defaultOn: true },
 };
 
 const conditionOf = (buff: RelicBuff): RelicCondition | undefined => {

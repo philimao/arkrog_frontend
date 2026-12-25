@@ -31,7 +31,7 @@ export const WRATH_CONFIG: Record<string, ITopicSpecConfig> = {
     id: "rogue_5_wrath_1",
     name: "戌绘",
     functionDesc: (blackboard: BlackboardData[]) =>
-      `随机${blackboard.find((item) => item.key === "profession_count")?.value}个职业的干员首次部署后立即受到便符附着（近卫/辅助/特种/狙击/术师/先锋）`,
+      `随机${blackboard.find((item) => item.key === "profession_count")?.value}个职业的干员首次部署后立即受到便符附着`,
     values: [
       [
         {

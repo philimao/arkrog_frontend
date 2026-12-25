@@ -10,10 +10,12 @@ import type { RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { CalculatorHelper } from "../calculator";
 import { useShallow } from "zustand/react/shallow";
 import { manualRangeText } from "../manual-input";
-import { relicLayerLimit } from "../relics/layer-limit";
+import { relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
 import { useDraftText } from "../use-draft-text";
 import { getRelicNotes } from "../relics/notes";
+import { isInactiveAtOperatorHp } from "../relics/operator-hp";
 import RelicConditionCheckbox from "./RelicConditionCheckbox";
+import { INACTIVE_LOOK, Uncounted } from "./Shared";
 import { useSelectedRelics } from "./use-selected-relics";
 
 const StyledRelicsContainer = styled.div`
@@ -68,7 +70,7 @@ export default function RelicsContainer({
   );
 }
 
-const StyledRelicBlock = styled.div<{ $selected: boolean; $disabled: boolean }>`
+const StyledRelicBlock = styled.div<{ $selected: boolean; $disabled: boolean; $inactive: boolean }>`
   display: flex;
   gap: 1rem;
   position: relative;
@@ -80,6 +82,9 @@ const StyledRelicBlock = styled.div<{ $selected: boolean; $disabled: boolean }>`
   cursor: ${(props) => (props.$disabled ? "not-allowed" : "pointer")};
   opacity: ${(props) => (props.$disabled ? "0.5" : "1")};
   position: relative;
+  & > * {
+    ${(props) => props.$inactive && INACTIVE_LOOK}
+  }
 
   &:hover::after {
     content: ${(props) => (props.$disabled ? "'该藏品暂未生效'" : "''")};
@@ -110,19 +115,17 @@ const StyledImageWrapper = styled.div`
   }
 `;
 
-const StyledLayerWrapper = styled.div`
-  position: absolute;
-  right: 0.75rem;
-  top: 0.75rem;
-  width: 5rem;
-  color: var(--ak-blue);
+/** 层数单独一行，放在游戏说明下面：放在名字那一行会把名字和说明压住 */
+const StyledLayerRow = styled.div`
+  margin-top: 0.25rem;
+  width: fit-content;
   display: flex;
-  & > span {
-    white-space: nowrap;
-    font-size: 0.8rem;
-    font-weight: bold;
-    margin-right: 0.5rem;
-  }
+  align-items: center;
+  gap: 0.25rem;
+  color: var(--ak-blue);
+  font-size: 0.8rem;
+  font-weight: bold;
+  white-space: nowrap;
 `;
 
 /** 在藏品下方显示对当前干员、关卡、敌人的生效情况，此时不要打开藏品生效过程的debugRelic */
@@ -147,7 +150,7 @@ function RelicBlock({
 
   const selected = selectedIds.includes(relicWrapper.id);
   const relic = { ...relicMap[relicWrapper.id], ...relicWrapper };
-  const notes = getRelicNotes(relic, selectedRelics);
+  const layerCap = shownLayerCap(relic);
 
   const buffStrs = useMemo(() => {
     if (!debugRelic) return [];
@@ -172,37 +175,37 @@ function RelicBlock({
     <StyledRelicBlock
       $selected={selected}
       $disabled={relicWrapper.disabled}
+      $inactive={isInactiveAtOperatorHp(relic, selectedRelics)}
       key={relicWrapper.id}
       onClick={() => !relicWrapper.disabled && toggleRelicSelection(relicWrapper.id)}
     >
       <StyledImageWrapper>
         <LazyImage src={assetsHost + `roguelike_topic_itempic/${relicAlterToBasic(relicWrapper.id)}.png`} />
-        <RelicConditionCheckbox relic={relic} />
       </StyledImageWrapper>
-      {relicWrapper.hasLayer && (
-        <StyledLayerWrapper>
-          <span>层数</span>
-          <ToolInput
-            className="h-5 bg-[#333333] text-center"
-            style={{ padding: "0" }}
-            title={manualRangeText(relicLayerLimit(relic))}
-            value={layer.text}
-            setValue={layer.setText}
-            onClick={(evt) => evt.stopPropagation()}
-            onEnter={updateRelicLayer}
-            onBlur={updateRelicLayer}
-            changeOnWheel
-          />
-        </StyledLayerWrapper>
-      )}
-      <div>
+      <div className="min-w-0">
         <div className="font-bold mb-1">{relicWrapper.name}</div>
         <div className="text-xs font-light">{relicWrapper.usage}</div>
-        {notes.map((note) => (
-          <div key={note} className="text-xs mt-1 text-ak-blue">
-            {note}
-          </div>
+        {getRelicNotes(relic).map((note) => (
+          <Uncounted key={note}>{note}</Uncounted>
         ))}
+        <RelicConditionCheckbox relic={relic} />
+        {relicWrapper.hasLayer && !relicWrapper.disabled && (
+          <StyledLayerRow onClick={(evt) => evt.stopPropagation()}>
+            <span>层数</span>
+            <ToolInput
+              // 输入框自带的样式是 3rem 高的大框，这里压成一行字高；宽度放得下三位数，再宽的话窗口 1024px 时会伸出卡片
+              style={{ width: "2rem", height: "1.25rem", padding: 0, background: "#333333", textAlign: "center", fontSize: "inherit" }}
+              aria-label="层数"
+              title={manualRangeText(relicLayerLimit(relic))}
+              value={layer.text}
+              setValue={layer.setText}
+              onEnter={updateRelicLayer}
+              onBlur={updateRelicLayer}
+              changeOnWheel
+            />
+            {layerCap !== undefined && <span>/ {layerCap}</span>}
+          </StyledLayerRow>
+        )}
         {buffStrs.length > 0 && (
           <div className="text-tiny mt-2 pt-2 whitespace-pre-wrap" style={{ borderTop: "1px solid var(--ak-blue)" }}>
             {buffStrs.join("\n")}

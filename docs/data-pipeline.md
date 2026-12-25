@@ -226,9 +226,9 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 
 上架步骤：
 
-1. 在后端 `utils/gamedata/calculatorOperators.js` 里加一行 `"char_xxx", // 中文名`（id 和名字以解包的 `character_table` 为准）。逐帧引擎里要有这名干员的行为定义，否则后端锁住「名单 = 引擎清单」的那条测试会红。
+1. 在后端 `utils/gamedata/calculatorOperators.js` 里加一行 `"char_xxx", // 中文名`（id 和名字以解包的 `character_table` 为准）。后端要先能算这名干员，步骤在后端仓库。
 2. 部署后端，并让旧的 character-raw-bundle 缓存失效。推荐直接重跑 `yarn update-data`：第 4 步清掉 `gamedata:` 缓存，第 7 步 `warmUpCache` 用新名单重建 bundle 写入共享 Redis。
-3. 伤害由后端的逐帧引擎算，前端这边见 [13-engine-client](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md)。公式路径的干员脚本（charImpl）不再跟着新干员补：没有脚本的技能，公式面板显示 0 并提示看逐帧引擎的结果；仍想补的话见 [04-char-impl-cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)。
+3. 伤害由后端计算，说明在后端仓库。公式路径的干员脚本（charImpl）不再跟着新干员补：没有脚本的技能，公式的估算显示 0 并写明没有实现；仍想补的话见 [04-char-impl-cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)。
 
 > ⚠️ **只改名单然后重启主服务是不够的**：`gamedata:characterRawBundle` 是 Redis 永久缓存，重启后服务依然从 Redis 读到按旧名单裁剪的 bundle。必须清掉该 Redis 键（重跑 `yarn update-data` 即可，它的第 4 步会清 `gamedata:*`）。反过来，只重跑脚本而不重启主服务是可以的——主服务每次请求都查 Redis，没有进程内缓存挡在前面（Redis 可用时）。
 
@@ -257,7 +257,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 | 上游变更 | 后端动作 | 前端动作 | 正文 |
 |---|---|---|---|
 | 新增藏品/通宝 | `yarn update-data`（relics/items 自动入库） | 决定走通用黑板或注册独立黑板；维护各手工名单；未注册前自动置灰 | [03-relic-adaptation-guide](../app/modules/Tool/DamageCalculator/docs/03-relic-adaptation-guide.md) |
-| 新增干员 | 干员名单加一行、引擎加行为定义 + `yarn update-data` | 不需要逐干员适配（伤害由后端的逐帧引擎算） | 本文第 4 节，[13-engine-client](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md) |
+| 新增干员 | 干员名单加一行、让后端能算（步骤在后端仓库）+ `yarn update-data` | 不需要逐干员适配（伤害由后端计算） | 本文第 4 节 |
 | 新增肉鸽主题 | `yarn update-data` 自动入库 topics；`buildGameData` 内 `names_en` 等硬编码数组需手工补一项 | 计算器侧与无藏侧各有 10+ 文件散点改动 | 计算器侧 [new-topic-checklist](../app/modules/Tool/DamageCalculator/docs/new-topic-checklist.md)；无藏侧 [new-topic-checklist](../app/modules/RelicFree/docs/new-topic-checklist.md) |
 | 岁时/天象、年代、灵感数值调整 | 无（这些数值不走数据管线） | 手改前端硬编码（WRATH_CONFIG、disasters/fragments 等） | [05-topic-spec-and-enemy-spec](../app/modules/Tool/DamageCalculator/docs/05-topic-spec-and-enemy-spec.md) |
 | 关卡增删、关卡命名模式变化、敌人数值调整 | `yarn update-data` | 核对关卡相关硬编码（无效关卡过滤、带船关、合并特例等） | [version-sensitive-hardcode](../app/modules/Tool/DamageCalculator/docs/version-sensitive-hardcode.md) |

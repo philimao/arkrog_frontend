@@ -56,7 +56,7 @@ export default function Rogue4Selector() {
 
   return (
     <>
-      <StyledTitle>选择灵感</StyledTitle>
+      <StyledTitle>灵感</StyledTitle>
       <StyledGridContainer $cols={5}>
         {rogue4_inspiration_spec_items.map((fragment) => {
           return (
@@ -82,7 +82,7 @@ export default function Rogue4Selector() {
           );
         })}
       </StyledGridContainer>
-      <StyledTitle>选择年代</StyledTitle>
+      <StyledTitle>年代</StyledTitle>
       <StyledGridContainer>
         {rogue4_disaster_spec_items.map((disaster) => {
           return (
@@ -328,7 +328,17 @@ const fragments: Record<string, ITopicSpecConfig> = {
     id: "rogue_4_fragment_F_04",
     name: "背誓",
     functionDesc: () => "使用后，下次战斗所有近战干员受到伤害后，攻击速度+50，持续5秒",
-    values: [[{ key: "char_attribute_add", blackboard: [{ key: "attack_speed", value: 50, valueStr: null }] }]],
+    values: [
+      [
+        {
+          key: "char_attribute_add",
+          blackboard: [
+            { key: "attack_speed", value: 50, valueStr: null },
+            { key: "selector.buildable", value: 0, valueStr: "melee" },
+          ],
+        },
+      ],
+    ],
   },
   rogue_4_fragment_F_10: {
     id: "rogue_4_fragment_F_10",

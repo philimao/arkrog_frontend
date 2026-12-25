@@ -1,5 +1,7 @@
 import { styled } from "styled-components";
 import EnemyAvatar from "~/components/Character/Enemy/EnemyAvatar";
+import { HelpTip } from "~/components/ui/HelpTip";
+import { PHONE } from "~/components/ui/media";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { GridContainer } from "~/modules/Tool/components/Shared";
 import {
@@ -9,8 +11,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import ToolInput from "~/modules/Tool/components/ToolInput";
 import type { EnemyInput } from "~/types/gameData";
-import EnemySpecSelector from "./EnemySpecSelector";
-import { Tooltip } from "@heroui/react";
+import EnemySpecSelector, { FixedSpecTags } from "./EnemySpecSelector";
 import { enemyTagMap, levelTypeMap } from "./enemyUtils";
 import { clampManual, MANUAL_LIMITS } from "../manual-input";
 import ExpressionDisplay from "../../components/ExpressionDisplay";
@@ -22,21 +23,18 @@ const StyledEnemyDisplayWrapper = styled.div`
   height: 100%;
 `;
 
+/** 第一行是名字和标签，下面左边头像、右边词条 */
 const StyledEnemyDisplayTop = styled.div`
-  display: flex;
-  gap: 1rem;
-  align-items: stretch;
-  min-height: 0;
-  & > * {
-    width: 50%;
-  }
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 1rem;
 `;
 
-const StyledEnemyLeftInfo = styled.div``;
-
 const StyledEnemyHeader = styled.div`
+  grid-column: 1 / -1;
   display: flex;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0 1rem;
   align-items: center;
 `;
 
@@ -47,13 +45,14 @@ const StyledName = styled.div`
   white-space: nowrap;
 `;
 
+/** 大小和 `~/components/ui/Tag` 一样，它们排在同一行。`Tag` 还没有精英的红、领袖的紫 */
 export const StyledEnemyTag = styled.div`
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
   color: white;
-  font-weight: bold;
   white-space: nowrap;
   border-radius: 0.25rem;
-  padding: 0.1rem 0.5rem;
+  padding: 0 0.5rem;
   background: var(--mid-gray);
 `;
 
@@ -102,6 +101,9 @@ const StyledGridContainer = styled(GridContainer)`
   background: rgba(24, 24, 24, 0.7);
   padding: 1rem;
   margin-bottom: 0;
+  ${PHONE} {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 `;
 
 const StyledInputWrapper = styled.div`
@@ -119,7 +121,7 @@ const StyledInputWrapper = styled.div`
 
 export const displayAttrKeys: Record<
   string,
-  { min: number; max?: number; tooltip?: React.ReactNode }
+  { min: number; max?: number; help?: string }
 > = {
   maxHp: {
     min: 0,
@@ -146,14 +148,8 @@ export const displayAttrKeys: Record<
   damageResistance: {
     min: 0,
     max: 1,
-    tooltip: (
-      <ul className="text-sm p-2">
-        <li>局外减伤（精英敌人10、终结的骨架20，取最大值）</li>
-        <li>敌人特殊能力，例如大特的减伤</li>
-        <li>年代印痕减伤</li>
-        <li>以上三种类型之间取概率并集</li>
-      </ul>
-    ),
+    // 三种：局外减伤（精英敌人、终结的骨架，取最大值）；敌人自己的词条；年代印痕
+    help: "三种减伤取概率并集",
   },
 };
 
@@ -207,37 +203,36 @@ export default function EnemyDisplay() {
   return (
     <StyledEnemyDisplayWrapper>
       <StyledEnemyDisplayTop>
-        <StyledEnemyLeftInfo>
-          <StyledEnemyHeader>
-            <StyledName>{enemyBase.name}</StyledName>
-            <div className="flex gap-2">
-              <StyledEnmeyLevelBadge
-                $levelType={enemyBase.levelType}
-                role={enemyBase.name === "木桩" ? "button" : "none"}
-                onClick={() => {
-                  if (enemyBase.name === "木桩") {
-                    setEnemyData({
-                      ...enemyData,
-                      levelType: {
-                        m_defined: true,
-                        m_value:
-                          enemyBase.levelType === "NORMAL" ? "ELITE" : "NORMAL",
-                      },
-                    });
-                  }
-                }}
-              >
-                {levelTypeMap[enemyBase.levelType]}
-              </StyledEnmeyLevelBadge>
-              {enemyBase.enemyTags.length > 0 && (
-                <StyledEnemyTag>
-                  {enemyTagMap[enemyBase.enemyTags[0]]}
-                </StyledEnemyTag>
-              )}
-            </div>
-          </StyledEnemyHeader>
-          <StyledEnemyAvatar name={enemyBase.name} />
-        </StyledEnemyLeftInfo>
+        <StyledEnemyHeader>
+          <StyledName>{enemyBase.name}</StyledName>
+          <div className="flex gap-2">
+            <StyledEnmeyLevelBadge
+              $levelType={enemyBase.levelType}
+              role={enemyBase.name === "木桩" ? "button" : "none"}
+              onClick={() => {
+                if (enemyBase.name === "木桩") {
+                  setEnemyData({
+                    ...enemyData,
+                    levelType: {
+                      m_defined: true,
+                      m_value:
+                        enemyBase.levelType === "NORMAL" ? "ELITE" : "NORMAL",
+                    },
+                  });
+                }
+              }}
+            >
+              {levelTypeMap[enemyBase.levelType]}
+            </StyledEnmeyLevelBadge>
+            {enemyBase.enemyTags.length > 0 && (
+              <StyledEnemyTag>
+                {enemyTagMap[enemyBase.enemyTags[0]]}
+              </StyledEnemyTag>
+            )}
+            <FixedSpecTags />
+          </div>
+        </StyledEnemyHeader>
+        <StyledEnemyAvatar name={enemyBase.name} />
         <EnemySpecSelector />
       </StyledEnemyDisplayTop>
       <StyledControl>
@@ -272,17 +267,10 @@ export default function EnemyDisplay() {
                 : "";
           return (
             <StyledInputWrapper key={key}>
-              <div className="flex justify-between">
+              <div className="flex items-center gap-1.5">
                 <span>{allowedBlackboardKeyMap[camelToSnake(key)]}</span>
-                {displayAttrKeys[key].tooltip && (
-                  <Tooltip
-                    content={displayAttrKeys[key].tooltip}
-                    closeDelay={100}
-                  >
-                    <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
-                      <use href="#question_circle" />
-                    </svg>
-                  </Tooltip>
+                {displayAttrKeys[key].help && (
+                  <HelpTip text={displayAttrKeys[key].help} />
                 )}
               </div>
               {enemyCache.name !== "木桩" ? (

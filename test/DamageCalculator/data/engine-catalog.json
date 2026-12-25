@@ -11,7 +11,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -25,7 +25,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -39,7 +39,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -48,8 +48,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -69,23 +68,36 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_hodrer",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
        "key": "enemyControlled",
        "kind": "boolean",
-       "label": "敌人一直被晕眩或束缚",
-       "default": true
+       "label": "敌人被晕眩或束缚",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -98,23 +110,36 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_hodrer",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
        "key": "enemyControlled",
        "kind": "boolean",
-       "label": "敌人一直被晕眩或束缚",
-       "default": true
+       "label": "敌人被晕眩或束缚",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -127,23 +152,36 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_hodrer",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
        "key": "enemyControlled",
        "kind": "boolean",
-       "label": "敌人一直被晕眩或束缚",
-       "default": true
+       "label": "敌人被晕眩或束缚",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -163,8 +201,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -177,8 +214,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -191,8 +227,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -212,10 +247,13 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "never": true
        }
       }
      ]
@@ -226,10 +264,13 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "never": true
        }
       }
      ]
@@ -240,17 +281,24 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "scenario": [
+         {
+          "key": "enemyCount",
+          "atLeast": 3
+         }
+        ]
        }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -258,9 +306,20 @@
       {
        "key": "enemyNear",
        "kind": "boolean",
-       "label": "敌人紧挨着他",
-       "description": "在他周围一圈里。敌人够多时，他的天赋倍率更高。干员阻挡着敌人时，敌人就在他那一格，一定算紧挨着，这一项不起作用",
-       "default": true
+       "label": "敌人紧邻干员",
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "enemyCount",
+          "atLeast": 3
+         },
+         {
+          "key": "blocking",
+          "is": false
+         }
+        ]
+       }
       }
      ]
     }
@@ -277,17 +336,28 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_siege2",
+          "minLevel": 1
+         },
+         {
+          "id": "uniequip_003_siege2",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -300,17 +370,28 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_siege2",
+          "minLevel": 1
+         },
+         {
+          "id": "uniequip_003_siege2",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -323,7 +404,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -332,8 +413,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -353,15 +433,22 @@
       {
        "key": "moduleShield",
        "kind": "boolean",
-       "label": "特限模组的战术装备罩得到敌人",
-       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
-       "default": true
+       "label": "敌人在战术装备范围内",
+       "description": "周围敌人防御 −400、法抗 −20",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rosmon",
+          "minLevel": 3
+         }
+        ]
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -374,15 +461,22 @@
       {
        "key": "moduleShield",
        "kind": "boolean",
-       "label": "特限模组的战术装备罩得到敌人",
-       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
-       "default": true
+       "label": "敌人在战术装备范围内",
+       "description": "周围敌人防御 −400、法抗 −20",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rosmon",
+          "minLevel": 3
+         }
+        ]
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -395,15 +489,22 @@
       {
        "key": "moduleShield",
        "kind": "boolean",
-       "label": "特限模组的战术装备罩得到敌人",
-       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
-       "default": true
+       "label": "敌人在战术装备范围内",
+       "description": "周围敌人防御 −400、法抗 −20",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rosmon",
+          "minLevel": 3
+         }
+        ]
+       }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -438,8 +539,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -463,8 +563,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -488,8 +587,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -502,8 +600,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -516,8 +613,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -537,8 +633,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -551,8 +646,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -565,8 +659,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -586,10 +679,13 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "never": true
        }
       }
      ]
@@ -600,17 +696,19 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "never": true
        }
       },
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -623,7 +721,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -632,8 +730,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -653,7 +750,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -662,7 +759,7 @@
       {
        "key": "chargePolicy",
        "kind": "choice",
-       "label": "一技能怎么放",
+       "label": "一技能用法",
        "choices": [
         {
          "value": "asap",
@@ -670,12 +767,11 @@
         },
         {
          "value": "burst",
-         "label": "攒满再连着放完"
+         "label": "攒满连放"
         },
         {
          "value": "keep",
-         "label": "一直留着充能",
-         "description": "先攒满，之后每回满就放 1 次"
+         "label": "保持满充能"
         }
        ],
        "default": "keep"
@@ -683,8 +779,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -697,7 +792,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -706,8 +801,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -720,7 +814,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -729,8 +823,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -750,7 +843,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -764,7 +857,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -778,7 +871,7 @@
       {
        "key": "blocking",
        "kind": "boolean",
-       "label": "干员阻挡着敌人",
+       "label": "阻挡敌人",
        "default": {
         "melee": true,
         "ranged": false
@@ -803,8 +896,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -817,8 +909,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -838,8 +929,14 @@
       {
        "key": "scoutZone",
        "kind": "boolean",
-       "label": "敌人在沙地兽的侦察区域里",
-       "default": true
+       "label": "敌人在侦察区域内",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       }
      ]
     },
@@ -849,8 +946,14 @@
       {
        "key": "scoutZone",
        "kind": "boolean",
-       "label": "敌人在沙地兽的侦察区域里",
-       "default": true
+       "label": "敌人在侦察区域内",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       }
      ]
     },
@@ -860,8 +963,14 @@
       {
        "key": "scoutZone",
        "kind": "boolean",
-       "label": "敌人在沙地兽的侦察区域里",
-       "default": true
+       "label": "敌人在侦察区域内",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
       }
      ]
     }
@@ -878,8 +987,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -892,8 +1000,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -906,8 +1013,7 @@
       {
        "key": "enemyCount",
        "kind": "count",
-       "label": "同一格里有几个敌人",
-       "description": "都是一样的敌人，伤害是几个合计",
+       "label": "敌人数量",
        "min": 1,
        "max": 6,
        "default": 1
@@ -929,8 +1035,7 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "几只召唤物打得到敌人",
-       "description": "场上摆满 3 只；戴乌只打自己脚下一格，敌人只有一个时最多 1 只打得到",
+       "label": "打得到敌人的召唤物",
        "min": 0,
        "max": 1,
        "default": 1
@@ -943,8 +1048,7 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "几只召唤物打得到敌人",
-       "description": "场上摆满 3 只，够不着敌人的不算伤害",
+       "label": "打得到敌人的召唤物",
        "min": 0,
        "max": 3,
        "default": 3
@@ -957,8 +1061,7 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "几只召唤物打得到敌人",
-       "description": "场上摆满 3 只，够不着敌人的不算伤害",
+       "label": "打得到敌人的召唤物",
        "min": 0,
        "max": 3,
        "default": 3

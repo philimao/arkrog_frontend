@@ -152,6 +152,10 @@ export const initialCalculatorState: SlicedCalculatorState = {
   anyRelicContextMap: {} as Record<string, BuffContext>,
   relicAnalysisResult: CalculatorHelper.createAdditionContext(),
   globalAnalysisResult: CalculatorHelper.createAdditionContext(),
+  panelAnalysis: {
+    base: CalculatorHelper.createAdditionContext(),
+    skill: CalculatorHelper.createAdditionContext(),
+  },
   calcOutput: CalculatorHelper.createCalculatorOutput(),
   engineState: { status: "waiting", result: null, error: null },
   engineScenario: {},
@@ -179,6 +183,7 @@ export const initialEnemyState: SlicedCalcEnemyState = {
 export const initialCalcUIState: SlicedCalcUIState = {
   showRelics: false,
   showTopicSpec: false,
+  resultView: "simple",
 };
 
 export const initialRelicState: SlicedCalcRelicState = {

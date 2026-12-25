@@ -10,6 +10,8 @@ interface ExpressionDisplayProps {
   mode: "out_game" | "in_game" | "skill";
   expression: ExpressionGroupNode;
   className?: string;
+  /** 显示这个数，不显示算式的结果；点开仍然是算式 */
+  value?: string;
 }
 
 interface ExpressionItemProps {
@@ -119,7 +121,7 @@ const ExpressionStructure: React.FC<ExpressionStructureProps> = ({ node, default
 export const EXPRESSION_CLASS = "bg-black-gray px-3 leading-8 h-8 font-bold text-xl";
 
 // 表达式显示组件
-export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expression, className = "" }) => {
+export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expression, className = "", value }) => {
   if (!expression) {
     return null;
   }
@@ -129,7 +131,8 @@ export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expr
       <Popover placement="top">
         <PopoverTrigger>
           <span className="cursor-pointer">
-            {mode === "out_game" ? Math.round(expression.calculate()) : Math.round(expression.calculate() * 100) / 100}
+            {value ??
+              (mode === "out_game" ? Math.round(expression.calculate()) : Math.round(expression.calculate() * 100) / 100)}
           </span>
         </PopoverTrigger>
         <PopoverContent>

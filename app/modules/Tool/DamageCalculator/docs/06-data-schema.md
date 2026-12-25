@@ -9,7 +9,7 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/index.ts
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/buff-context.ts
-  - app/modules/Tool/DamageCalculator/OperatorSection/ResultDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/result-view.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/赫德雷.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/狙击/维什戴尔.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/狙击/莱伊.ts
@@ -183,7 +183,7 @@ function calculator(input: CalculatorInput): CalculatorOutput
 
 ### 4.3 logs 恒为空
 
-`logs` 字段在全仓库只有一个写入点：`CalculatorHelper.createCalculatorOutput` 初始化为 `[]`。所有干员实现都不向它 push；UI 侧 `OperatorSection/ResultDisplay.tsx` 渲染时显式过滤掉 `logs` 键。
+`logs` 字段在全仓库只有一个写入点：`CalculatorHelper.createCalculatorOutput` 初始化为 `[]`。所有干员实现都不向它 push；UI 侧 `OperatorSection/result-view.ts` 的 `formulaView` 只取三段的数，不读它。
 
 原因：该字段是 WASM 时代契约的遗形——JS 重写后"运算过程"改走 console（`debugRelic` 常开的藏品判定日志、`CalculatorHelper.print` 的输入输出打印），`logs` 通道从未被实现。调试输出的阅读方法见 [07-debugging.md](./07-debugging.md)。
 

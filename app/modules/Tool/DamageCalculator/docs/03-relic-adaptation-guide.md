@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
@@ -14,11 +14,17 @@ sources:
   - app/modules/Tool/DamageCalculator/relics/conditions.ts
   - app/modules/Tool/DamageCalculator/relics/notes.ts
   - app/modules/Tool/DamageCalculator/relics/operator-hp.ts
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicItem.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicConditionCheckbox.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx
   - scripts/docs-gen/lib.mjs
   - scripts/docs-gen/damage-calculator.mjs
   - test/DamageCalculator/relic-routing.test.ts
   - test/DamageCalculator/relic-options.test.ts
   - test/DamageCalculator/relic-assigned-buffs.test.ts
+  - test/DamageCalculator/relic-cards.test.ts
   - test/DamageCalculator/relic-coverage.report.test.ts
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
@@ -71,7 +77,6 @@ flowchart TD
 > - **限制触发次数 / 极短时间窗口型**（技能后 1 秒内 +X% 等）：**暂缓**（最佳情况会高估稳态、缺触发频率模型）。通用黑板能吃下它的数值时，必须主动登记进 `disallowedValueStrs`，做法见 5.1 节。
 > - **额外伤害类**（藏品自身造成的独立伤害，`atk_scale`/`extra_aoe_damage` 等）：**暂缓**至计算器演进为模拟引擎驱动版本。
 > - **条件可以交给用户勾**：登记了勾选项的藏品（5.2 节），没勾就不算；没登记的照旧恒生效。
-> - 逐帧引擎不跟「恒生效」：带条件的藏品只收登记过的几种，见 5.5 节。
 > - **按生命比例取值的加成**（古乔治营养原浆、紧急活性剂、热辣可可）：由界面上的「干员当前生命」决定吃哪一头，只带一类时默认就是它的满加成，见 5.3 节。
 > - 多 buff 藏品只接其中可建模的 buff（按 key 分别注册），其余 buff 自然落入 `invalidRelics`。
 
@@ -245,7 +250,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 **同一件藏品的两条 buff 写同一个槽位**也要当心：冰中火用 `enemy_damage_scale[ep]` 和 `enemy_take_element_damage_up[fix]` 分别表示元素损伤和元素伤害，计算器只有一个元素倍率，所以后一个 key 发现前一条已经写过就跳过。注册新 key 之后，重跑[覆盖探针](14-relic-triage.md#3-数据更新后怎么查漏)，对比前后的 `coverage-*.json`，确认没有牵连别的藏品。
 
-另有两块不对应藏品，只供主题机制使用：`topic_enemy_damage_resistance`、`char_attribute_final_scaler`，见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。
+另有三块不对应藏品，只供主题机制使用：`topic_enemy_damage_resistance`、`topic_char_atk`（干员局内攻击力，“倾斜沙丘”）、`char_attribute_final_scaler`，见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。
 
 算不出数的藏品各归哪一类、哪些该算而没算，见 [14-relic-triage.md](14-relic-triage.md)；适配完一件，要从登记表里销项。
 
@@ -265,8 +270,8 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 同系列藏品层数应联动 | 对应的 `*_layer_sync`（如 `assertions_layer_sync`、`sizhuke_layer_sync`） | 改一件层数其余不跟随 |
 | 决定不实现 / 无法实现 | `disallowedRelicNames`（按中文名）或 `disallowedValueStrs`（按 valueStr） | 一直进 `invalidRelics` 或算出错值 |
 | 初始层数应为 0 | `relicUtils.ts` 的 `zeroInitLayerRelicNames` | 默认从 1 层起算 |
-| 初始层数应为满层（战斗里自己叠上去的） | `relicUtils.ts` 的 `fullInitLayerValueStrs`（按 valueStr）；多半叠不满的，在 `relics/notes.ts` 的 `FULL_LAYER_NOTES` 补一句提醒 | 默认只算 1 层，比最佳情况低 |
-| `disallowedValueStrs` 加了一条 | `relics/notes.ts` 的 `UNCOUNTED_EFFECTS` 补一句给用户看的说法 | `relic-options.test.ts` 失败 |
+| 初始层数应为满层（战斗里自己叠上去的） | `relicUtils.ts` 的 `fullInitLayerValueStrs`（按 valueStr） | 默认只算 1 层，比最佳情况低 |
+| `disallowedValueStrs` 加了一条 | `relics/notes.ts` 的 `UNCOUNTED_EFFECTS` 补上没算的是哪一样，界面接在「未计入」后面 | `relic-options.test.ts` 失败 |
 
 > 这些名单是"必随版本漂移"的内容，已由 `pnpm docs:gen` 导出到 [generated/allowed-keys.md](generated/allowed-keys.md)。改名单后请重跑生成脚本。
 
@@ -276,7 +281,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 |---|---|---|
 | 匹配 | 藏品中文名，整件作废 | buff 黑板里任一词条的 `valueStr`，只停这一条 buff |
 | 检查位置 | `applyRelic` 开头 | 两个通用黑板的 `isActive`；`applyAnyRelics` 也跳过 |
-| 界面 | 置灰，不可选 | 整件没有别的效果写进乘区就置灰；还有别的效果的可选，卡片和图标提示里写明「没有计入：……」 |
+| 界面 | 置灰，不可选 | 整件没有别的效果写进乘区就置灰；还有别的效果的可选，卡片和图标提示里标「未计入」和是哪一样 |
 | 对已注册的独立黑板 | 有效 | **无效**：独立黑板先被分发，不经过这项检查 |
 
 **时间窗口型**（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md) 第 2 条）如果带有 `atk`、`max_hp` 这类通用 key，不处理就会被当成常驻加成。做法是把它的 `valueStr` 登记进 `disallowedValueStrs`，行尾注释写清持续时间。现有例子：坚御之手（60 秒内递减）、慑空之手（5 秒）、rogue_6 的波纹之手（3 秒）。整件藏品只有这一个效果时，两张名单的结果一样，都会置灰；同名藏品在别的主题里是另一种效果的（波纹之手），只能用 `disallowedValueStrs`，按名字拉黑会误伤。
@@ -287,12 +292,12 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 ### 5.2 登记一个勾选项（条件成不成立由用户定）
 
-适合「条件清楚、只有成立和不成立两种」的藏品。勾选框在藏品图标右下角，状态是 `RelicWrapper.conditionOn`，已选栏、选择列表、页面底部读写的是 store 里同一个值。
+适合「条件清楚、只有成立和不成立两种」的藏品。选择列表的卡片上，勾选框和条件是游戏说明下面的一行；小图标没有地方放字，框在右下角，悬停提示里有同样的一行。状态是 `RelicWrapper.conditionOn`，已选栏、选择列表、页面底部读写的是 store 里同一个值。
 
 1. 找到带条件的那条 buff 的效果键（黑板里 `key` 那一项的 `valueStr`，同 4.1 节）。没有这一项的 buff 登记不了，要先注册独立黑板。
-2. 在 `relics/conditions.ts` 的 `RELIC_CONDITIONS` 加一行：键、条件文案 `label`、默认值 `defaultOn`。一律取 `true`：2026-12-24 起能勾的默认都勾上，条件维持不住的（“见衡”每次失衡只有 10 秒，溃决之手的 +50% 只在击败前一瞬间）也一样，由用户取消。
+2. 在 `relics/conditions.ts` 的 `RELIC_CONDITIONS` 加一行：键、条件 `label`、默认值 `defaultOn`。`label` 就是勾选框后面的字，写成「只阻挡着 1 名敌人」这样的短条件。`defaultOn` 一律取 `true`：2026-12-24 起能勾的默认都勾上，条件维持不住的（“见衡”每次失衡只有 10 秒，溃决之手的 +50% 只在击败前一瞬间）也一样，由用户取消。
 3. 不用改黑板：`applyRelic` 在分发之前统一检查，没勾的那条 buff 不算，同一件藏品的其他 buff 照算。
-4. 公式路径不算的效果（伤害倍率归逐帧引擎）也可以登记，写上 `notComputed`，界面会说明勾了不影响结果。溃决之手就是这样；接进引擎后删掉这个字段。写了它的，引擎那边勾上会报「它是伤害倍率，引擎还没有实现」。
+4. 公式路径不算的效果也可以登记，写上 `notComputed: true`，界面标「未计入」。溃决之手就是这样。
 5. 把解包原文加进 `test/DamageCalculator/data/relic-routing.json`，在 `relic-options.test.ts` 的「没勾就不算」里加一行。
 
 限制：一件藏品只能有一个勾选项；勾选不存本地，刷新后回到默认值，和层数一样；同名藏品按各自的 id 存，互不联动。
@@ -302,13 +307,13 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 层数怎么来 | 初始 | 哪几件 |
 |---|---|---|
 | 战斗里自己叠上去的 | 满层 | 轰鸣之手、碎靶之手、断杖-新典训（5）、钝爪-新典训（6）、掠食之手（10）、久居之手（5） |
-| 同上，但多半叠不满，是最佳情况，卡片上有提醒 | 满层 | 鸣脊兽（40，技能转得快的叠不满）、老磨盘（10，要受到 10 次伤害）、《拳经三问》（40，一场很难用 40 次技能） |
+| 同上，但多半叠不满，是最佳情况，要用户按实际改小 | 满层 | 鸣脊兽（40，技能转得快的叠不满）、老磨盘（10，要受到 10 次伤害）、《拳经三问》（40，一场很难用 40 次技能） |
 | 靠击败敌人永久累计的 | 1，**没有按最高档处理，等项目负责人定** | 刻勋之手、仇名录 |
 | 手里有几件、编队或场上有几个人、跨战斗累计 | 不变（多数是 1），**没有按最高档处理，等项目负责人定** | 投币玩具、突击协议、折戟-战吼、圆石祭坛、米诺斯颂诗等其余带层数的 |
 
-久居之手取单独带时的上限 5 层。萨卡兹那件带着锈刃-久居能到 8 层，要手动填。
+层数框后面写着上限（`shownLayerCap`，如「/ 40」），看得出填的是不是满层；数据里没写上限或写 999 的不写。久居之手取单独带时的上限 5 层。萨卡兹那件带着锈刃-久居能到 8 层，要手动填。
 
-掠食之手、久居之手、鸣脊兽、老磨盘、《拳经三问》这五件，逐帧引擎还没有收，会报「没有算进结果」；初始层数只影响局内面板和公式的估算。
+掠食之手、久居之手、鸣脊兽、老磨盘、《拳经三问》这五件都要打起来才叠，不上面板；初始层数只影响公式的估算。
 
 ### 5.3 登记一件「加成随干员生命变化」的藏品
 
@@ -318,44 +323,38 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 2. 独立黑板的 `isActive` 里加 `isActiveAtOperatorHp(input.buff, input.relics)`，`apply` 照写那一头的最大加成。
 3. 在 `relic-options.test.ts` 的「干员当前生命」里加用例。
 
-带了登记过的藏品，选择藏品页和主页面底栏上沿都会出现「干员当前生命」（同一个组件 `RelicSection/OperatorHpOption.tsx`）。没选过时，只带低血类的按 30%，否则按满血；用户选过的优先，取消最后一件相关藏品后忘掉。现在登记了三个键，对应 8 件：古乔治营养原浆（水月、萨卡兹、界园）、紧急活性剂（水月、萨卡兹、界园、黑流树海）、热辣可可（黑流树海）。止痛片（生命越低技力回复越快）是同一类，但公式路径现在没有算它，没有登记。
+带了登记过的藏品，选择藏品页和主页面底栏上沿都会出现「干员当前生命」（同一个组件 `RelicSection/OperatorHpOption.tsx`），两个选项后面跟着带了的、这时吃得到加成的藏品名。吃不到的藏品，图标和卡片里的内容变灰（`isInactiveAtOperatorHp`、`INACTIVE_LOOK`），和用户手动停用的（整格很淡、颜色还在）分得开。没选过时，只带低血类的按 30%，否则按满血；用户选过的优先，取消最后一件相关藏品后忘掉。现在登记了三个键，对应 8 件：古乔治营养原浆（水月、萨卡兹、界园）、紧急活性剂（水月、萨卡兹、界园、黑流树海）、热辣可可（黑流树海）。止痛片（生命越低技力回复越快）是同一类，但公式路径现在没有算它，没有登记。
 
 ### 5.4 「给了某一名干员」的藏品
 
 黑流树海有几件把效果给「进阶的那名干员」或「下一个招募的干员」，数值在解包的 `charBuffData`，藏品的黑板里没有，后端也没有下发。`relics/assigned-buffs.ts` 的 `ASSIGNED_CHAR_BUFFS` 手抄了 7 件，`getRelicsData` 用 `withAssignedBuffs` 并进藏品数据，之后和普通藏品一样算，一律当作给了当前这名干员。
 
-加一件：抄 `charBuffData` 的 buff 原文，补一条 `selector.profession`（解包没写，由进阶券决定；不限职业的写全 8 个，否则引擎会把它也算给召唤物），再按第 2 节判断走哪个黑板。然后带 `DATA_PATH` 跑 `relic-assigned-buffs.test.ts` 对账，在分诊登记表销项。
+加一件：抄 `charBuffData` 的 buff 原文，补一条 `selector.profession`（解包没写，由进阶券决定；不限职业的写全 8 个，和别的藏品的写法一致，不然会连召唤物一起算），再按第 2 节判断走哪个黑板。没有算进伤害的，写上 `notComputed: true`，界面整件标「未计入」（指中狼）。然后带 `DATA_PATH` 跑 `relic-assigned-buffs.test.ts` 对账，在分诊登记表销项。
 
-### 5.5 逐帧引擎怎么对待这几类
+### 5.5 这几类怎么算进伤害
 
-引擎在后端，前端只负责把藏品分类后拼进输入，全貌见 [13-engine-client.md](13-engine-client.md)。
+伤害由后端计算，说明在后端仓库。这里登记的条件、层数和「干员当前生命」会随计算请求一起发过去。
 
-引擎不直接读藏品。`engine-client/adapter/effects.ts` 的 `classifyBuff` 逐条分类，只有收下的才进乘区。带条件的藏品，登记过的按下表处理，其余一律报「没有算进结果」。
+### 5.6 登记一种效果上不上面板
 
-| 效果 | 引擎怎么处理 | 给用户的提示 |
-|---|---|---|
-| 勾选项，没勾 | 不算，列进忽略 | 无（理由「条件没有勾选：……」只在引擎输入的 `notices.ignored` 里，界面不显示） |
-| 勾选项，勾了 | 收 | 假设：「荣耀绶带按『只阻挡着 1 名敌人』一直成立算」 |
-| 勾选项，勾了，但写着 `notComputed` | 不算 | 没有算进结果：「它是伤害倍率，引擎还没有实现，没有算进结果」 |
-| 干员当前生命，吃得到 | 收 | 假设：「紧急活性剂按干员一直是 30% 生命算」 |
-| 干员当前生命，吃不到 | 不算，列进忽略 | 无（理由和卡片上那句相同，都来自 `relics/notes.ts` 的 `operatorHpInactiveNote`） |
-| 钝爪、断杖、支柱三件新典训，“老妈的鼓励”，支柱-枯法，国王套（诸王的冠冕、新枪、枝条、延伸） | 收 | 假设：按已经叠了几层、敌人在攻击范围内、首次部署期间、目标生命一直是 1 算 |
-| 指中狼 | 不算 | 没有算进结果：它会让干员不能使用技能，加的攻击力和攻速也没有算 |
-| 国王的枝条、延伸，当前技能不是自然回复 | 不算 | 没有算进结果：定时回复技力只在自然回复的技能上算 |
-| 溃决之手、扼喉之手的「低血直接击败」 | 不算 | 没有算进结果：引擎里的敌人不会死 |
-| 国王的圆饼（只加阻挡数）、目标生命换护盾（`count_a_to_b`） | 列进忽略 | 无 |
-| 国王套、魔王套的标记 | 跳过 | 无 |
-| 经济、招募、关卡流程、层数怎么攒的说明（`NON_COMBAT_KEYS`） | 跳过 | 无 |
-| 厉-无皎之昧的沙尘暴 | 不算；攻速 +80 照算 | 假设：「厉-无皎之昧按干员不在沙尘暴里算（在沙尘暴里攻击力 −60%，没有算）」 |
+面板表显示的是游戏里干员身上的数，只算部署完就有的。会改动面板的每一种效果，都要写进 `relics/on-panel.ts` 的一张表：
 
-要点：
+1. **问一句**：只部署了他自己、没有敌人、满血、什么都没触发，他身上有没有这个加成？页面上填得了的处境（层数、人数、伺烛客、化境地块）当作已经满足。只给某一名干员的（随机一名、第 5 名部署的、待部署区最左侧的……），选中就当作给了当前这名：凝冰砥石、无惧之刃、长明灯引、四方绘料、四时丹青毫、艺影、商影、同行者都上面板。
+   - 有：键写进 `ON_PANEL_EFFECTS`；没有 `key` 条目、写的就是属性的，看 `ON_PANEL_KEYS` 有没有它的 `buff.key`。
+   - 没有，或者要看页面上没有地方填的东西：写进 `OFF_PANEL_EFFECTS`，值是「什么时候才有」，会原样给用户看，接在藏品名后面。
+   - 刚部署完一定有、开技能时已经没了：写进 `OFF_PANEL_EFFECTS`，再加进 `BASE_ONLY_EFFECTS`。
+2. 前端手写的主题机制看不出带条件，按条目 id 写进 `OFF_PANEL_MECHANICS`。
+3. 带 `DATA_PATH` 重新生成夹具（命令在 `panel-effects.report.test.ts` 文件头），再跑 `panel-effects.test.ts`。漏登记的、两张表都有的、说不出什么时候才有的，它会列出来。
 
-- **5.2、5.3 节登记的效果，适配层自动认得，不用再改。** 5.4 节的和别的条件型效果，走普通属性键（`char_attribute_add` 等）的直接能进；带 `key` 的要在 `effects.ts` 的 `CONDITIONAL_VALUE_STRS` 加一行，写明按什么情况算。
-- **职业限制、层数封顶不在适配层判**，用的是黑板的 `isActive` 和 `cappedLayer`。职业对不上的不算也不提示。
-- **要看「还带了什么」的效果拿的是全部选中的藏品。** 适配层把筛过的列表传给 `CalculatorHelper.analyzeRelics` 的 `relics`，另把全部藏品传给 `allRelics`；国王套的件数、干员当前生命都按后者判断。
-- **召唤物**：带勾选项的效果不给它，因为用户勾的条件说的是干员本人；其余照「不限职业的算，写明职业的不算」。所以独立黑板的 `isActive` 要认 `selector.profession`，写成恒为 `true` 会漏给召唤物。
+算不算进伤害是另一件事，见 5.5 节。
 
-用例在 `test/DamageCalculator/engine/adapter.test.ts` 的「带条件的藏品」一组。
+### 5.7 界面上能写什么
+
+1. 游戏自己的说明（藏品的 `usage`、机制的 `description`）原样显示，一个字不改。
+2. 控件、标签、数字、颜色、位置能说清的，不写句子：条件是勾选框后面的几个字，层数的上限是「/ 40」，没有加成的变灰。用不上的控件不显示。全站的写法见 [DESIGN.md](../../../../../DESIGN.md) 的「Voice & Content Strategy」。
+3. 没有算进结果的必须标：黄色「未计入」加是哪几样，不写为什么。整件都没有算的只有标签。结果区的「未计入」说的是和伤害有关、还没有算的，写成短语（「元素损伤」「有屏障时伤害提高」），不写键名；和伤害无关的（部署费用、地图、奖励、我方生存）不列。没有登记过的只写「有一部分效果」，怎么查、怎么登记见后端仓库的 `engine-client.md`。
+4. 原文没写的数值只写数，如「+10%」。非解释不可的放标题旁的问号里，不超过 20 个字。
+5. 怎么来的、什么时候出现、按什么口径算，写进代码注释和文档。`relic-cards.test.ts`、`topic-mechanics.test.ts` 核对卡片和面板上没有多出来的字。
 
 ## 6. 通宝（copper）
 
@@ -375,6 +374,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 症状 | 根因 | 排查入口 |
 |---|---|---|
 | 新藏品完全没效果 | buff 的数值 key 不在 `allowedBlackboardKeyMap`；或独立黑板注册键（`key=='key'` 词条的 valueStr）拼错，`isRelicBlackboard` 判否后落回通用黑板而通用黑板消化不了 | `debugRelic` 看分支与 `invalidRelics`；核对注册 valueStr |
+| 结果区写着「有一部分效果」 | 这条效果没有登记 | 后端仓库的 `engine-client.md` 第 2.4 节 |
 | 效果只生效一部分 | 通用黑板"部分消化"：只吃到 `atk` 等已知 key，丢掉特殊条件词条，且不报错 | 看 `invalidRelics` 是否**没有**它（说明被部分消化） |
 | 数值翻倍 / 减半 | 正负双语义（3.5）抄错符号；或层数双轨（3.4）多乘/漏乘 `relic.layer` | 对照 4.3 与 3.4 |
 | 局内藏品数值偏 | 名字没进 `inGameRelicNames`、key 不含 `buff`/`ability`，被算进局外乘区 | 3.3 |

@@ -54,7 +54,7 @@ const fullInitLayerValueStrs = [
   "rogue_6_pioneer_skill", // 钝爪-新典训
   "rogue_4_pioneer_hand[skill]", // 掠食之手
   "rogue_4_special_hand[time]", // 久居之手
-  // 这三件多半叠不满，卡片上有说明（relics/notes.ts 的 FULL_LAYER_NOTES）
+  // 这三件多半叠不满：层数框后面写着上限，看得出现在填的是满层
   "rogue_5_attack_speed_up_not_in_skill", // 鸣脊兽
   "rogue_5_attribute_up_when_take_damage", // 老磨盘
   "atk_up_on_skill_start[stacked]", // 《拳经三问》

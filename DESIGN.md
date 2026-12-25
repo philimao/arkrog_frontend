@@ -1,0 +1,613 @@
+---
+version: alpha
+name: 影语集
+description: 明日方舟集成战略工具站的界面规范：深灰底、直角、一种强调色，用标签、数字和状态说话，少写句子。
+last-verified: 2026-12-25
+sources:
+  - app/styles/variable.css
+  - app/styles/app.css
+  - app/routes/RootLayout.tsx
+  - app/components/Icons/Svg.tsx
+  - app/components/Loading.tsx
+  - app/components/Modal/index.tsx
+  - app/components/ui/Collapse.tsx
+  - app/components/ui/HelpTip.tsx
+  - app/components/ui/SegmentedControl.tsx
+  - app/components/ui/Tag.tsx
+  - app/components/ui/focus-ring.ts
+  - app/modules/Tool/components/Shared.tsx
+  - app/modules/Tool/components/ToolButton.tsx
+  - app/modules/Tool/components/ToolInput.tsx
+  - app/modules/Tool/components/ToolSelect.tsx
+  - app/modules/Tool/Autochess/components/BondTable.tsx
+  - app/modules/Tool/BlackFlowMap/index.tsx
+  - app/modules/Tool/DamageCalculator/utils.ts
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx
+  - app/modules/TopNav/LoginModal.tsx
+  - app/utils/date.ts
+  - docs/glossary.md
+colors:
+  # primary 就是 --ak-blue；on-primary、white 是黑和白。
+  # 其余的名字和 app/styles/variable.css 里的变量名相同
+  primary: "#18D1FF"
+  on-primary: "#000000"
+  white: "#FFFFFF"
+  black-gray: "#181818"
+  black-gray-70: "rgba(24, 24, 24, 0.7)"
+  dark-gray: "#242424"
+  mid-gray: "#4E4E4E"
+  light-mid-gray: "#9A9A9A"
+  light-gray: "#D9D9D9"
+  ak-deep-blue: "#0691CD"
+  ak-red: "#EB3333"
+  ak-dark-red: "#C21619"
+  ak-purple: "#D533EB"
+  ak-dark-purple: "#B116BF"
+  warning-yellow: "#FACC15"
+  damage-true: "#FADD00"
+  damage-element: "#3DBE63"
+typography:
+  display:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 2.5rem
+    fontWeight: 700
+    lineHeight: 1.1
+  headline:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 1.5rem
+    fontWeight: 700
+    lineHeight: 1.33
+  title:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 1.25rem
+    fontWeight: 700
+    lineHeight: 1.4
+  body:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.5
+  body-strong:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 1rem
+    fontWeight: 700
+    lineHeight: 1.5
+  label:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.43
+  label-strong:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 700
+    lineHeight: 1.43
+  caption:
+    fontFamily: Inter, ui-sans-serif, system-ui, sans-serif
+    fontSize: 0.75rem
+    fontWeight: 400
+    lineHeight: 1.33
+  numeral-hero:
+    fontFamily: NovecentoWide, sans-serif
+    fontSize: 4rem
+    fontWeight: 400
+    lineHeight: 1.1
+  numeral-lg:
+    fontFamily: NovecentoWide, sans-serif
+    fontSize: 1.75rem
+    fontWeight: 400
+    lineHeight: 1.2
+  numeral-md:
+    fontFamily: NovecentoWide, sans-serif
+    fontSize: 1.25rem
+    fontWeight: 400
+    lineHeight: 1.4
+  numeral-sm:
+    fontFamily: NovecentoWide, sans-serif
+    fontSize: 0.875rem
+    fontWeight: 400
+    lineHeight: 1.43
+rounded:
+  none: 0px
+  tag: 4px
+  full: 9999px
+spacing:
+  xs: 0.25rem
+  sm: 0.5rem
+  md: 0.75rem
+  lg: 1rem
+  xl: 1.5rem
+  2xl: 2rem
+  3xl: 4rem
+motion:
+  state-change:
+    duration: 150ms
+    delay: 0ms
+    timingFunction: ease
+  expand:
+    duration: 200ms
+    delay: 0ms
+    timingFunction: ease-in-out
+  surface-enter:
+    duration: 300ms
+    delay: 0ms
+    timingFunction: ease-in-out
+components:
+  section-title:
+    textColor: "{colors.white}"
+    typography: "{typography.headline}"
+    height: 3rem
+  text-toggle:
+    textColor: "{colors.white}"
+    typography: "{typography.label-strong}"
+  text-toggle-selected:
+    textColor: "{colors.primary}"
+  tab-bar:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.none}"
+    height: 2.5rem
+  tab-bar-selected:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  segmented-control:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.light-gray}"
+    typography: "{typography.label-strong}"
+    rounded: "{rounded.none}"
+    height: 2.5rem
+  segmented-control-selected:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+  panel:
+    backgroundColor: "{colors.black-gray-70}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+  stat-cell:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.label-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.sm}"
+    height: 2.75rem
+  stat:
+    textColor: "{colors.white}"
+    typography: "{typography.numeral-lg}"
+  stat-hero:
+    textColor: "{colors.primary}"
+    typography: "{typography.numeral-hero}"
+  damage-mark-physical:
+    backgroundColor: "{colors.ak-red}"
+    textColor: "{colors.on-primary}"
+    size: 1rem
+  damage-mark-arts:
+    backgroundColor: "{colors.ak-purple}"
+    textColor: "{colors.on-primary}"
+    size: 1rem
+  damage-mark-true:
+    backgroundColor: "{colors.damage-true}"
+    textColor: "{colors.on-primary}"
+    size: 1rem
+  damage-mark-element:
+    backgroundColor: "{colors.damage-element}"
+    textColor: "{colors.on-primary}"
+    size: 1rem
+  tag:
+    backgroundColor: "{colors.mid-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.caption}"
+    rounded: "{rounded.tag}"
+    padding: "{spacing.sm}"
+    height: 1.25rem
+  tag-warning:
+    backgroundColor: "{colors.warning-yellow}"
+    textColor: "{colors.on-primary}"
+  tag-red:
+    backgroundColor: "{colors.ak-dark-red}"
+    textColor: "{colors.white}"
+  tag-purple:
+    backgroundColor: "{colors.ak-dark-purple}"
+    textColor: "{colors.white}"
+  help-tip:
+    textColor: "{colors.light-mid-gray}"
+    size: 1rem
+  select:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.label-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    height: 3rem
+  select-option-hover:
+    backgroundColor: "{colors.ak-deep-blue}"
+    textColor: "{colors.on-primary}"
+  text-field:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.body}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    height: 3rem
+  number-field:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+    height: 3rem
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+    height: 2.5rem
+  button-secondary:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+    height: 2.5rem
+  button-danger:
+    backgroundColor: "{colors.ak-dark-red}"
+    textColor: "{colors.white}"
+    typography: "{typography.body-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+    height: 2.5rem
+  dialog:
+    backgroundColor: "#000000"
+    textColor: "{colors.white}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.xl}"
+  drawer:
+    backgroundColor: "rgba(68, 68, 68, 0.85)"
+    textColor: "{colors.white}"
+  collapse:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.white}"
+    typography: "{typography.label-strong}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.lg}"
+    height: 2.75rem
+  data-table:
+    backgroundColor: "{colors.black-gray-70}"
+    textColor: "{colors.white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.none}"
+    padding: "{spacing.md}"
+  data-table-header:
+    backgroundColor: "{colors.black-gray}"
+    textColor: "{colors.light-mid-gray}"
+    typography: "{typography.caption}"
+  data-table-total:
+    backgroundColor: "{colors.dark-gray}"
+    textColor: "{colors.white}"
+  empty-state:
+    textColor: "{colors.light-gray}"
+    typography: "{typography.body}"
+  loading:
+    textColor: "{colors.primary}"
+    typography: "{typography.headline}"
+    size: 3rem
+---
+
+# 影语集界面规范
+
+写界面之前先看这一份。数值以文件头里的 token 为准，正文说明怎么用。改 `app/styles/` 或公共组件的外观时，同一个 PR 里改这一份。
+
+## Overview
+
+影语集给玩集成战略的人查关卡、看记录、算伤害。来的人熟悉游戏，要的是尽快找到那个数。
+
+- 深灰网格底，上面压一层半透明的黑；直角；强调色只有一种蓝。画面里的颜色来自头像、藏品和关卡图，界面自己不抢。
+- 内容可以密，但要分得清：靠底色深浅、字号、位置分层，不靠阴影和线框。
+- **界面自己说话。** 能用标签、数字、颜色、位置、状态说清的，不写句子。拿不准时以这一条为准。
+
+## Colors
+
+灰分深浅，蓝色只给能点的、选中的和最要紧的一个数。
+
+写样式用变量（`var(--ak-blue)`）或对应的类名（`bg-ak-blue`），不手写色值。`primary` 就是 `--ak-blue`，`on-primary` 是黑色；除了它们和 `white`，token 名就是变量名。
+
+| token | 用在 |
+| --- | --- |
+| `primary` | 选中、主要按钮、区块标题下的线、链接、一块里唯一的主数 |
+| `black-gray-70` | 底板 |
+| `black-gray` | 底板里的格子、输入框、页签条，顶栏和底栏 |
+| `dark-gray` | 格子里再分一层，表格的合计行，成片的选择按钮 |
+| `mid-gray` | 1px 的线和描边、灰标签 |
+| `white`、`light-gray`、`light-mid-gray` | 依次是正文和标题、标签名和次要文字、单位和占位字 |
+| `ak-dark-red` | 铺底：危险按钮、红标签 |
+| `ak-red` | 物理伤害；攻击力的数、关卡卡片和记录上的「紧急」、填错的框 |
+| `ak-dark-purple` | 铺底：紫标签 |
+| `ak-purple` | 法术伤害；关卡卡片和记录上的「带船」 |
+| `damage-true`、`damage-element` | 真实伤害、元素伤害，不作别用 |
+| `warning-yellow` | 要人留意的标签和图标 |
+| `ak-deep-blue` | 只用在下拉选项悬停时的底 |
+
+- 亮底（蓝、黄、伤害类型的四色）配黑字，深底（灰、`ak-dark-red`、`ak-dark-purple`）配白字。蓝底上不写白字。
+- `light-mid-gray` 的字只放在底板和格子上，不直接放在页面背景上。
+- 页面背景是 `app/routes/RootLayout.tsx` 里的两张网格图，新页面不另外铺底色。
+- 不用 HeroUI 的 `default-*`、`danger`，不用 Tailwind 自带的 `gray-*`、`red-*`。
+
+**伤害类型**用一个小方块加一个字表示，数字紧跟在右边。
+
+| 类型 | 方块里的字 | 底色 |
+| --- | --- | --- |
+| 物理 | 物 | `ak-red` |
+| 法术 | 法 | `ak-purple` |
+| 真实 | 真 | `damage-true` |
+| 元素 | 元 | `damage-element` |
+
+- 方块 1rem 见方、直角，字是 0.75rem 的黑色粗体。不能只靠颜色分辨，也不另外摆图例。
+- 几种类型各占多少，用一条色带表示：按占比分段、段间不留缝，顺序固定是物、法、真、元。主数下面的色带高 0.5rem，其余 0.25rem。
+- 实现：`app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx` 的 `DamageMark`（方块）、`DamageMarks`（一排方块加数字）、`DamageBar`（色带）。
+
+## Typography
+
+正文用系统字体，数字用 `NovecentoWide`，层级靠字号和粗细。
+
+| token | 大小 | 类名 | 用在 |
+| --- | --- | --- | --- |
+| `display` | 2.5rem 粗 | `text-[2.5rem] font-bold` | 页面大标题：关卡名、赛事名 |
+| `headline` | 1.5rem 粗 | `text-2xl font-bold` | 区块标题、弹窗标题 |
+| `title` | 1.25rem 粗 | `text-xl font-bold` | 块里的小标题 |
+| `body`、`body-strong` | 1rem | `text-base` | 正文、输入框；加粗的给按钮、页签、卡片上的名字 |
+| `label`、`label-strong` | 0.875rem | `text-sm` | 标签名、表格、次要文字；加粗的给文字切换、数值格的名字 |
+| `caption` | 0.75rem | `text-xs` | 状态标签、单位、表头、备注 |
+| `numeral-hero` | 4rem | `font-novecento-wide text-[4rem]` | 一块里唯一的主数 |
+| `numeral-lg` | 1.75rem | `font-novecento-wide text-[1.75rem]` | 其余大数 |
+| `numeral-md` | 1.25rem | `font-novecento-wide text-xl` | 能改的属性、表格里要突出的数 |
+| `numeral-sm` | 0.875rem | `font-novecento-wide text-sm` | 数值格、表格 |
+
+- 字号只用这几档，不写 0.8rem、0.9rem 这类中间值，最小 0.75rem。
+- 根字号会变：窗口 920px 以下是 14px，1120px 以上是 16px。字号、间距、尺寸一律写 rem；只有 1px、2px 的线和 4px 的圆角写 px。
+- 没写字号的字固定是 16px，不跟着根字号变，所以正文也要写 `text-base`。
+- `NovecentoWide` 只有数字、英文和半角符号，汉字会变回正文字体。它只有一个字重，不要再加粗。它的数字不等宽，会跳动的数靠左或靠右对齐，不居中。
+- `Novecento` 只用在英文名和卡片上的大号水印。`HanSans`、`HanSerif` 是裁剪过的字体，缺字会变样，只留给导航、横幅和记录卡片上已有的字，新界面不用。
+
+## Layout
+
+页面一栏到底，每个区块占满整栏。
+
+| 间距 | 大小 | 类名里的数 | 用在 |
+| --- | --- | --- | --- |
+| `xs` | 0.25rem | 1 | 图标和字、标签和它的框 |
+| `sm` | 0.5rem | 2 | 格子之间、格子和状态标签的左右内边距 |
+| `md` | 0.75rem | 3 | 输入框的内边距、表格单元格 |
+| `lg` | 1rem | 4 | 底板的内边距、底板之间、标题到内容 |
+| `xl` | 1.5rem | 6 | 弹窗、大段文字的内边距 |
+| `2xl` | 2rem | 8 | 区块之间 |
+| `3xl` | 4rem | 16 | 赛事详情这类长页面的区块之间 |
+
+- 内容放进 `container`（在 `app/styles/app.css`），最大宽度和左右留白由它管，页面里不另写。
+- 断点只用 Tailwind 的四个：640、768、1024、1280px。styled-components 里写 `@media (width < 768px)`，不写 `max-width: 767px`，系统缩放时窗口宽度会带小数。
+- 同类控件排成等宽的栅格，每列 15rem，密的地方 10rem，放不下就换行。
+- 同一行的控件一样高：输入和下拉 3rem，和它们排在一行的按钮也用 3rem。
+- 窄屏上控件一行一到两个，页签换行，表格在自己的框里横着滚。页面本身不能横着滚。
+
+## Elevation & Depth
+
+平的，靠底色分层，不靠阴影。
+
+| 层 | 底色 |
+| --- | --- |
+| 页面 | 背景图 |
+| 底板 | `black-gray-70` |
+| 格子、输入框、页签条 | `black-gray` |
+| 格子里的小块 | `dark-gray` 或 `mid-gray` |
+
+- 相邻两层的底色必须不同。`black-gray` 的块里再放 `black-gray` 的输入框，边就看不见了。
+- 线都是 1px：区块标题下面用 `primary`，其余用 `mid-gray`。
+- 发光只有两种：贴底的条朝上发蓝光 `0 -5px 10px 0 #18d1ff80`；选中的卡片描边外面 `0 0 4px 0 var(--ak-blue)`。
+- 投影只有一种，给叠在背景图上的图片卡片：`4px 4px 6px 0 rgba(0, 0, 0, 0.25)`。
+- `z-index` 只用这几个数：页面内的浮层和固定表头 10，顶栏 40，弹窗和下拉 50，抽屉 101，计算器底栏 105。
+
+## Shapes
+
+全部直角。
+
+- HeroUI 的组件默认带圆角。`Button`、`Input`、`Select`、`Modal`、`Tooltip` 都要写 `radius="none"`，弹出的列表加 `rounded-none`。
+- 例外只有两种：`Tag` 用 4px；攻略者、主办方、登录用户的头像和首页横幅的翻页圆点用 `full`。干员、敌人、队伍的头像都是方的。
+- 盖在图上的状态可以用角标：右上角一个切角三角形，里面放一个数或一个字。
+
+## Motion & Micro-interaction
+
+动得少，动得快。
+
+- 变色、变淡用 `state-change`，展开和箭头转动用 `expand`，整块淡入淡出用 `surface-enter`。
+- 悬停：按钮降到 90% 不透明度，能点的文字和图标变 `primary`，列表里的一行换成 `mid-gray` 底（下拉的选项见 `Select`）。
+- 键盘聚焦：描一圈 2px 的 `primary`。`app/styles/app.css` 去掉了浏览器自带的那一圈，组件要自己加，styled-components 里用 `app/components/ui/focus-ring.ts` 的 `focusRing`。
+- 禁用：50% 不透明度，鼠标变成 `not-allowed`。
+- 重新计算时留着旧的数，等得久了再降到 40% 不透明度，不清空、不闪。
+- 会自己动的只有首页横幅和「进行中」的赛事，5 秒一张。其余不自动动，不做装饰动画。
+- 用户设了 `prefers-reduced-motion` 时去掉过渡。
+
+## Voice & Content Strategy
+
+平白、短、准，写给熟悉游戏的人。
+
+| 规则 | 不要这样 | 这样 |
+| --- | --- | --- |
+| 能用标签、数字、颜色、位置、状态说清的，不写句子 | 头像格子上面写「点击选择敌人」 | 标题「敌人」，选中的描蓝边 |
+| 一个控件只有一个短标签，说清它是什么；不写怎么用、影响什么、不影响什么 | 「场景」后面写「只影响下面的伤害结果，不改局内面板」 | 「场景」 |
+| 标签写成名词，不带「选择」「是否」 | 「选择精英化阶段」「是否为伺烛客」 | 「精英化」「伺烛客」 |
+| 用不上的、没做好的控件不显示 | 「按干员」点了没反应，提示「开发中，敬请期待」 | 做好之前不放 |
+| 非解释不可的放标签旁的 `HelpTip`，一句话；正文里不放说明段落 | 上传框旁边用九十个字讲截图的要求 | 「整张地图界面的截图」加「示例」，其余进 `HelpTip` |
+| 状态用 `Tag`，不用句子 | 「伤害计算器仍在内测快速迭代阶段，可能出现错误，请……」；「该藏品暂未生效」 | 「内测」；「未计入」 |
+| 算不了、连不上：一句话说发生了什么，加一个按钮 | 「游戏数据加载失败，请刷新页面重试」 | 「游戏数据加载失败」，按钮「重试」 |
+| 默认给简洁的一版，细节放「详细」里，两样不混 | 结果下面接着写「50.87 秒，造成伤害 121.26 次，单击 物理 1376.25、……」 | 简洁版只有 DPS 和总伤，时长、次数、单击在「详细」里 |
+| 按钮写动作 | 「发现本地草稿，是否继续编辑？」配「否」「是」 | 「继续编辑」「重新开始」 |
+
+**数字**
+
+- 用 `NovecentoWide`。单位跟在数字后面，隔一个空格，用 `caption`、`light-mid-gray`：`50.87 秒`。`%` 紧贴数字。
+- 伤害、总量这类结果数，一千起加逗号。简洁版取整（`121,551`），详细版最多两位小数、去掉末尾的 0（`121,550.5`，不写成 `121550.50`）。
+- 干员、敌人面板上的属性照游戏里的写法，不加逗号：攻击力 `1101`。
+- 占比写整数百分比，不到 1% 的写 `<1%`。范围用「～」连接，没有数的格子写 `-`，不写 0。
+- 日期写 `2026/12/25`，带时间的用 `app/utils/date.ts` 的 `formatDateTime`。
+
+**用词**
+
+| 用 | 不用 |
+| --- | --- |
+| 局外面板、局内面板、技能面板 | 面板（没说是哪一种） |
+| 普攻期、技能期、周期 | 普攻、技能（当阶段名用的时候） |
+| 物理、法术、真实、元素（伤害类型） | 真伤 |
+| 藏品 | 收藏品 |
+| 主题；难度，写成 `N18` | 肉鸽主题；难度选择、难度等级 |
+| 敌人 | 敌方（「敌方情报」除外） |
+| 生命上限、防御力、部署费用、再部署时间 | 最大生命值、防御、费用、再部署 |
+| 思维负荷 | 思绪负荷 |
+| 未计入（选了也不改变结果） | 暂未生效、没有算进结果 |
+
+- 上面没写到的，属性名以 `app/modules/Tool/DamageCalculator/utils.ts` 的 `allowedBlackboardKeyMap` 为准，其余以 `docs/glossary.md` 为准。游戏里的原文照抄，不改词。
+- 伤害结果叫 DPS 和总伤。无藏的记录有「攻略者」和「提交人」两种人，作战类型分普通、紧急、带船。
+- 标签、按钮、状态末尾不加标点，不用感叹号。省略号写「…」，只用在正在做的事上：「识别中…」。
+
+## Components
+
+一个名字只对应一种样子。「实现」是能直接用的那一处；写着「还没有单独的组件」的，先照它给的那一处做。尺寸和颜色有出入时，以这里写的为准。
+
+选中只有三种表示：文字变 `primary`；一格一格的按钮整块变成 `primary` 底黑字；带图或多行字的卡片描 1px `primary` 边。
+
+图标用 `app/components/Icons/` 里的，一般 1rem 见方，颜色跟着字走；没有的照 `app/components/Icons/Svg.tsx` 加。
+
+### SectionTitle 区块标题
+
+- 用在：每个大块的开头，一块一个。
+- 样子：高 3rem，`headline` 白字靠底，下面一条 1px 的 `primary` 线，离内容 1rem。名字后面可以跟 `Tag`，最右边可以放 `TextToggle` 或一个文字按钮。不写副标题。
+- 实现：`app/modules/Tool/components/Shared.tsx` 的 `StyledTitle`。
+
+### TextToggle 文字切换
+
+- 用在：同一块内容换一种看法，2～4 项，比如「简洁、详细」「局外面板、局内面板、技能面板」。只有一项时不显示。
+- 样子：`label-strong`，间隔 1rem，没有底色和下划线。选中 `primary`，没选中白色。每一项是真按钮，带 `aria-pressed`。
+- 实现：在区块标题上的，用 `app/modules/Tool/components/Shared.tsx` 的 `StyledTitle`，选项传给 `modes`；别处用同一个文件的 `StyledModeSelector`、`StyledModeOption`，每一项外面包一个 `button`。
+
+### TabBar 页签条
+
+- 用在：换掉下面整页的内容，比如主题、区域、关卡分组。
+- 样子：占满整栏，各项等宽、连在一起，高 2.5rem，`body-strong` 居中。`black-gray` 底白字，选中整块 `primary` 底黑字。放不下就换行。
+- 实现：还没有单独的组件，照 `app/modules/Tool/BlackFlowMap/index.tsx` 最上面的区域条。
+
+### SegmentedControl 分段按钮
+
+- 用在：2～6 个互斥的短选项，比如「是、否」「1～6」。选项更多或更长用 `Select`；能同时选几个的不用它，用隔开 0.5rem 的选择按钮。
+- 样子：标签在左边，`label-strong`、白色。各格连在一起，每格高 2.5rem（手机 2.75rem）、最窄 2.75rem，`black-gray` 底、`light-gray` 字；选中整块 `primary` 底黑字。选项是数字的用 `numeral-sm`。
+- 实现：`app/components/ui/SegmentedControl.tsx` 的 `SegmentedControl`，它不带标签；带标签、一排几个的，照 `app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx`。
+
+### Panel 底板
+
+- 用在：把一组控件或数字收在一起。
+- 样子：`black-gray-70` 底，内边距 1rem（手机上可以收到 0.5rem），没有描边、圆角和阴影。里面的格子用 `black-gray`，隔 0.5rem。底板里不再套底板。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx` 的外层。
+
+### StatCell 数值格
+
+- 用在：成排的属性，一个名字配一个数。
+- 样子：高 2.75rem，`black-gray` 底，左右内边距 0.5rem。左边名字 `label-strong`，右边数字 `numeral-sm` 靠右。生命上限的数用 `primary`，攻击力的数用 `ak-red`，其余白色。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx` 里的格子。
+
+### Stat 大数
+
+- 用在：一块里最要紧的结果。
+- 样子：上面一行名字，`label`、`light-gray`；下面是数字。主数只有一个，`numeral-hero`、`primary`；其余 `numeral-lg`、白色。伤害数下面跟色带。数字不换行、不截断，放不下就降一档字号。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx` 的 `ResultSimple`。
+
+### Tag 状态标签
+
+- 用在：跟在名字后面的状态，比如「内测」「计算中」「未计入」「3 个敌人合计」。不能点。
+- 样子：`caption`，高 1.25rem，左右内边距 0.5rem，圆角 4px。平常灰底白字，要人留意的黄底黑字。关卡、敌人、赛事的类别另有两种：「紧急」「精英」「进行中」红底，「带船」「领袖」紫底，都是白字。
+- 实现：`app/components/ui/Tag.tsx` 的 `Tag`，有灰、黄两种；红、紫两种还没有。
+
+### HelpTip 标签旁的问号
+
+- 用在：标签写不清、不解释就会选错的地方。一个标签最多一个，里面一句话。
+- 样子：1rem 的圆圈问号，`light-mid-gray`，紧跟在标签后面。悬停、点一下、键盘聚焦都能打开。弹出的框是 `black-gray` 底、1px `mid-gray` 描边、直角、`caption`，最宽 18rem。
+- 实现：`app/components/ui/HelpTip.tsx` 的 `HelpTip`。
+
+### Select 下拉
+
+- 用在：选项多于 6 个，或者名字长。
+- 样子：标签在上面，`label`、`light-gray`。框高 3rem，`black-gray` 底、直角，值用 `label-strong`，右边一个箭头。弹出的列表也是直角，悬停的一项 `ak-deep-blue` 底黑字。选不了的项置灰，后面用小字写原因：「当前练度没有解锁」。
+- 实现：`app/modules/Tool/components/ToolSelect.tsx` 的 `ToolSelect`。
+
+### TextField 文本框
+
+- 用在：填一行字。
+- 样子：标签同 `Select`。框高 3rem，`black-gray` 底，左右内边距 0.75rem。占位字写格式或例子，`light-mid-gray`，不重复标签。填错时描 2px `ak-red`，下面用 `caption`、白色写错在哪。
+- 实现：`app/modules/Tool/components/ToolInput.tsx` 的 `ToolInput`，它不带标签。
+
+### NumberField 数字框
+
+- 用在：填一个数。
+- 样子：同 `TextField`，值加粗，单位或上限放在右边：`%`、`/ 90`。按回车或离开时才生效，超出范围的夹回边界，填的不是数字就恢复原来的值。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx` 里的等级框。
+
+### Button 按钮
+
+- 主要：`primary` 底黑字，一块最多一个。实现：还没有单独的组件，照顶栏的「登录」（在 `app/modules/TopNav/LoginModal.tsx`）。
+- 次要：`black-gray` 底白字。放在弹窗或 `black-gray` 的块里时加 1px `mid-gray` 描边，不然看不出是按钮。实现：`app/modules/Tool/components/ToolButton.tsx` 的 `ToolButton`。
+- 危险：`ak-dark-red` 底白字，只给清空、删除、覆盖。撤不回来的先用 `Dialog` 确认。实现：`app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx` 的 `StyledClearRelicsButton`。
+- 高 2.5rem，左右内边距 1rem，`body-strong`，直角。文字写动作，二到四个字：清空、重试、上传图片。
+- 「返回」「编辑」这类管整页的次要按钮贴着窗口右边。
+
+### Dialog 弹窗
+
+- 用在：要停下来确认，或者填几项就走。
+- 样子：直角，黑底加网格图（`modal-background`），背后虚化。标题 `headline`，右上角关闭。按钮靠右，「取消」在左，主要按钮在右。确认用 `md`，表单和长文用 `3xl`，内容长了在弹窗里滚。
+- 实现：`app/components/Modal/index.tsx` 的 `ModalTemplate`。
+
+### Drawer 抽屉
+
+- 用在：东西多、要边看边选，比如选藏品。
+- 样子：铺满窗口，只露出底栏；半透明灰底，背后虚化；「返回」贴在右上角。选了立刻生效，不设「确定」。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx` 的 `RelicSelector`。
+
+### Collapse 折叠条
+
+- 用在：多数人不看、但要查得到的内容。默认收起。
+- 样子：整行是一个按钮，高 2.75rem，`black-gray` 底，左右内边距 1rem。左边名字 `label-strong`，后面可以跟 `Tag` 或条数（`numeral-sm`、`light-mid-gray`）；右边 1rem 的箭头，收起时朝下，展开时朝上。
+- 实现：`app/components/ui/Collapse.tsx` 的 `Collapse`。
+
+### DataTable 表格
+
+- 用在：几行几列对着看的数据。
+- 样子：表头 `black-gray` 底、`caption`、`light-mid-gray`；表身 `black-gray-70` 底、`label`，放在底板里时用 `black-gray`。行间 1px `mid-gray` 线，单元格内边距 0.75rem，靠左对齐，数字用 `numeral-sm`。合计行 `dark-gray` 底，要突出的行 `bg-ak-blue/10`。高过一屏时表头固定，宽过一屏时第一列固定。
+- 实现：还没有单独的组件，照 `app/modules/Tool/Autochess/components/BondTable.tsx` 的 `BondTable`；放在底板里、有合计行的，照 `app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx`。
+
+### EmptyState 空状态
+
+- 用在：列表、表格、搜索没有内容的时候。
+- 样子：在原来的位置写一行「暂无」加名词，比如「暂无参赛队伍」，`body`、`light-gray`。有下一步能做的，后面跟一个按钮。不放插图。
+- 实现：还没有单独的组件，照 `app/modules/Tool/Autochess/components/BondTable.tsx` 的空表。
+
+### Loading 加载
+
+- 整页：过了 1 秒还没好才显示，3rem 的 `primary` 圆圈，下面一行「数据加载中…」。实现：`app/components/Loading.tsx` 的 `Loading`。
+- 一块：旧的数留着变淡，标题后面放 `Tag`「计算中」，不显示圆圈。
+
+## Do's and Don'ts
+
+- 要：一块只突出一个数、一个主要按钮。
+- 要：先找上面有没有现成的组件，再写新的样式。
+- 要：在 375px 宽的窗口里看一遍，用键盘走一遍。
+- 要：删掉一句话以后页面还看得懂，就删掉它。
+- 不要：手写色值、写档位以外的字号和间距。
+- 不要：在标题下面写副标题，在控件下面写说明。
+- 不要：把次要的东西标成蓝色，那是留给选中和主数的。
+- 不要：只靠颜色区分两样东西。
+- 不要：用圆角、阴影、渐变让一块显得突出，换底色或字号。
+- 不要：摆出不能用的按钮再解释为什么不能用。

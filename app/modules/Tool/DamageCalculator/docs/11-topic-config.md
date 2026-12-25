@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/topics/types.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
@@ -179,8 +179,8 @@ sources:
 
 ### 4.2 选择规则
 
-- **分组上限** `max`：超出时挤掉该组最早选的。不写不限。
-- **难度门槛** `minDifficulty`：低于门槛不可选；调低难度后，`pruneMechanics` 会把不满足的已选条目去掉。
+- **分组上限** `max`：超出时挤掉该组最早选的。不写不限。大于 1 的，标题旁显示「已选 / 上限」。
+- **难度门槛** `minDifficulty`：低于门槛不可选，名字旁写「N14 起」；调低难度后，`pruneMechanics` 会把不满足的已选条目去掉。
 - **切换主题**：`setRogueKey` 清空 `topicSpecItems`，`pruneMechanics` 也会去掉不属于当前主题的条目。
 - **底栏「清空」**：清空已选藏品和 `topicSpecItems`。专用面板的选中状态不在 `topicSpecItems` 里，不受影响。
 - `buffs` 为空的条目只作展示，不可选，标「未计入」。
@@ -210,6 +210,16 @@ sources:
 | `COUNTED_OBJECT_ENEMIES` | 器物类敌人（生命值就是受击次数），供 rogue_4、rogue_5 的例外名单使用 |
 
 两个黑板 key 在 `calculator/blackboard.ts` 里用字面量注册，文件末尾比对字面量与常量，不一致会在加载时抛错。
+
+### 4.4 面板上的字
+
+`description` 照抄解包原文，自己写的只有下面三种，都要短，规则见[模块 03 的 5.7 节](03-relic-adaptation-guide.md#57-界面上能写什么)。什么时候出现、数值从哪里来，写进配置文件的注释。
+
+| 字段 | 写什么 | 显示在哪里 |
+|---|---|---|
+| `note` | 原文没写的数值，如「+10%」 | 原文下面的蓝字 |
+| `uncounted` | 原文里有、但没有算进去的几样，如「生命、防御」。分组也能写：影响结果、但没有列出来的几种 | 黄色「未计入」后面 |
+| `hint` | 选上是按什么情况算的，原文看不出来时才写，如「按当前敌人触发了算」 | 名字旁的问号 |
 
 ## 5. 数值来源与证据等级
 
@@ -271,7 +281,7 @@ sources:
 | 同文件 tomimi 对照 | 用第二来源锁定几格面板读数 | 没读过的难度和层 |
 | 同文件「配置与解包一致」 | 档数、逐层增幅、成长合计、成长节点、档位门槛与夹具不符 | 词条出处只比较文案的公共片段（不少于 6 个字），且跳过 `only` 与 `requiresTech`；**数值、对象、槽位写错它不报** |
 | `topic-navigation.test.ts` | 关卡没有分区收录、重复收录、空分区、登记了不存在的 id；rogue_4～6 与 `legacy/enemyUtils.nav.legacy.ts` 的归属和默认层对照，例外登记在 `INTENDED_MEMBERSHIP` 等名单 | `stageLayer` 的层号对不对 |
-| `topic-mechanics.test.ts` | 条目的 buff 写错键名而静默失效；分组上限、难度门槛、换主题清理 | 上游改了机制数值，夹具里没有这部分解包数据 |
+| `topic-mechanics.test.ts` | 条目的 buff 写错键名而静默失效；分组上限、难度门槛、换主题清理；面板上多出原文和 4.4 节那几种以外的字 | 上游改了机制数值，夹具里没有这部分解包数据 |
 
 `legacy/` 是冻结副本，不要修改。
 

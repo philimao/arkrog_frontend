@@ -1,7 +1,7 @@
 /**
  * 导出引擎输入（非回归测试）：照一份请求清单逐条用真实的 store 和适配层生成引擎输入，写回清单所在的目录。
  *
- * 引擎的测试不在这个仓库里，那边没有 store 和适配层，只能用这里导出的输入。平时跳过，设 ENGINE_INPUTS_DIR 才跑：
+ * 给后端的测试用，步骤见后端仓库的 `engine-client.md` 第 6.2 节。平时跳过，设 ENGINE_INPUTS_DIR 才跑：
  *
  *   ENGINE_INPUTS_DIR=<目录> corepack pnpm exec vitest run test/DamageCalculator/engine/export-inputs.test.ts
  *

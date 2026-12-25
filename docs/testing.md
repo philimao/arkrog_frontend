@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - package.json
   - vite.config.ts
@@ -20,8 +20,14 @@ sources:
   - test/DamageCalculator/operator-modifier.test.ts
   - test/DamageCalculator/training.test.ts
   - test/DamageCalculator/operator-display.test.ts
+  - test/DamageCalculator/relic-cards.test.ts
+  - test/DamageCalculator/enemy-specs.test.ts
   - test/DamageCalculator/use-draft-text.test.ts
-  - test/DamageCalculator/formula-result.test.ts
+  - test/DamageCalculator/damage-result.test.ts
+  - test/DamageCalculator/result-view.test.ts
+  - test/DamageCalculator/result-notices.test.ts
+  - test/DamageCalculator/scenario-bar.test.ts
+  - test/components/ui.test.ts
   - test/DamageCalculator/operator-attributes.test.ts
   - test/DamageCalculator/engine-client.test.ts
   - test/DamageCalculator/engine-boundary.test.ts
@@ -78,58 +84,71 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-25 `pnpm test` 的运行结果：32 个测试文件中 26 个通过、5 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 393 个用例通过、8 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-25 `pnpm test` 的运行结果：42 个测试文件中 35 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 522 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
 ### 4.1 常规测试
 
-都在 `test/DamageCalculator/` 下，输入来自仓库内的夹具或自构造数据，不联网。
+除了最后一行，都在 `test/DamageCalculator/` 下，输入来自仓库内的夹具或自构造数据，不联网。
 
 | 文件 | 测什么 |
 |---|---|
 | `index.test.ts` | 4 名干员的完整输出与金值精确相等。**已知全部失败**，见 4.3 |
 | `topic-difficulty.test.ts` | 主题配置的难度部分：与旧实现逐槽对照、配置自检、锁定数值、与 tomimi.dev 读数对照、与解包一致 |
 | `topic-navigation.test.ts` | 区域分区与默认层：与旧实现对照、每个关卡都有分区收录、没有空分区、登记的 id 都存在 |
-| `topic-mechanics.test.ts` | 通用主题机制面板：每条 buff 真的写进了乘区、数值、分组上限、按难度和主题清理；子职业列表选择器 |
-| `relic-options.test.ts` | 藏品能不能选（国王套、被停掉效果的）、界面说明、勾选项、干员当前生命 |
+| `topic-mechanics.test.ts` | 通用主题机制面板：每条 buff 真的写进了乘区、数值、分组上限、按难度和主题清理、面板上只有原文和几个短的；子职业列表选择器 |
+| `relic-options.test.ts` | 藏品能不能选（国王套、被停掉效果的）、哪几样标「未计入」、勾选项、干员当前生命 |
+| `relic-cards.test.ts` | 藏品卡片、小图标和悬停提示、「干员当前生命」上写了什么字：只有名字、游戏自己的说明和控件上的字 |
 | `relic-assigned-buffs.test.ts` | 「给了当前这名干员」的 7 件：落在哪个乘区、对哪个职业生效；有本地解包（`DATA_PATH`）时与 `charBuffData` 对账 |
 | `relic-routing.test.ts` | 曾经「算得出但算错」或「该算而没算」的藏品，应当落在哪个乘区、对谁生效；两件探针看不出来但确实生效的藏品 |
+| `enemy-specs.test.ts` | 敌人词条：每个选项加多少、写的减伤和算的一致、用哪种控件；年代之刺、饮泣之刺跟着难度走 |
 | `stage-rune.test.ts` | 关卡词条只改它该改的对象，先加后乘 |
 | `stage-level-file.test.ts` | 有替换文件的关卡取最后一项 |
 | `enemy-attr.test.ts` | 敌人面板的数值路径，以及它与面板公式的一致性 |
 | `copper-layer.test.ts` | 通宝层数按倍数放大增益 |
 | `rogue6-scraps.test.ts` | rogue_6 的零件清单与可选项 |
 | `navigation-race.test.ts` | 关卡加载期间切换导航，过期响应不覆盖新选择 |
-| `skill-status.test.ts` | 一个技能在公式路径、逐帧引擎上各是什么状态（实现了、不改变伤害、没有），下拉里哪些置灰、公式折叠区里写什么 |
-| `operator-attributes.test.ts` | 干员区「技能面板」：引擎有面板用引擎的，没有就用公式的并说明 |
-| `formula-result.test.ts` | 公式的估算默认收起；引擎给不出数而公式有数时自动展开；几个敌人时写明公式只算一个 |
-| `engine-client.test.ts` | 请求逐帧引擎的调用端：防抖、取消、缓存、重试，各种失败各说什么话 |
+| `skill-status.test.ts` | 一个技能公式有没有实现、后端能不能算，下拉里哪些置灰、干员特殊配置什么时候显示 |
+| `operator-attributes.test.ts` | 干员区的面板表：四项用后端算的，还在算就占位，给不出来才用公式的；和后端差的数并进算式 |
+| `use-engine-panel.test.ts` | 上面那个占位的时限 |
+| `damage-result.test.ts` | 伤害结果这一块：简洁和详细各摆什么，还没有结果、给不出数、出错时摆什么说什么，公式的估算什么时候显示 |
+| `result-view.test.ts` | 后端的、公式的结果各换成哪几行、哪几块，数字怎么写 |
+| `result-notices.test.ts` | 「未计入」和「计算假设」：说的是哪一样，原因怎么缩短，重复的怎么并 |
+| `scenario-bar.test.ts` | 场景条照后端给的清单摆，什么时候整条不显示 |
+| `engine-scenario.test.ts` | 场景选项的取值、默认值，换干员、换技能时留哪些，哪些该显示、按什么先后 |
+| `engine-client.test.ts` | 请求后端计算：防抖、取消、缓存、重试，各种失败各说什么话 |
 | `public-wording.test.ts` | 会公开的文件里没有内部说法。词表只存哈希，加词的办法见文件头 |
-| `engine-boundary.test.ts` | 引擎源码没有回到前端：`engine/` 目录不存在，也没有文件 import 它 |
+| `engine-boundary.test.ts` | 后端的计算源码没有进这个仓库 |
 | `manual-input.test.ts` | 手填的加成、层数夹在范围里；层数按每件自己的上限 |
 | `training.test.ts` | 练度：等级之间的插值，换阶段之后等级、技能、技能等级、模组怎么联动，旧的本地状态读得进来 |
-| `operator-display.test.ts` | 没解锁的技能、带不了的模组置灰，等级框显示当前等级和范围 |
+| `operator-display.test.ts` | 没解锁的技能、带不了的模组置灰，等级框显示当前等级和范围；只有公式看的几项后端能算时不显示 |
 | `operator-modifier.test.ts` | 手填加成的四个框显示当前干员在 store 里的值 |
 | `use-draft-text.test.ts` | 层数框平时跟着 store 走，正在输入时留着输入的字 |
-| `engine/adapter.test.ts` | 适配层：从计算器状态生成引擎输入，藏品和词条怎么分类 |
+| `engine/adapter.test.ts` | 从计算器状态拼出发给后端的输入 |
+| `engine/notice-text.test.ts` | 结果区「未计入」的理由里没有内部键名，和伤害无关的不列 |
+| `engine/panel-effects.test.ts` | 会改面板的效果逐种核对：上不上面板 |
+| `test/components/ui.test.ts` | `app/components/ui/` 的通用组件和区块标题的切换：分段按钮、标签、问号、折叠条的语义 |
 
 三个 `topic-*` 测试各自防什么、防不住什么，见[模块 11 第 6 节](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md#6-测试各防什么)。
 
 ### 4.2 默认跳过的报告与评测
 
-设环境变量才运行，都需要仓库外的数据或目录。前三个会**写文件**，不是回归测试。
+设环境变量才运行，都需要仓库外的数据或目录。前五个会**写文件**，不是回归测试。
 
 | 文件 | 作用 | 怎么跑 |
 |---|---|---|
-| `test/DamageCalculator/engine/export-inputs.test.ts` | 照后端给的请求清单，用真实的 store 和适配层生成引擎输入，给后端的引擎测试用。用法见[模块 13 第 6 节](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md#6-测试) | 设 `ENGINE_INPUTS_DIR`，指向放着 `requests.jsonl` 的目录 |
-| `test/DamageCalculator/engine/sweep-inputs.test.ts` | 把真实页面拼得出的近三万种配置写成引擎请求体，交给后端扫一遍校验收不收。用法见[模块 13 第 6.3 节](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md#6-测试) | 设 `SWEEP_FILE`（输出文件，放在仓库外），`DATA_PATH` 指向解包仓库，约 2 分半 |
+| `test/DamageCalculator/engine/export-inputs.test.ts` | 给后端的测试导出输入，用法在后端仓库 | 见后端仓库 |
+| `test/DamageCalculator/engine/sweep-inputs.test.ts` | 给后端生成请求体，用法在后端仓库 | 见后端仓库 |
 | `test/DamageCalculator/relic-coverage.report.test.ts` | 扫描全部藏品、通宝，列出计算器能算和不能算的，写入 `reports/coverage-*.json`（不入库）。随后**查漏**：与分诊登记表 `data/relic-triage.json`、`data/relic-should-compute.json` 对账，有没登记的新藏品、过期的登记或两份清单对不上就失败并列出名字；通过后生成 `reports/relic-triage.md`（入库）。报错怎么处理见[模块 14](../app/modules/Tool/DamageCalculator/docs/14-relic-triage.md#3-数据更新后怎么查漏) | 设 `RELIC_COVERAGE=1`，`DATA_PATH` 指向解包仓库（登记表对应 80.2.0），加 `--pool=threads`，约 8 秒 |
+| `test/DamageCalculator/engine/panel-effects.report.test.ts` | 从解包挑出会改面板的效果，每一种一件，写成夹具 `data/panel-effects.json`。游戏更新后跑一遍，看多了哪些键 | 见下 |
+| `test/DamageCalculator/engine/relic-effects.report.test.ts` | 按键列出没有登记的藏品效果，和带它的藏品；重写夹具 `data/relic-effects.json` | 见下 |
 | `tools/ocr-eval/local-ocr.test.ts`、`shadow-wiring.test.ts` | 黑流地图识别的 OCR 评测 | 见文件头注释 |
 
 ```bash
 RELIC_COVERAGE=1 DATA_PATH=<解包仓库> pnpm exec vitest run test/DamageCalculator/relic-coverage.report.test.ts --pool=threads
-ENGINE_INPUTS_DIR=<目录> pnpm exec vitest run test/DamageCalculator/engine/export-inputs.test.ts
+RELIC_COVERAGE=1 DATA_PATH=<解包仓库> pnpm exec vitest run test/DamageCalculator/engine/panel-effects.report.test.ts
+RELIC_COVERAGE=1 DATA_PATH=<解包仓库> pnpm exec vitest run test/DamageCalculator/engine/relic-effects.report.test.ts
 ```
 
 ### 4.3 已知失败的金值测试
@@ -155,13 +174,13 @@ ENGINE_INPUTS_DIR=<目录> pnpm exec vitest run test/DamageCalculator/engine/exp
 | `app/modules/Tool/Autochess/hooks/imageMatch/matcher.worker.ts` | 1 |
 | `app/modules/TopNav/UserAvatar.tsx` | 1 |
 
-## 5. CI 现状：没有任何自动触发
+## 5. CI 现状：只自动构建，不跑测试
 
 已验证的事实：
 
 | 检查项 | 现状 |
 |---|---|
-| `.github/workflows/` | 不存在 |
+| `.github/workflows/` | 只有 `build-release.yml`：推到 `teresa-dev` 时构建并发布产物，不跑测试、不查类型 |
 | git hooks（`.husky/` 等） | 不存在 |
 | 测试触发方式 | 仅人工在本地执行 `pnpm test` |
 

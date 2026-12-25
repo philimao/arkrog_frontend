@@ -2,7 +2,7 @@ import type { CalculatorInput, CalculatorOutput } from "~/types/gameData";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
 import { CalculatorHelper } from "../../helper";
 import type { BuffContext } from "../../buff-context";
-import { type ApplyTalentFC, type CalculatorImpl, getByKeySafe } from "../../impls";
+import { type ApplyTalentFC, type CalculatorImpl, getByKey } from "../../impls";
 import { NumericLiteralNode } from "../../ast";
 
 /** 银灰伤害计算器 */
@@ -118,7 +118,7 @@ export const calculator: CalculatorImpl = (input: CalculatorInput): CalculatorOu
 
 /** 银灰技能应用 */
 export function applySkill(input: { charInput: CharInput }, context: BuffContext) {
-  const atk = getByKeySafe(input.charInput.skill.blackboard, "atk");
+  const atk = getByKey(input.charInput.skill.blackboard, "atk");
   if (atk) {
     context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(atk.value, "技能"));
   }
@@ -136,7 +136,7 @@ export const applyTalent: ApplyTalentFC = (input, context) => {
         (talent.description || talent.overrideDescription || talent.upgradeDescription),
     );
     if (!talent) continue;
-    const atk = getByKeySafe(talent.blackboard, "atk");
+    const atk = getByKey(talent.blackboard, "atk");
     if (atk) {
       context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(atk.value, "模组"));
     }

@@ -32,5 +32,10 @@ const limitOf = (base: ManualLimit, buffs: RelicBuff[] | undefined): ManualLimit
 
 /** 藏品层数框的范围 */
 export const relicLayerLimit = (relic: { buffs: RelicBuff[] } | undefined): ManualLimit => limitOf(MANUAL_LIMITS.relicLayer, relic?.buffs);
+/** 写在层数框后面的上限，让人看得出现在是不是叠满了。数据里没写上限、或者写的是 999（等于不封顶）的，不写 */
+export function shownLayerCap(relic: { buffs: RelicBuff[] }): number | undefined {
+  const { max } = relicLayerLimit(relic);
+  return max < MANUAL_LIMITS.relicLayer.max ? max : undefined;
+}
 /** 通宝「共计投出」框的范围 */
 export const copperLayerLimit = (copper: { buffs: RelicBuff[] } | undefined): ManualLimit => limitOf(MANUAL_LIMITS.copperLayer, copper?.buffs);

@@ -254,7 +254,7 @@ export default function RelicSelector() {
     <StyledRelicSelector $active={showRelics}>
       <StyledBackButton onClick={toggleShowRelics}>返回</StyledBackButton>
       <StyledRelicSelectorInner>
-        <StyledTitle>选择藏品</StyledTitle>
+        <StyledTitle>藏品</StyledTitle>
         {/*<div className="mb-4">*/}
         {/*  <textarea*/}
         {/*    className="w-full p-2 border rounded"*/}

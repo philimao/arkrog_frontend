@@ -20,13 +20,14 @@ sources:
 ## 项目速述
 
 明日方舟集成战略（肉鸽）工具站前端：React Router 7 + zustand(immer) + vitest，核心模块是伤害计算器（`app/modules/Tool/DamageCalculator/`）。
-伤害计算 **100% 为纯 TypeScript**（`calculator/calculator.ts` 的 `calculator`）；**WASM 从未接入**——`wasm.d.ts` 与 `app/stores/wasmStore.ts` 是零调用残留，勿据此理解系统、勿重启 WASM 路线。
+伤害由后端计算，说明在后端仓库；面板、乘区和仅供对照的估算是前端的纯 TypeScript（`calculator/calculator.ts` 的 `calculator`）；**WASM 从未接入**——`wasm.d.ts` 与 `app/stores/wasmStore.ts` 是零调用残留，勿据此理解系统、勿重启 WASM 路线。
 
 ## 文档入口
 
 - 全仓库文档索引（按任务导航）：[docs/README.md](docs/README.md)
 - 术语表（"黑板"双义消歧、乘区命名）：[docs/glossary.md](docs/glossary.md)
 - 工程约定与"代码改动 → 必须同步文档"映射表：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 界面规范（颜色、字号、间距、组件的样子、文案写法），改界面前先看：[DESIGN.md](DESIGN.md)
 
 ## 高危约定（动手前必读）
 
@@ -52,9 +53,9 @@ sources:
 
 > ⚠️ **包管理器为 pnpm，不再是 yarn**（2026-07-18 起）。`package.json` 的 `"packageManager": "pnpm@11.2.2"` 会让 **yarn 1.x 直接拒绝运行**（报 `yarn@pnpm@11.2.2`），`yarn build`/`yarn typecheck` 全部失效。权威 lockfile 是 `pnpm-lock.yaml`（`yarn.lock` 已成残留）。首次切换：`corepack enable` 后 `pnpm install`。应急绕过（不经包管理器）：`./node_modules/.bin/react-router build`、`./node_modules/.bin/tsc --noEmit -p .`。
 
-> ⚠️ `pnpm test` 当前 **4/4 全红是已知状态**（fixture 为旧 schema、缺 `buffContext`，报 `Cannot read properties of undefined (reading 'in_game_buff_add')`）——不是你的改动造成的，也不要为了变绿去改金值基线或绕过断言。修复方案见[模块 09](app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
+> ⚠️ `pnpm test` 当前只有 `index.test.ts` 的 **4 条失败是已知状态**，其余都该通过（fixture 为旧 schema、缺 `buffContext`，报 `Cannot read properties of undefined (reading 'in_game_buff_add')`）——不是你的改动造成的，也不要为了变绿去改金值基线或绕过断言。修复方案见[模块 09](app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
 
-> ⚠️ `pnpm typecheck` 当前 **21 个错误是已知状态**：10 个在 `app/stores/damageCalculator/slices/gameDataSlice.ts`（上游 `calcTypes.ts` 的 `RougeTopicInput` 重构未收尾），其余在 `simulate-core.ts`/`Hoederer_beta.ts`/`赫德雷.ts`/`matcher.worker.ts`(jsfeat)/`TournamentTeamsAccordionItem.tsx`。构建不做类型检查，故 `pnpm build` 仍可成功。
+> ⚠️ `pnpm typecheck` 当前 **12 个错误是已知状态**，在 `simulate-core.ts`/`Hoederer_beta.ts`/`赫德雷.ts`/`matcher.worker.ts`(jsfeat)/`TournamentTeamsAccordionItem.tsx`/`UserAvatar.tsx`，清单见 [docs/testing.md](docs/testing.md)。构建不做类型检查，故 `pnpm build` 仍可成功。
 
 ## 常见任务入口
 

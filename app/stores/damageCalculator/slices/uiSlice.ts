@@ -1,4 +1,4 @@
-import type { SliceCreator, SlicedCalcUIActions, SlicedCalcUIState } from "../calcTypes";
+import type { ResultViewMode, SliceCreator, SlicedCalcUIActions, SlicedCalcUIState } from "../calcTypes";
 
 export const createUISlice: SliceCreator<SlicedCalcUIState & SlicedCalcUIActions> = (set) => ({
   showRelics: false as boolean,
@@ -25,4 +25,6 @@ export const createUISlice: SliceCreator<SlicedCalcUIState & SlicedCalcUIActions
       undefined,
       "toggleShowTopicSpec",
     ),
+  resultView: "simple" as ResultViewMode,
+  setResultView: (view) => set({ resultView: view }, undefined, "setResultView"),
 });

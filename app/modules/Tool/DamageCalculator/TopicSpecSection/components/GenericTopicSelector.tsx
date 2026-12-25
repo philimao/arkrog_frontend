@@ -1,10 +1,12 @@
 import { memo, useEffect } from "react";
 import { useShallow } from "zustand/react/shallow";
+import { HelpTip } from "~/components/ui/HelpTip";
+import { Tag } from "~/components/ui/Tag";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { StyledTitle } from "~/modules/Tool/components/Shared";
-import { StyledGridContainer, StyledGridItem, StyledGridItemInner, StyledGridItemTitle } from "../TopicSpecSelector";
+import { Uncounted } from "../../RelicSection/Shared";
+import { GroupTitle, StyledGridContainer, StyledGridItem, StyledGridItemInner, StyledGridItemTitle } from "../TopicSpecSelector";
 import { getTopicConfig } from "../../topics";
-import { isMechanicAvailable, pruneMechanics, toggleMechanic } from "./generic-topic-spec-items";
+import { countSelected, isMechanicAvailable, pruneMechanics, toggleMechanic } from "./generic-topic-spec-items";
 
 /**
  * 通用的主题机制选择面板：按 `topics/<主题>.ts` 的 `mechanics` 渲染分组与条目。
@@ -33,8 +35,8 @@ export default memo(function GenericTopicSelector() {
     <>
       {groups.map((group) => (
         <div key={group.id} className="flex flex-col gap-2">
-          <StyledTitle>{group.title}</StyledTitle>
-          {group.hint && <div className="text-tiny">{group.hint}</div>}
+          <GroupTitle tag={group.max && group.max > 1 ? `${countSelected(topicSpecItems, group)} / ${group.max}` : undefined}>{group.title}</GroupTitle>
+          {group.uncounted && <Uncounted>{group.uncounted}</Uncounted>}
           <StyledGridContainer $cols={4}>
             {group.items.map((item) => {
               const available = isMechanicAvailable(item, difficulty);
@@ -51,11 +53,18 @@ export default memo(function GenericTopicSelector() {
                     <div className="flex flex-col gap-0.5 justify-center">
                       <StyledGridItemTitle>
                         <span>{item.name}</span>
-                        {!available && <span className="text-tiny">N{item.minDifficulty} 起</span>}
-                        {available && !computed && <span className="text-tiny">未计入</span>}
+                        {!available && <Tag>N{item.minDifficulty} 起</Tag>}
+                        {available && !computed && <Tag tone="warning">未计入</Tag>}
+                        {item.hint && (
+                          // 点问号是想看说明，不是要选
+                          <span className="flex self-center" onClick={(evt) => evt.stopPropagation()}>
+                            <HelpTip text={item.hint} />
+                          </span>
+                        )}
                       </StyledGridItemTitle>
                       <div className="text-tiny">{item.description}</div>
                       {item.note && <div className="text-tiny text-ak-blue">{item.note}</div>}
+                      {item.uncounted && <Uncounted>{item.uncounted}</Uncounted>}
                     </div>
                   </StyledGridItemInner>
                 </StyledGridItem>

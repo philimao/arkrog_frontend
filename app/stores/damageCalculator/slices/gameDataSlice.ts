@@ -171,20 +171,10 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         // ⚠️ enemyData / enemySpec 初始均为 undefined（handleUpdateStageId 恒返回 enemyData: undefined，
         // 敌人须由用户手动选择），未选敌人就点难度选择器会 NPE，故必须判空
         const currentEnemyId = state.enemyData?.id;
-        if (currentEnemyId && state.enemySpec?.value && ["trap_760_skztzs", "enemy_2073_skzrck"].includes(currentEnemyId)) {
-          if (difficulty < 14) {
-            state.enemySpec.value[0] = {
-              label: "年代印痕减伤",
-              key: "0",
-              blackboard: [{ bbKey: "enemy_damage_resistance", value: 0 }],
-            };
-          } else {
-            state.enemySpec.value[0] = {
-              label: "年代印痕减伤",
-              key: "0.5",
-              blackboard: [{ bbKey: "enemy_damage_resistance", value: 0.5 }],
-            };
-          }
+        // 它们只有年代印痕这一条词条。不从 EnemySpecSelector 导入：它又导入 store，会绕成一圈
+        const mark = state.enemyConfig?.selects[0];
+        if (mark && currentEnemyId && state.enemySpec?.value && ["trap_760_skztzs", "enemy_2073_skzrck"].includes(currentEnemyId)) {
+          state.enemySpec.value[0] = mark.apply(difficulty < 14 ? "0" : "0.5");
         }
       },
       undefined,

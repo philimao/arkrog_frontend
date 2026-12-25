@@ -48,6 +48,10 @@ export interface IBuffContext {
     max_hp: ExpressionGroupNode;
     /** 部署费用(百分比) */
     cost: ExpressionGroupNode;
+    /** 法术抗性(百分比)，只有凝冰砥石 */
+    magic_resistance: ExpressionGroupNode;
+    /** 阻挡数(百分比)，只有凝冰砥石 */
+    block_cnt: ExpressionGroupNode;
     /** 敌人攻击力改变来源 */
     enemy_atk: ExpressionGroupNode;
     /** 敌人防御力减少来源 */
@@ -167,6 +171,8 @@ export class BuffContext implements IBuffContext {
     max_hp: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
     respawn_time: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
     cost: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
+    magic_resistance: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
+    block_cnt: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
     enemy_atk: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
     enemy_def: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
     enemy_max_hp: new ExpressionGroupNode("+", "局外乘算").addChild(new NumericLiteralNode(1, "基数")),
@@ -257,6 +263,8 @@ export class BuffContext implements IBuffContext {
       max_hp: this.relic_rune_mul.max_hp.clone(),
       respawn_time: this.relic_rune_mul.respawn_time.clone(),
       cost: this.relic_rune_mul.cost.clone(),
+      magic_resistance: this.relic_rune_mul.magic_resistance.clone(),
+      block_cnt: this.relic_rune_mul.block_cnt.clone(),
       enemy_atk: this.relic_rune_mul.enemy_atk.clone(),
       enemy_def: this.relic_rune_mul.enemy_def.clone(),
       enemy_max_hp: this.relic_rune_mul.enemy_max_hp.clone(),

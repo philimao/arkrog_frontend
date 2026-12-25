@@ -1,5 +1,6 @@
 import { getRogue6BossVariant, getRogue6BossRelic } from "~/stores/damageCalculator/calcUtils/rogue6Ending";
 import EnemyAvatar from "~/components/Character/Enemy/EnemyAvatar";
+import { PHONE } from "~/components/ui/media";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
 import ToolButton from "~/modules/Tool/components/ToolButton";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
@@ -10,7 +11,7 @@ import { getNavOfZone } from "./enemyUtils";
 import { getLayerOptions } from "../topics";
 import { parseBlackboardEntry } from "../utils";
 import { cosHost } from "~/utils/tools";
-import type { StageData } from "~/types/gameData";
+import type { EnemyData, StageData } from "~/types/gameData";
 import {
   useEffect,
   useRef,
@@ -47,17 +48,30 @@ const StyledStageSelectorBody = styled.div`
     flex-shrink: 0;
     width: 33rem;
   }
+  /* 手机上敌人列表在上、面板在下，都占满整栏 */
+  ${PHONE} {
+    height: auto;
+    flex-direction: column;
+    gap: 1rem;
+    & > div:first-child {
+      max-width: none;
+      margin-right: 0;
+    }
+    & > div:last-child {
+      width: 100%;
+    }
+  }
 `;
 
 const StyledEnemiesLabel = styled.div`
   height: 1.25rem;
   display: flex;
-  justify-content: space-between;
+  gap: 1rem;
   font-size: 0.75rem;
   font-weight: bold;
   margin-bottom: 0.5rem;
-  & > span:first-child {
-    color: var(--light-gray);
+  &:empty {
+    display: none;
   }
   & > span.parasitic-hint {
     color: var(--ak-red);
@@ -100,6 +114,12 @@ const StyledEnemies = styled.div`
     );
     background-blend-mode: darken;
   }
+  /* 手机上整个列表都摊开，没有要滚的，不用把最后一行盖暗 */
+  ${PHONE} {
+    &::after {
+      display: none;
+    }
+  }
 `;
 
 const StyledEnemy = styled.div<{ $selected: boolean }>`
@@ -118,6 +138,9 @@ const ignoreEnemyNames = [
 const ignoreEnemyIds = [
   "enemy_1324_wdsdw", //萨卡兹悖谬裂变学徒（虚像）
 ];
+
+/** 被恐卡兹寄生：头像上有小红点，死后会生成恐卡兹 */
+const isParasitized = (enemy: EnemyData) => !!enemy.talentBlackboard?.some(({ key, valueStr }) => key === "parasitic" && valueStr === "true");
 
 function stageLabel(stage?: StageData) {
   if (!stage) return "未选择";
@@ -174,7 +197,7 @@ export default function StageSelector() {
       <GridContainer className="relative">
         <ToolSelect
           disallowEmptySelection={true}
-          label="选择区域"
+          label="区域"
           array={zoneList}
           getKey={(zone) => zone.id}
           getValue={(zone) => zone.name}
@@ -182,7 +205,7 @@ export default function StageSelector() {
           onChange={(evt) => setRogueZone(evt.target.value)}
         />
         <div>
-          <StyledControlLabel>选择关卡</StyledControlLabel>
+          <StyledControlLabel>关卡</StyledControlLabel>
           <ToolButton
             className="font-bold justify-start"
             onPress={() =>
@@ -214,7 +237,7 @@ export default function StageSelector() {
         />
         <ToolSelect
           disallowEmptySelection={true}
-          label="选择层数"
+          label="层数"
           array={getLayerOptions(rogueInput.topic)}
           getKey={(layer) => layer.id}
           getValue={(layer) => layer.name}
@@ -250,7 +273,6 @@ export default function StageSelector() {
         <StyledStageSelectorBody>
           <div>
             <StyledEnemiesLabel>
-              <span>点击选择敌人</span>
               {canSwitchBoss && (
                 <button type="button" className="cursor-pointer text-ak-red"
                   onClick={() => setRogueStageId(bossVariant)}>
@@ -258,18 +280,19 @@ export default function StageSelector() {
                 </button>
               )}
               {switchDifficultyTarget && (
-                <span
+                <button
+                  type="button"
                   className={
                     "cursor-pointer " + (stageData.isElite ? "" : "text-ak-red")
                   }
                   onClick={() => setRogueStageId(switchDifficultyTarget)}
                 >
-                  点击跳转至{stageData.isElite ? "普通" : "紧急"}
-                </span>
+                  切换至{stageData.isElite ? "普通" : "紧急"}
+                </button>
               )}
-              {rogueInput.topic === "rogue_4" && (
+              {levelData.enemies.some(isParasitized) && (
                 <span className="parasitic-hint">
-                  红点代表死亡后会生成恐卡兹
+                  ● 死后生成恐卡兹
                 </span>
               )}
             </StyledEnemiesLabel>
@@ -281,10 +304,7 @@ export default function StageSelector() {
                     !ignoreEnemyIds.includes(enemy.id),
                 )
                 .map((_enemyData) => {
-                  // 被恐卡兹寄生（小红点）
-                  const parasitized = !!_enemyData.talentBlackboard?.find(
-                    (bb) => bb.key === "parasitic" && bb.valueStr === "true",
-                  );
+                  const parasitized = isParasitized(_enemyData);
                   const displayName =
                     _enemyData.displayName?.m_value || _enemyData.name.m_value;
                   return (

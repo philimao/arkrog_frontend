@@ -102,11 +102,9 @@ describe("按给了当前这名干员算", () => {
       });
   });
 
-  test("7 件都可选，界面上写明「给了当前这名干员」；指中狼写明不能用技能没有计入", () => {
+  test("7 件都可选；只有指中狼整件标「未计入」", () => {
     expect(getDisabledRelicIds(ids.map((id) => relicOf(id)))).toEqual([]);
-    for (const id of ids) expect(getRelicNotes(relicOf(id))[0]).toMatch(/^按给了当前这名干员算/);
-    expect(getRelicNotes(relicOf("rogue_6_relic_assign_1"))[0]).toContain("只对先锋生效");
-    expect(getRelicNotes(relicOf("rogue_6_relic_assign_10")).join()).toContain("不能使用技能");
+    for (const id of ids) expect(getRelicNotes(relicOf(id)), id).toEqual(id === "rogue_6_relic_assign_10" ? [""] : []);
   });
 
   test("指向 charBuffData 的空 buff 去掉，换成真正的效果；别的藏品原样返回", () => {
@@ -115,6 +113,11 @@ describe("按给了当前这名干员算", () => {
     expect(withAssignedBuffs(other)).toBe(other);
   });
 });
+
+/** 藏品说明里的职业名 → 解包里的写法 */
+const PROFESSION_KEYS: Record<string, string> = {
+  近卫: "warrior", 狙击: "sniper", 重装: "tank", 医疗: "medic", 辅助: "support", 术师: "caster", 特种: "special", 先锋: "pioneer",
+};
 
 const TABLE = path.join(process.env.DATA_PATH || "D:/repo/ArknightsGameData", "zh_CN/gamedata/excel/roguelike_topic_table.json");
 
@@ -130,10 +133,14 @@ describe.skipIf(!fs.existsSync(TABLE))("和解包对账", () => {
         blackboard: buff.blackboard.filter((bb) => bb.key !== "selector.profession"),
       }));
       expect(withoutLimit, assigned.name).toEqual(unpacked.buffs);
-      for (const buff of assigned.buffs) expect(buff.blackboard.filter((bb) => bb.key === "selector.profession")).toHaveLength(1);
-      // 说明里写着给哪个职业的，限制要对得上；没写的不能限
+      // 说明里写着给哪个职业的，只限那个职业；没写的写全 8 个
       const limit = /进阶一个【(.+?)】/.exec(items[id].usage)?.[1];
-      expect(assigned.professionName, assigned.name).toBe(limit);
+      const expected = limit ? [PROFESSION_KEYS[limit]] : Object.values(PROFESSION_KEYS);
+      for (const buff of assigned.buffs) {
+        const selectors = buff.blackboard.filter((bb) => bb.key === "selector.profession");
+        expect(selectors, assigned.name).toHaveLength(1);
+        expect(selectors[0].valueStr!.split("|").sort(), assigned.name).toEqual([...expected].sort());
+      }
       // 藏品自己带指针的，指针指的就是这一条
       const pointer = relics[id].buffs.find((b: RelicBuff) => b.key === "next_recruit_upgrade_char_buff");
       if (pointer) expect(pointer.blackboard[0].valueStr).toBe(assigned.charBuffId);

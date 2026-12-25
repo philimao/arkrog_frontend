@@ -5,6 +5,7 @@ import { useShallow } from "zustand/react/shallow";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { LazyImage } from "~/components/LazyImage";
 import {
+  GroupTitle,
   StyledGridContainer,
   StyledGridItem,
   StyledGridItemIcon,
@@ -17,6 +18,7 @@ import {
   getRogue6Variations,
   getUtopiaLevel,
   UTOPIA_LEVELS,
+  UTOPIA_MIN_DIFFICULTY,
 } from "./use-rogue6-topic-spec-items";
 
 /**
@@ -64,10 +66,8 @@ export default memo(function Rogue6Selector() {
 
   return (
     <>
-      <StyledTitle>实托邦</StyledTitle>
-      {level < 0 ? (
-        <div className="text-tiny">保密等级 2 起才会生成实托邦。</div>
-      ) : (
+      <GroupTitle tag={level < 0 ? `N${UTOPIA_MIN_DIFFICULTY} 起` : undefined}>实托邦</GroupTitle>
+      {level >= 0 && (
         <StyledGridContainer $cols={4}>
           {weatherItems.map((ut) => (
             <StyledGridItem

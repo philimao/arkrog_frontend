@@ -4,7 +4,7 @@
  *
  *   node test/DamageCalculator/engine/add-bundle-relics.mjs rogue_4_relic_legacy_133 [<藏品 id> …]
  *
- * 什么时候用：要导出的引擎输入里带了一件数据包里还没有的藏品（导出脚本会报 `Cannot read properties of undefined (reading 'hasLayer')`）。
+ * 什么时候用：要导出的输入里带了一件数据包里还没有的藏品（导出脚本会报 `Cannot read properties of undefined (reading 'hasLayer')`）。
  * 只加藏品（`ext.relics`、`ext.items` 里各一条），别的不动。主题从 id 的前缀取（`rogue_4_…` 属于 `rogue_4`）。
  *
  * 规矩和 `add-bundle-operators.mjs` 一样：
@@ -42,7 +42,7 @@ for (const table of TABLES)
     for (const id of Object.keys(entries)) if (ext[table]?.[topic]?.[id] !== undefined && !same(entries[id], ext[table][topic][id])) changed.push(`${table}.${topic}.${id}`);
 if (changed.length > 0) {
   console.error("数据包里已有的条目和后端现在下发的不一样，没有改动任何东西：\n  " + changed.join("\n  "));
-  console.error("这说明后端的游戏数据变了：该整包刷新、重新导出引擎输入，并在后端确认已有技能的结果。");
+  console.error("这说明后端的游戏数据变了：该整包刷新，见后端仓库的 `engine-client.md` 第 6.3 节。");
   process.exit(1);
 }
 

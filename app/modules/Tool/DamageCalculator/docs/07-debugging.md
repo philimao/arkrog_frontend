@@ -14,7 +14,7 @@ sources:
   - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/BuffPanel.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/ResultDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/result-view.ts
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items.ts
   - app/modules/Tool/components/ExpressionDisplay.tsx
   - app/modules/Tool/index.tsx
@@ -25,7 +25,7 @@ sources:
 
 # 07 调试与排查手册
 
-计算器没有面向用户的运算日志：`CalculatorOutput.logs` 恒为空数组（仅在 calculator/helper.ts 的 `createCalculatorOutput` 中初始化，无任何写入方，OperatorSection/ResultDisplay.tsx 渲染时显式过滤该字段，详见 [06-data-schema.md](./06-data-schema.md)）。验证与排查的实际手段是三类：**浏览器控制台输出**、**页面上的面板/悬浮公式**、**断点**。本文按这个顺序展开，核心是第 3 节的症状导向排查表。
+计算器没有面向用户的运算日志：`CalculatorOutput.logs` 恒为空数组（仅在 calculator/helper.ts 的 `createCalculatorOutput` 中初始化，无任何写入方，OperatorSection/result-view.ts 的 `formulaView` 也不读它，详见 [06-data-schema.md](./06-data-schema.md)）。验证与排查的实际手段是三类：**浏览器控制台输出**、**页面上的面板/悬浮公式**、**断点**。本文按这个顺序展开，核心是第 3 节的症状导向排查表。
 
 可用工具一览：
 
@@ -148,7 +148,7 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 
 ### 3.2 藏品勾选了但没效果
 
-先看卡片上的蓝字：带条件的没有勾、「干员当前生命」不在它吃满的那一头、「给了当前这名干员」的职业不对，都会没有加成（[模块 03](./03-relic-adaptation-guide.md) 5.2～5.4 节）。
+先看卡片：带条件的没有勾、整张变灰（「干员当前生命」不在它吃满的那一头）、「给了某一名干员」的职业和当前干员对不上，都会没有加成；标着「未计入」的那几样本来就没有算（[模块 03](./03-relic-adaptation-guide.md) 5.2～5.4 节）。
 
 按 `applyRelic`（calculator/helper.ts）的分发顺序逐级查，每一级在 console.group 里都有对应日志行（见 1.2 的表）：
 
@@ -177,6 +177,7 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 先确认你在比较的两个数**来自哪份上下文**：
 
 - CalcCenter 维护两份 BuffContext：`globalAnalysisResult`（含干员养成：信赖/潜能/模组/天赋，供核心计算与敌人面板）与 `relicAnalysisResult`（**不含养成**，专供 Buff 一览面板）。Buff 一览（RelicSection/BuffPanel.tsx，经 `outputAdditionEntry`）的条目与计数天然少于实际参与计算的加成，这是设计而非 bug。两份 context 的同步义务见 [01-architecture.md](./01-architecture.md)。
+- **面板表的攻击力、防御、生命、攻速是后端算的，而且不算要等触发的加成**：局内、技能两页都是；其余各项、整页局外面板是公式的，同样不算。点开那四项看到的也是公式的算式，和后端差 1 以上时最外面补一项「天赋、技能」，加起来就是表里的数。算伤害时用的攻击力、攻速是另一份，在伤害结果「详细」的单击表里。选了藏品面板不动，多半是它要打起来才有，查 `relics/on-panel.ts` 登记在哪一张表。
 - **applySkill 只改面板**：OperatorSection/OperatorAttributes.tsx 在技能模式下 clone 上下文并调用干员实现的 `applySkill`，仅用于技能面板展示；DPS 计算走的是 charImpl 内 `switch (skillKey)` 各 case 的硬编码倍率，二者口径可能漂移。见 [04-char-impl-cookbook.md](./04-char-impl-cookbook.md)。
 - **模组天赋/特性**：`analyzeChar`（calculator/helper.ts）中模组 parts 的解析被注释（TODO 由计算脚本写死），实际由各干员脚本的 `applyTalent` 自行取数——新干员漏写时，面板（吃模组基础属性）与输出（缺天赋加成）会出现可感知的偏差。
 

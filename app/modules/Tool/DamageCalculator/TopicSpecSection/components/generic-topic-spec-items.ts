@@ -8,11 +8,14 @@ import { getTopicConfig, type TopicMechanicGroup, type TopicMechanicItem } from 
 
 /** 配置条目 → 主题加成项（结构模拟藏品，交给 `CalculatorHelper.analyzeTopicSpec`） */
 export function toTopicSpecItem(item: TopicMechanicItem): ITopicSpecItem {
+  // 底栏节点的悬停提示里没有地方再摆一个问号，和数值一起接在说明后面
+  const extra = [item.note, item.hint].filter(Boolean).join("，");
   return {
     id: item.id,
     name: item.name,
-    description: item.note ? `${item.description}（${item.note}）` : item.description,
+    description: extra ? `${item.description}（${extra}）` : item.description,
     usage: item.description,
+    uncounted: item.uncounted,
     userActive: true,
     buffs: item.buffs,
     layer: 1,
@@ -27,6 +30,10 @@ export function toTopicSpecItem(item: TopicMechanicItem): ITopicSpecItem {
 export function isMechanicAvailable(item: TopicMechanicItem, difficulty: number): boolean {
   return item.minDifficulty === undefined || difficulty >= item.minDifficulty;
 }
+
+/** 这一组选了几个 */
+export const countSelected = (selected: ITopicSpecItem[], group: TopicMechanicGroup): number =>
+  group.items.filter((item) => selected.some(({ id }) => id === item.id)).length;
 
 /** 点击条目：已选则取消；未选则加入，组内超过上限时挤掉最早选的 */
 export function toggleMechanic(

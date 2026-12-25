@@ -16,7 +16,6 @@ import path from "node:path";
 import { test, expect } from "vitest";
 import { applyAnyRelics } from "~/modules/Tool/DamageCalculator/calculator/debug/print-relics-info";
 import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
-import { classifyBuff } from "~/modules/Tool/DamageCalculator/engine-client/adapter/effects";
 import { withAssignedBuffs } from "~/modules/Tool/DamageCalculator/relics/assigned-buffs";
 import triage from "./data/relic-triage.json";
 import shouldCompute from "./data/relic-should-compute.json";
@@ -84,33 +83,6 @@ const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const row = (cells: Array<string | number>) => `| ${cells.map((c) => cell(String(c))).join(" | ")} |`;
 const table = (head: string[], rows: Array<Array<string | number>>) =>
   [row(head), row(head.map(() => "---")), ...rows.map(row)].join("\n");
-
-/** 逐帧引擎现在收不收这件藏品的效果：直接问引擎的分类函数。选择器按「有一名干员匹配」取最靠前的结论 */
-function engineVerdict(item: ProbeItem): string {
-  const professions = ["WARRIOR", "SNIPER", "TANK", "MEDIC", "SUPPORT", "CASTER", "SPECIAL", "PIONEER"];
-  const subs = item.buffs.flatMap((b) =>
-    b.blackboard
-      .filter((x: any) => x.key === "selector.sub_profession")
-      .flatMap((x: any) => String(x.valueStr).split("|")),
-  );
-  const rank = { use: 0, unsupported: 1, ignored: 2, skip: 3 } as const;
-  const label = { use: "收", unsupported: "不收，面板列进「未支持」", ignored: "不收，按不影响输出忽略", skip: "不收，面板也不提示" };
-  let best: keyof typeof rank = "skip";
-  for (const buff of item.buffs)
-    for (const profession of professions)
-      for (const position of ["MELEE", "RANGED"])
-        for (const subProfessionId of ["", ...subs]) {
-          const { kind } = classifyBuff(buff, { ...item, layer: 1 } as any, {
-            charData: { name: "x", profession, position, subProfessionId },
-            charInput: { skill: { spData: { spType: "INCREASE_WITH_TIME" } } },
-            enemyData: { id: "enemy_x", enemyTags: { m_value: [] }, levelType: { m_value: "NORMAL" } },
-            stageData: { id: "" },
-            relics: [],
-          } as any);
-          if (rank[kind] < rank[best]) best = kind;
-        }
-  return label[best];
-}
 
 /**
  * 探针结果与登记表、「该算而没算」清单对账。返回所有对不上的地方，空数组表示全部对上。
@@ -247,10 +219,10 @@ ${table(
       parts.push(
         `\n### ${topic} · ${c.label}（${list.length}）\n`,
         table(
-          ["藏品", "说明原文", "类别", "理由", ...(isSp ? ["公式路径", "逐帧引擎"] : [])],
+          ["藏品", "说明原文", "类别", "理由", ...(isSp ? ["公式路径"] : [])],
           list.map((item) => {
             const entry = byId.get(item.id)!;
-            return [item.name, item.usage, c.label, entry.reason, ...(isSp ? [entry.formula ?? "", engineVerdict(item)] : [])];
+            return [item.name, item.usage, c.label, entry.reason, ...(isSp ? [entry.formula ?? ""] : [])];
           }),
         ),
       );

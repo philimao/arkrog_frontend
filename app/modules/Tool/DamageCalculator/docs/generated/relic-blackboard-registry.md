@@ -81,6 +81,7 @@ sources:
 | 66 | `rogue_5_left_or_right_most_tile_col[attri_up]` | 最左、最右一列化境地块上的干员加成（苦寒、匪风、霖雨、霹雳、旱热、虹霓、雾凇、霜雪、花-驰道长；左右都给的只算一侧） | calculator/blackboard.ts |
 | 67 | `attri_up_filter_level_cost` | 奔兽战车 - 部署费用上限+30，部署费用达到99以及以上时，所有干员局内生命+50%，阻挡数+1 | calculator/blackboard.ts |
 | 68 | `topic_enemy_damage_resistance` | 主题机制：敌人局内减伤（可按敌人级别限定） | calculator/blackboard.ts |
-| 69 | `char_attribute_final_scaler` | 主题机制：干员攻击力最终乘算（血肉畸变等） | calculator/blackboard.ts |
+| 69 | `topic_char_atk` | 主题机制：干员局内攻击力（“倾斜沙丘”） | calculator/blackboard.ts |
+| 70 | `char_attribute_final_scaler` | 主题机制：干员攻击力最终乘算（血肉畸变等） | calculator/blackboard.ts |
 
-**已注册总数：69**
+**已注册总数：70**

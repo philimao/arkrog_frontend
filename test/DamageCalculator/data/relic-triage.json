@@ -608,7 +608,7 @@
     {"name": "Scout的狙击镜", "category": "shouldCompute", "topics": ["rogue_2", "rogue_3", "rogue_4", "rogue_5", "rogue_6"], "ids": ["rogue_2_relic_fight_106", "rogue_3_relic_legacy_155", "rogue_4_relic_legacy_144", "rogue_5_relic_return_1", "rogue_6_relic_legacy_122"], "reason": "距离越远伤害越高，最高 +100%。与已经算的 Blaze的电锯同构，但它在 disallowedRelicNames 里"},
     {"name": "国王的圆饼", "category": "probeFalseNegative", "topics": ["rogue_2", "rogue_3"], "ids": ["rogue_2_relic_fight_144", "rogue_3_relic_legacy_168"], "reason": "国王套的一件（rogue_2_relic_mark[king_suit]），自己不写乘区，诸王的冠冕会把它数进 3 件。界面按这个标记放行（relics/availability.ts）"},
     {"name": "养育者基因种", "category": "shouldCompute", "topics": ["rogue_2"], "ids": ["rogue_2_relic_fight_159"], "reason": "无视防御（或法抗）的百分比，常驻或条件型，直接影响伤害，现在没有对应的乘区"},
-    {"name": "溃决之手", "category": "shouldCompute", "topics": ["rogue_3"], "ids": ["rogue_3_relic_hand_3"], "reason": "对低血量敌人的伤害最多 +50%（rogue_3_dmgScaleViaTargetHpRatio），条件型，另一半是 20% 以下斩杀。界面上可选、带勾选项（默认勾上），伤害等逐帧引擎接"},
+    {"name": "溃决之手", "category": "shouldCompute", "topics": ["rogue_3"], "ids": ["rogue_3_relic_hand_3"], "reason": "对低血量敌人的伤害最多 +50%（rogue_3_dmgScaleViaTargetHpRatio），条件型，另一半是 20% 以下斩杀。界面上可选、带勾选项（默认勾上）"},
     {"name": "猎人的洞察", "category": "shouldCompute", "topics": ["rogue_3"], "ids": ["rogue_3_relic_fight_1"], "reason": "无视防御（或法抗）的百分比，常驻或条件型，直接影响伤害，现在没有对应的乘区"},
     {"name": "奴隶猎捕器", "category": "shouldCompute", "topics": ["rogue_4", "rogue_5"], "ids": ["rogue_4_relic_fight_12", "rogue_5_relic_legacy_45"], "reason": "浮空、失衡、失重的敌人受到的伤害 +50%。与已经算的万星园之辉同构，但它在 disallowedRelicNames 里"},
     {"name": "裂岩之手", "category": "shouldCompute", "topics": ["rogue_4"], "ids": ["rogue_4_relic_hand_2"], "reason": "无视防御（或法抗）的百分比，常驻或条件型，直接影响伤害，现在没有对应的乘区"},

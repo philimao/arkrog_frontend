@@ -48,3 +48,9 @@ export function isActiveAtOperatorHp(buff: RelicBuff, relics: HpRelic[]): boolea
   const best = bestHpOfBuff(buff);
   return !best || best === resolveOperatorHp(relics);
 }
+
+/** 选中并且生效的藏品里，这件按当前生命整件都没有加成，界面上变灰。`selected` 要给全部选中并且生效的藏品；没选的、用户手动停用的不算 */
+export function isInactiveAtOperatorHp(relic: { id: string }, selected: (HpRelic & { id: string })[]): boolean {
+  const buffs = selected.find(({ id }) => id === relic.id)?.buffs ?? [];
+  return buffs.length > 0 && buffs.every((buff) => !isActiveAtOperatorHp(buff, selected));
+}

@@ -4,12 +4,15 @@
  * 机制条目在 `topics/<主题>.ts` 的 `mechanics` 里，以藏品 buff 的写法交给 `analyzeTopicSpec`。
  * 这条链路上「写错键名 → 静默不生效」很常见，所以每个带效果的条目都要求真的写进了某个乘区。
  */
-import { beforeAll, describe, expect, test } from "vitest";
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeAll, describe, expect, test, vi } from "vitest";
 import { CalculatorHelper } from "~/modules/Tool/DamageCalculator/calculator";
 import type { BuffContext } from "~/modules/Tool/DamageCalculator/calculator/buff-context";
 import { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
 import { TOPIC_CONFIGS, type TopicMechanicItem } from "~/modules/Tool/DamageCalculator/topics";
 import {
+  countSelected,
   isMechanicAvailable,
   pruneMechanics,
   toTopicSpecItem,
@@ -104,6 +107,18 @@ describe("配置自检", () => {
       }
     },
   );
+
+  test("自己加的字只有短的，不是句子（docs/03-relic-adaptation-guide.md 第 5.7 节）", () => {
+    for (const { group, item } of allItems) {
+      for (const text of [group.uncounted, item.note, item.uncounted, item.hint]) {
+        if (text === undefined) continue;
+        expect(text, item.id).not.toMatch(/[。；]/);
+        expect(text.length, `${item.id}：${text}`).toBeLessThanOrEqual(20);
+      }
+      // 整条都没有算的，名字旁已经有「未计入」，不用再写是哪几样
+      if (item.buffs.length === 0) expect(item.uncounted, item.id).toBeUndefined();
+    }
+  });
 
   test("没有可计算效果的条目不改任何乘区", () => {
     for (const { item } of allItems.filter((entry) => entry.item.buffs.length === 0)) {
@@ -244,6 +259,8 @@ describe("选中、取消与按难度清理", () => {
     let selected = toggleMechanic([], group, a);
     selected = toggleMechanic(selected, variation, variation.items[0]);
     expect(selected.map((item) => item.id)).toEqual([a.id, variation.items[0].id]);
+    // 标题旁的计数只数自己这一组
+    expect([countSelected(selected, group), countSelected(selected, variation), countSelected([], variation)]).toEqual([1, 1, 0]);
   });
 
   test("难度不够的条目不可选，调低难度后从已选里清掉", () => {
@@ -255,6 +272,71 @@ describe("选中、取消与按难度清理", () => {
     expect(pruneMechanics(selected, RogueTopic.ROGUE_1, 13).map((item) => item.id)).toEqual([a.id]);
     // 换了主题：全部清掉
     expect(pruneMechanics(selected, RogueTopic.ROGUE_3, 15)).toEqual([]);
+  });
+});
+
+describe("面板上写了什么字", () => {
+  let panel: (topic: RogueTopic, difficulty: number, selected?: string[]) => string;
+  let node: (id: string) => string;
+  /** 去掉标签，只留字；悬停提示的字用方括号括起来 */
+  const textOf = (html: string) => html.replace(/<section>(.*?)<\/section>/g, "[$1]").replace(/<[^>]*>/g, "");
+
+  beforeAll(async () => {
+    let state: unknown;
+    vi.doMock("~/stores/damageCalculatorStore", () => ({ useDamageCalculatorStore: (select: (s: unknown) => unknown = (s) => s) => select(state) }));
+    // 悬停提示平时不渲染，这里和它的问号、图标一起摆出来
+    const Tooltip = ({ content, children }: { content: ReactNode; children: ReactNode }) => [createElement("section", { key: 0 }, content), children];
+    vi.doMock("@heroui/react", () => ({ Tooltip, Form: ({ children }: { children: ReactNode }) => children }));
+    vi.resetModules();
+    // 面板和计算器模块互相引用，要先从入口进
+    await import("~/modules/Tool/DamageCalculator/calculator");
+    const { TopicSpecTriggerNode } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger");
+    const { default: Generic } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/GenericTopicSelector");
+    const { default: Rogue6 } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue6Selector");
+    const { getRogue6Utopias } = await import("~/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue6-topic-spec-items");
+    panel = (topic, difficulty, selected = []) => {
+      state = {
+        rogueInput: { topic, [topic]: { difficulty, utopias: [], scraps: [] } },
+        topicSpecItems: selected.map((id) => toTopicSpecItem(itemOf(id))),
+        rogue6_utopia_spec_items: getRogue6Utopias(difficulty),
+        rogue6_scrap_spec_items: [],
+      };
+      return textOf(renderToStaticMarkup(createElement(topic === RogueTopic.ROGUE_6 ? Rogue6 : Generic)));
+    };
+    node = (id) => textOf(renderToStaticMarkup(createElement(TopicSpecTriggerNode, { items: [toTopicSpecItem(itemOf(id))], onClick: () => {} })));
+  });
+
+  test("只有标题、游戏自己的说明和几个短的", () => {
+    for (const { key, mechanics, difficulty } of Object.values(TOPIC_CONFIGS)) {
+      if (!mechanics) continue;
+      for (const level of [0, difficulty.max]) {
+        const expected = mechanics.map(({ title, max, uncounted, items }) => [
+          title,
+          max && max > 1 ? `0 / ${max}` : "",
+          uncounted ? `未计入${uncounted}` : "",
+          ...items.map((item) => [
+            item.name,
+            !isMechanicAvailable(item, level) ? `N${item.minDifficulty} 起` : item.buffs.length === 0 ? "未计入" : "",
+            item.hint ? `[${item.hint}]` : "",
+            item.description,
+            item.note ?? "",
+            item.uncounted ? `未计入${item.uncounted}` : "",
+          ]),
+        ]);
+        expect(panel(key, level), `${key} N${level}`).toBe(expected.flat(3).join(""));
+      }
+    }
+  });
+
+  test("能选几个的，标题旁写着选了几个；底栏的提示里数值接在说明后面，没有算的在「未计入」后面", () => {
+    expect(panel(RogueTopic.ROGUE_1, 12, ["rogue_1_variation_7", "rogue_1_variation_8", "rogue_1_capsule_6"])).toContain("幻觉2 / 3臆想");
+    expect(node("rogue_1_variation_8")).toContain(`${itemOf("rogue_1_variation_8").description}（攻击力 +50%，攻击速度 +50）未计入持续伤害]`);
+    expect(node("rogue_3_chaos_4")).toContain("（按当前敌人触发了算）]");
+  });
+
+  test("实托邦还没有的难度：标题旁写着从哪个难度起", () => {
+    expect(panel(RogueTopic.ROGUE_6, 1)).toMatch(/^实托邦N2 起乌托邦/);
+    expect(panel(RogueTopic.ROGUE_6, 2)).toMatch(/^实托邦“.+乌托邦/);
   });
 });
 

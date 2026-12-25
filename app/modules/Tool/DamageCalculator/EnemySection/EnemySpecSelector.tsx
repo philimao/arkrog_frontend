@@ -1,17 +1,29 @@
-import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import ToolSelect from "../../components/ToolSelect";
 import { styled } from "styled-components";
+import { SegmentedControl } from "~/components/ui/SegmentedControl";
+import { Tag } from "~/components/ui/Tag";
+import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { cosHost } from "~/utils/tools";
+import ToolSelect from "../../components/ToolSelect";
 
-const StyledEnemySpecSelector = styled.div`
-  height: 100%;
+/** 贴着底边排，和头像的下沿对齐 */
+const StyledSpecs = styled.div`
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.5rem;
 `;
 
-const StyledEnemySpecSelectorInner = styled.div`
+/** 名字在左，按钮在右，放不下就换行 */
+const StyledSpec = styled.div`
   display: flex;
-  flex-direction: column-reverse;
-  gap: 0.5rem;
-  height: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  & > :first-child {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
 `;
 
 export interface EnemySpec {
@@ -19,59 +31,102 @@ export interface EnemySpec {
   value: { label: string; key: string; blackboard: { bbKey: string; value: number }[] }[];
 }
 
-/**
- * 敌人特殊词条效果（减伤）
- */
-export default function EnemySpecSelector() {
-  const { rogueInput, enemyData, enemyConfig, enemySpec, updateEnemySpec } = useDamageCalculatorStore();
-
-  // 显示年代印痕选项
-  const rogueKey = rogueInput.topic;
-  const difficulty = rogueInput[rogueKey].difficulty;
-  const isSpecialEnemy = ["trap_760_skztzs", "enemy_2073_skzrck"].includes(enemyData.id);
-  const showSkzdwx = rogueKey === "rogue_4" && enemyData.name.m_value !== "木桩" && difficulty >= 14;
-
-  return (
-    <StyledEnemySpecSelector>
-      <StyledEnemySpecSelectorInner>
-        {enemyConfig.selects
-          .filter((select) => showSkzdwx || select.label !== Rogue4SkzdwxSelect.label)
-          .map((select, index) => {
-            // 为年代之刺和饮泣之刺的年代印痕选择器禁用"否"选项
-            const isSkzdwxSelect = select.label.includes("年代印痕");
-            const disabledKeys = isSpecialEnemy && isSkzdwxSelect ? ["0"] : undefined; // 禁用"否"选项（key为0）
-
-            return (
-              <ToolSelect
-                key={select.label}
-                array={select.options}
-                getKey={(item) => item.key.toString()}
-                getValue={(item) => item.label}
-                label={select.label}
-                selectedKeys={[enemySpec.value[index].key]}
-                disabledKeys={disabledKeys}
-                onChange={(evt) => {
-                  const result = select.apply(evt.target.value);
-                  updateEnemySpec(index, result);
-                }}
-              />
-            );
-          })}
-      </StyledEnemySpecSelectorInner>
-    </StyledEnemySpecSelector>
-  );
-}
-
 export interface EnemySpecConfig {
   id: string;
   name: string;
   selects: {
+    /** 控件的标题，也是敌人面板的算式里标的来源。不存本地，不发给引擎 */
     label: string;
+    /** 默认选第一项。减伤多少写在选项里 */
     options: { label: string; key: number }[];
-    apply: (key: string) => { label: string; key: string; blackboard: { bbKey: string; value: number }[] };
+    apply: (key: string) => EnemySpec["value"][number];
     img?: string;
   }[];
 }
+
+type SpecSelect = EnemySpecConfig["selects"][number];
+
+/** 这两个敌人一定在年代印痕里 */
+const ALWAYS_IN_MARK = ["trap_760_skztzs", "enemy_2073_skzrck"];
+
+/** 当前敌人的词条，和现在能选的几项。只剩一项的不用选，写成名字后面的标签 */
+function useSpecs(): { select: SpecSelect; index: number; options: SpecSelect["options"]; value: string }[] {
+  const { rogueInput, enemyData, enemyConfig, enemySpec } = useDamageCalculatorStore();
+  const { topic } = rogueInput;
+  // 年代印痕从 N14 起才有
+  const hasMark = topic === "rogue_4" && enemyData.name.m_value !== "木桩" && rogueInput[topic].difficulty >= 14;
+
+  return enemyConfig.selects.flatMap((select, index) => {
+    const isMark = select.label === Rogue4SkzdwxSelect.label;
+    if (isMark && !hasMark) return [];
+    const options = isMark && ALWAYS_IN_MARK.includes(enemyData.id) ? select.options.filter(({ key }) => key !== 0) : select.options;
+    return [{ select, index, options, value: enemySpec.value[index].key }];
+  });
+}
+
+/** 不用选的词条，跟在敌人名字后面 */
+export function FixedSpecTags() {
+  return useSpecs()
+    .filter(({ options }) => options.length === 1)
+    .map(({ select, options }) => (
+      <Tag key={select.label}>{select.options.length === 1 ? options[0].label : `${select.label} ${options[0].label}`}</Tag>
+    ));
+}
+
+/** 选项不多、加起来一行放得下的并排摆开，其余的用下拉 */
+const fitsOneLine = (options: SpecSelect["options"]) => options.length <= 6 && options.map(({ label }) => label).join("").length <= 24;
+
+/**
+ * 敌人特殊词条：和站位、阶段、持有的源石锭有关的减伤和加成
+ */
+export default function EnemySpecSelector() {
+  const updateEnemySpec = useDamageCalculatorStore((state) => state.updateEnemySpec);
+  return (
+    <StyledSpecs>
+      {useSpecs()
+        .filter(({ options }) => options.length > 1)
+        .map(({ select, index, options, value }) => {
+          const pick = (key: string) => updateEnemySpec(index, select.apply(key));
+          return fitsOneLine(options) ? (
+            <StyledSpec key={select.label}>
+              <span>{select.label}</span>
+              <SegmentedControl
+                label={select.label}
+                options={options.map(({ label, key }) => ({ value: String(key), label }))}
+                value={value}
+                onChange={pick}
+              />
+            </StyledSpec>
+          ) : (
+            <ToolSelect
+              key={select.label}
+              label={select.label}
+              array={options}
+              getKey={({ key }) => String(key)}
+              getValue={({ label }) => label}
+              selectedKeys={[value]}
+              onChange={(evt) => pick(evt.target.value)}
+            />
+          );
+        })}
+    </StyledSpecs>
+  );
+}
+
+/** 拼一条词条。标题和算式里的来源是同一个名字，只写一处；`toBlackboard` 拿选项的值算出加成 */
+const spec = (
+  label: string,
+  options: SpecSelect["options"],
+  toBlackboard: (key: number) => { bbKey: string; value: number }[],
+): SpecSelect => ({ label, options, apply: (key) => ({ label, key, blackboard: toBlackboard(Number(key)) }) });
+
+/** 物法减伤。多数词条的选项值就是减伤的比例 */
+const resistance = (value: number) => [{ bbKey: "enemy_damage_resistance", value }];
+
+const maxHpAndAtk = (maxHp: number, atk: number) => [
+  { bbKey: "in_game_buff_final_mul.enemy_max_hp", value: maxHp },
+  { bbKey: "in_game_buff_final_mul.enemy_atk", value: atk },
+];
 
 export const sharedConfigs: Record<string, EnemySpecConfig> = {};
 [
@@ -80,39 +135,30 @@ export const sharedConfigs: Record<string, EnemySpecConfig> = {};
   { id: "enemy_1221_dzomg", name: "大君之赐" },
   { id: "enemy_1221_dzomg_2", name: "慷慨之赐" },
 ].forEach(({ id, name }) => {
-  sharedConfigs[id] = {
-    id,
-    name,
-    selects: [
-      {
-        label: "重生造物（受到的物理和法术伤害降低90%）",
-        options: [{ label: "90%减伤", key: 0.9 }],
-        apply: (key: string) => {
-          return {
-            label: "重生造物（受到的物理和法术伤害降低90%）",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
-    ],
-  };
+  sharedConfigs[id] = { id, name, selects: [spec("重生造物", [{ label: "物法减伤 90%", key: 0.9 }], resistance)] };
 });
 
-export const Rogue4SkzdwxSelect: EnemySpecConfig["selects"][number] = {
-  label: "是否位于年代印痕中（最终乘算50减伤）",
-  options: [
-    { label: "否", key: 0 },
-    { label: "是", key: 0.5 },
+export const Rogue4SkzdwxSelect: SpecSelect = spec(
+  "年代印痕",
+  [
+    { label: "无", key: 0 },
+    { label: "减伤 50%", key: 0.5 },
   ],
-  apply: (key: string) => {
-    return {
-      label: "是否位于年代印痕中（最终乘算50减伤）",
-      key: key,
-      blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-    };
-  },
-};
+  resistance,
+);
+
+/** “巢穴”“襁褓”：不在我方攻击范围里时成长，30 秒长到头，生命上限 +400%、攻击力 +80%。选项的值是长了几成 */
+const growth = spec(
+  "脱离视野",
+  [
+    { label: "0 秒", key: 0 },
+    { label: "7.5 秒", key: 0.25 },
+    { label: "15 秒", key: 0.5 },
+    { label: "22.5 秒", key: 0.75 },
+    { label: "30 秒", key: 1 },
+  ],
+  (ratio) => maxHpAndAtk(4 * ratio + 1, 0.8 * ratio + 1),
+);
 
 export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
   // rogue_5 岁的界园志异
@@ -120,127 +166,59 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
     id: "enemy_2105_dyrnge",
     name: "似兽",
     selects: [
-      {
-        label: "是否起飞",
-        options: [
+      spec(
+        "起飞",
+        [
           { label: "否", key: 0 },
           { label: "是", key: -1500 },
         ],
-        apply: (key: string) => {
-          return {
-            label: "是否起飞",
-            key: key,
-            blackboard: [{ bbKey: "in_game_buff_final_add.enemy_def", value: Number(key) }],
-          };
-        },
-      },
+        (value) => [{ bbKey: "in_game_buff_final_add.enemy_def", value }],
+      ),
     ],
   },
   enemy_2106_dyremy: {
     id: "enemy_2106_dyremy",
     name: "怪葫芦",
     selects: [
-      {
-        label: "每3源石锭，最大生命值与攻击力+15%",
-        options: [
-          { label: "无源石锭", key: 0 },
-          { label: "3源石锭", key: 3 },
-          { label: "6源石锭", key: 6 },
-          { label: "9源石锭", key: 9 },
-          { label: "12源石锭", key: 12 },
-          { label: "15源石锭", key: 15 },
-          { label: "18源石锭", key: 18 },
-          { label: "21源石锭", key: 21 },
-          { label: "24源石锭", key: 1.2 },
-          { label: "27源石锭", key: 27 },
-          { label: "30源石锭以上", key: 30 },
+      // 每 3 个，生命上限和攻击力 +15%
+      spec(
+        "源石锭",
+        [
+          { label: "0", key: 0 },
+          { label: "3", key: 3 },
+          { label: "6", key: 6 },
+          { label: "9", key: 9 },
+          { label: "12", key: 12 },
+          { label: "15", key: 15 },
+          { label: "18", key: 18 },
+          { label: "21", key: 21 },
+          { label: "24", key: 24 },
+          { label: "27", key: 27 },
+          { label: "30 以上", key: 30 },
         ],
-        apply: (key: string) => {
-          return {
-            label: `持有${key}源石锭，自身最大生命值与攻击力各+${Number(key) * 5}%`,
-            key: key,
-            blackboard: [
-              { bbKey: "in_game_buff_final_mul.enemy_max_hp", value: Number(key) * 0.05 + 1 },
-              { bbKey: "in_game_buff_final_mul.enemy_atk", value: Number(key) * 0.05 + 1 },
-            ],
-          };
-        },
-      },
+        (count) => maxHpAndAtk(count * 0.05 + 1, count * 0.05 + 1),
+      ),
     ],
   },
-  enemy_10066_ftxjl: {
-    id: "enemy_10066_ftxjl",
-    name: "“巢穴”",
-    selects: [
-      {
-        label: "不在我方视野时，30s内属性线性提升",
-        options: [
-          { label: "无提升", key: 0 },
-          { label: "25%提升", key: 0.25 },
-          { label: "50%提升", key: 0.5 },
-          { label: "75%提升", key: 0.75 },
-          { label: "100%提升", key: 1 },
-        ],
-        apply: (key: string) => {
-          return {
-            label: `最大生命值提升${400 * Number(key)}%，攻击力提升${80 * Number(key)}%`,
-            key: key,
-            blackboard: [
-              { bbKey: "in_game_buff_final_mul.enemy_max_hp", value: 4 * Number(key) + 1 },
-              { bbKey: "in_game_buff_final_mul.enemy_atk", value: 0.8 * Number(key) + 1 },
-            ],
-          };
-        },
-      },
-    ],
-  },
-  enemy_10066_ftxjl_2: {
-    id: "enemy_10066_ftxjl_2",
-    name: "“襁褓”",
-    selects: [
-      {
-        label: "不在我方视野时，30s内属性线性提升",
-        options: [
-          { label: "无提升", key: 0 },
-          { label: "25%提升", key: 0.25 },
-          { label: "50%提升", key: 0.5 },
-          { label: "75%提升", key: 0.75 },
-          { label: "100%提升", key: 1 },
-        ],
-        apply: (key: string) => {
-          return {
-            label: `最大生命值提升${400 * Number(key)}%，攻击力提升${80 * Number(key)}%`,
-            key: key,
-            blackboard: [
-              { bbKey: "in_game_buff_final_mul.enemy_max_hp", value: 4 * Number(key) + 1 },
-              { bbKey: "in_game_buff_final_mul.enemy_atk", value: 0.8 * Number(key) + 1 },
-            ],
-          };
-        },
-      },
-    ],
-  },
+  enemy_10066_ftxjl: { id: "enemy_10066_ftxjl", name: "“巢穴”", selects: [growth] },
+  enemy_10066_ftxjl_2: { id: "enemy_10066_ftxjl_2", name: "“襁褓”", selects: [growth] },
   // rogue_4 萨卡兹的无终奇语
   enemy_2081_skztxs: {
     id: "enemy_2081_skztxs",
     name: "特雷西斯，黑冠尊主",
     selects: [
       {
-        label: "根据与特蕾西亚距离获得物法减伤",
-        options: [
-          { label: "90减伤 距离≤1.0", key: 0.9 },
-          { label: "75减伤 距离≤1.5", key: 0.75 },
-          { label: "60减伤 距离≤2.5", key: 0.6 },
-          { label: "50减伤 距离≤3.5", key: 0.5 },
-          { label: "35减伤 距离>3.5", key: 0.35 },
-        ],
-        apply: (key: string) => {
-          return {
-            label: "根据与特蕾西亚距离获得物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
+        ...spec(
+          "与特蕾西娅的距离",
+          [
+            { label: "≤1.0 减伤 90%", key: 0.9 },
+            { label: "≤1.5 减伤 75%", key: 0.75 },
+            { label: "≤2.5 减伤 60%", key: 0.6 },
+            { label: "≤3.5 减伤 50%", key: 0.5 },
+            { label: ">3.5 减伤 35%", key: 0.35 },
+          ],
+          resistance,
+        ),
         img:
           cosHost +
           "/images%2Frogue_4%2F%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF-%E5%87%8F%E4%BC%A4%E7%A4%BA%E6%84%8F%E5%9B%BE.png",
@@ -250,128 +228,83 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
   enemy_2098_skzftx: {
     id: "enemy_2098_skzftx",
     name: "特雷西斯，黑冠尊主",
-    selects: [
-      {
-        label: "本关固定获得50物法减伤",
-        options: [{ label: "50减伤", key: 0.5 }],
-        apply: (key: string) => {
-          return {
-            label: "本关固定获得50物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
-    ],
+    selects: [spec("本关固定减伤", [{ label: "物法减伤 50%", key: 0.5 }], resistance)],
   },
   enemy_2080_skzlwy: {
     id: "enemy_2080_skzlwy",
     name: "弗莱蒙特，诸思之解答",
     selects: [
-      {
-        label: "根据储存的攻击能量数量获得物法减伤",
-        options: [
-          { label: "90减伤 3颗球", key: 0.9 },
-          { label: "60减伤 2颗球", key: 0.6 },
-          { label: "30减伤 1颗球", key: 0.3 },
-          { label: "0减伤 无球", key: 0 },
+      spec(
+        "攻击能量",
+        [
+          { label: "3 颗 减伤 90%", key: 0.9 },
+          { label: "2 颗 减伤 60%", key: 0.6 },
+          { label: "1 颗 减伤 30%", key: 0.3 },
+          { label: "0 颗", key: 0 },
         ],
-        apply: (key: string) => {
-          return {
-            label: "根据储存的攻击能量数量获得物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
+        resistance,
+      ),
     ],
   },
   enemy_2082_skzdd: {
     id: "enemy_2082_skzdd",
     name: "博卓卡斯替，圣卫铳骑",
     selects: [
-      {
-        label: "伤害来源与自身距离≥2.0，获得80物法减伤",
-        options: [
-          { label: "80减伤", key: 0.8 },
-          { label: "无减伤", key: 0 },
+      spec(
+        "距离",
+        [
+          { label: "≥2.0 减伤 80%", key: 0.8 },
+          { label: "<2.0", key: 0 },
         ],
-        apply: (key: string) => {
-          return {
-            label: "伤害来源与自身距离≥2.0，获得80物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
+        resistance,
+      ),
     ],
   },
   enemy_2089_skzjkl: {
     id: "enemy_2089_skzjkl",
     name: "奎隆，摩诃萨埵权化",
     selects: [
-      {
-        label: "场上每存在一个尼卢火，获得20物法减伤",
-        options: [
-          { label: "无尼卢火", key: 0 },
-          { label: "1 尼卢火", key: 1 },
-          { label: "2 尼卢火", key: 2 },
-          { label: "3 尼卢火", key: 3 },
-          { label: "4 尼卢火", key: 4 },
-          { label: "5 尼卢火", key: 5 },
+      // 每个 20%，几个之间连乘，取两位小数
+      spec(
+        "尼卢火",
+        [
+          { label: "0 个", key: 0 },
+          { label: "1 个 减伤 20%", key: 1 },
+          { label: "2 个 减伤 36%", key: 2 },
+          { label: "3 个 减伤 49%", key: 3 },
+          { label: "4 个 减伤 59%", key: 4 },
+          { label: "5 个 减伤 67%", key: 5 },
         ],
-        apply: (key: string) => {
-          const baseValue = Math.pow(0.8, Number(key));
-          // 保留4位小数
-          const percentage = Math.round((1 - baseValue) * 10000) / 10000;
-          const finalValue = Math.round(percentage * 100) / 100;
-          return {
-            label: "场上每存在一个尼卢火，获得20物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: finalValue }],
-          };
-        },
-      },
+        (count) => resistance(Math.round((Math.round((1 - Math.pow(0.8, count)) * 10000) / 10000) * 100) / 100),
+      ),
     ],
   },
   enemy_2092_skzamy: {
     id: "enemy_2092_skzamy",
     name: "“阿米娅”，炉芯终曲",
     selects: [
-      {
-        label: "一阶段获得50物法减伤",
-        options: [
-          { label: "一阶段 50减伤", key: 0.5 },
-          { label: "二阶段 无减伤", key: 0 },
+      spec(
+        "形态",
+        [
+          { label: "第一 减伤 50%", key: 0.5 },
+          { label: "第二", key: 0 },
         ],
-        apply: (key: string) => {
-          return {
-            label: "一阶段获得50物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
+        resistance,
+      ),
     ],
   },
   enemy_2085_skzjxd: {
     id: "enemy_2085_skzjxd",
     name: "圆仔",
     selects: [
-      {
-        label: "当护盾朝向我方干员时，获得80物法减伤",
-        options: [
-          { label: "80减伤", key: 0.8 },
-          { label: "无减伤", key: 0 },
+      spec(
+        "护盾朝向",
+        [
+          { label: "干员 减伤 80%", key: 0.8 },
+          { label: "其他", key: 0 },
         ],
-        apply: (key: string) => {
-          return {
-            label: "当护盾朝向我方干员时，获得80物法减伤",
-            key: key,
-            blackboard: [{ bbKey: "enemy_damage_resistance", value: Number(key) }],
-          };
-        },
-      },
+        resistance,
+      ),
     ],
   },
   ...sharedConfigs,

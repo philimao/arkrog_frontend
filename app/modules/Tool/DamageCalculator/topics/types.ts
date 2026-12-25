@@ -25,13 +25,16 @@ export interface TopicConfig {
   mechanics?: TopicMechanicGroup[];
 }
 
-/** 主题机制的一个分组，对应选择面板里的一节 */
+/**
+ * 主题机制的一个分组，对应选择面板里的一节。
+ * 面板上除了解包原文，只有下面这几样短的；什么时候会出现、怎么来的之类写在注释里，不给用户看（docs/03-relic-adaptation-guide.md 第 5.7 节）
+ */
 export interface TopicMechanicGroup {
   id: string;
   title: string;
-  /** 标题下的说明 */
-  hint?: string;
-  /** 组内最多同时选几个；不写不限。超出时挤掉最早选的 */
+  /** 会影响结果、但这一组里没有列出来的几种，接在标题下的「未计入」标签后面 */
+  uncounted?: string;
+  /** 组内最多同时选几个；不写不限。超出时挤掉最早选的。能选几个的，标题旁显示「已选 / 上限」 */
   max?: number;
   items: TopicMechanicItem[];
 }
@@ -41,8 +44,12 @@ export interface TopicMechanicItem {
   name: string;
   /** 效果原文（解包文案，去掉富文本标记） */
   description: string;
-  /** 补充说明：解包文案没写的数值及其来源、只算了其中哪一部分等 */
+  /** 解包文案没写的数值，只写数 */
   note?: string;
+  /** 文案里有、但没有算进去的几样，接在「未计入」标签后面 */
+  uncounted?: string;
+  /** 选上是按什么情况算的，文案里看不出来时才写。放在名字旁的问号里 */
+  hint?: string;
   /**
    * 交给藏品黑板的效果，写法与解包里的藏品 buff 相同：
    * - 我方：`key` 用 `char_attribute_mul`（百分比，0.5 = +50%）或 `char_attribute_add`（加值）；

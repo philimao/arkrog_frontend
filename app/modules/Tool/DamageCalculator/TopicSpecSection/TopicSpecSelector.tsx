@@ -1,5 +1,7 @@
 import { styled } from "styled-components";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
+import { Tag } from "~/components/ui/Tag";
+import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import Rogue5Selector from "./components/Rogue5Selector";
 import Rogue4Selector from "./components/Rogue4Selector";
@@ -22,6 +24,8 @@ export interface ITopicSpecItem {
   disabled?: boolean;
   usage?: string;
   hasLayer?: boolean;
+  /** 说明里有、但没有算进去的几样，悬停提示里接在「未计入」标签后面 */
+  uncounted?: string;
 }
 
 export interface ITopicSpecConfig {
@@ -105,6 +109,16 @@ export const StyledGridItemIcon = styled.div<{ $invert?: number }>`
     object-fit: contain;
   }
 `;
+
+/** 分组标题，后面可以跟一个小标签：从哪个难度起才有、选了几个 */
+export function GroupTitle({ children, tag }: { children: ReactNode; tag?: string }) {
+  return (
+    <StyledTitle>
+      {children}
+      {tag && <Tag>{tag}</Tag>}
+    </StyledTitle>
+  );
+}
 
 export default function TopicSpecSelector() {
   const { rogueInput, showTopicSpec, toggleShowTopicSpec } = useDamageCalculatorStore();

@@ -12,6 +12,7 @@ import { useGameDataStore } from "~/stores/gameDataStore";
 import type { ITopicSpecItem } from "../TopicSpecSection/TopicSpecSelector";
 import { getTopicConfig } from "../topics";
 import { hasFormula } from "../skill-status";
+import { panelRelics, type PanelPhase } from "../relics/on-panel";
 import { buildEngineInput, findCharId } from "../engine-client/adapter";
 import { cancelEngineRun, EngineRequestError, loadEngineCatalog, runEngineLatest } from "../engine-client/client";
 import { resolveScenario, scenarioOptionsOf } from "../engine-client/scenario";
@@ -19,9 +20,8 @@ let localStateInited = false;
 
 /** 引擎出错时放进 `engineState` 的内容 */
 function engineFailure(error: unknown, status: "error" | "catalogError"): EngineState {
-  const message = error instanceof Error ? error.message : String(error);
-  const outdated = error instanceof EngineRequestError && error.isVersionMismatch;
-  return { status: outdated ? "outdated" : status, result: null, error: message };
+  if (!(error instanceof EngineRequestError)) return { status, result: null, error: "这次算不出来" };
+  return { status: error.isVersionMismatch ? "outdated" : status, result: null, error: error.message };
 }
 
 export default function CalcCenter() {
@@ -46,12 +46,15 @@ export default function CalcCenter() {
     globalAnalysisResult,
     engineScenario,
     engineCatalog,
+    resultView,
+    setResultView,
     setEngineCatalog,
     setEngineState,
     setRogueKey,
     setRelicAnalysisResult,
     setCalcOutput,
     setGlobalAnalysisResult,
+    setPanelAnalysis,
     setEnemyExpression,
     setActiveCharName,
   } = useDamageCalculatorStore();
@@ -107,35 +110,42 @@ export default function CalcCenter() {
 
   /** 计算全局Buff上下文 */
   useEffect(() => {
-    let buffContext;
-    // 干员养成加成
-    if (charInput) {
-      buffContext = CalculatorHelper.analyzeChar({
-        charInput,
-        charData: charData,
-      });
-    }
-    // 藏品加成
-    buffContext = CalculatorHelper.analyzeRelics(
-      {
-        charInput: charInput,
-        charData,
-        relics: selectedRelics,
-        enemyData: enemyData,
-        stageData,
-      },
-      buffContext,
-    );
-    // 肉鸽难度加成
-    buffContext = CalculatorHelper.analyzeRogueDifficulty({ rogueInput, enemyData }, buffContext);
-    // 肉鸽主题加成（年代、灵感、密文板）
-    buffContext = CalculatorHelper.analyzeTopicSpec(
-      { topicSpecItems: topicSpecItems, enemyData: enemyData, charData, charInput, stageData },
-      buffContext,
-    );
-    // 敌人特殊配置加成
-    buffContext = CalculatorHelper.analyzeEnemySpec({ enemySpec, enemyData, stageData, levelData }, buffContext);
-    setGlobalAnalysisResult(buffContext);
+    const analyze = (relics: typeof selectedRelics, mechanics: ITopicSpecItem[]) => {
+      let buffContext;
+      // 干员养成加成
+      if (charInput) {
+        buffContext = CalculatorHelper.analyzeChar({
+          charInput,
+          charData: charData,
+        });
+      }
+      // 藏品加成
+      buffContext = CalculatorHelper.analyzeRelics(
+        {
+          charInput: charInput,
+          charData,
+          relics,
+          enemyData: enemyData,
+          stageData,
+        },
+        buffContext,
+      );
+      // 肉鸽难度加成
+      buffContext = CalculatorHelper.analyzeRogueDifficulty({ rogueInput, enemyData }, buffContext);
+      // 肉鸽主题加成（年代、灵感、密文板）
+      buffContext = CalculatorHelper.analyzeTopicSpec(
+        { topicSpecItems: mechanics, enemyData: enemyData, charData, charInput, stageData },
+        buffContext,
+      );
+      // 敌人特殊配置加成
+      return CalculatorHelper.analyzeEnemySpec({ enemySpec, enemyData, stageData, levelData }, buffContext);
+    };
+    setGlobalAnalysisResult(analyze(selectedRelics, topicSpecItems));
+    // 面板只算刚部署完就有的，要等触发的不算
+    const mechanics = topicSpecItems as unknown as typeof selectedRelics;
+    const panelOf = (phase: PanelPhase) =>
+      analyze(panelRelics(selectedRelics, phase), panelRelics(mechanics, phase) as unknown as ITopicSpecItem[]);
+    setPanelAnalysis({ base: panelOf("base"), skill: panelOf("skill") });
   }, [
     charData,
     charInput,
@@ -145,6 +155,7 @@ export default function CalcCenter() {
     rogueInput,
     selectedRelics,
     setGlobalAnalysisResult,
+    setPanelAnalysis,
     stageData,
     topicSpecItems,
   ]);
@@ -232,7 +243,7 @@ export default function CalcCenter() {
       buffContext,
     };
     // 公式路径没有实现的技能（`black-list.ts`）不跑脚本，给全 0：脚本里这些分支有的是空的，有的会落进别的技能的分支（维什戴尔 1），
-    // 有的是照搬别的干员的（莱伊 3），算出来的数没有意义。公式折叠区里的提示写的也是「下面的数字都是 0」
+    // 有的是照搬别的干员的（莱伊 3），算出来的数没有意义。全是 0 的，页面上不显示公式估算
     const calcResult = hasFormula(charData.name, charInput.skillKey) ? calculator(input) : CalculatorHelper.createCalculatorOutput();
     // 标准打印
     CalculatorHelper.print(input, calcResult);
@@ -274,7 +285,7 @@ export default function CalcCenter() {
   }, [needCatalog, setEngineCatalog, setEngineState]);
 
   /**
-   * 逐帧引擎：页面上的主结果；公式的伤害收在下面的折叠区里（ADR-0008）。两边各算各的。
+   * 请求后端计算伤害，是页面上的主结果；给不出数时才摆公式的。两边各算各的。
    * 没有接入的干员、适配或计算出错，都只影响引擎那一栏，不能连累公式计算：这时要靠它给个估算。
    */
   useEffect(() => {
@@ -378,6 +389,7 @@ export default function CalcCenter() {
       };
     }
 
+    localState.resultView = resultView;
     localState.topic = rogueInput.topic as RogueTopic;
     // 保存萨卡兹肉鸽主题状态
     if (localState.topic === RogueTopic.ROGUE_4) {
@@ -439,7 +451,7 @@ export default function CalcCenter() {
       };
     }
     calculatorStorage.write(localState);
-  }, [charInput, enemyBase, rogueInput, stageId, selectedIds]);
+  }, [charInput, enemyBase, resultView, rogueInput, stageId, selectedIds]);
 
   /** 初始化从本地恢复状态 */
   useEffect(() => {
@@ -447,6 +459,8 @@ export default function CalcCenter() {
     // 主题异步操作等待
     async function init() {
       const localState = calculatorStorage.read();
+      // 要在下面开始保存之前读回来，不然会被默认的盖掉
+      if (localState?.resultView === "detail") setResultView("detail");
       // 如果本地有保存的主题，则设置为当前主题
       if (localState && localState.topic) {
         await setRogueKey(localState.topic);

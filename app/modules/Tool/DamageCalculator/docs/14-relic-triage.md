@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - test/DamageCalculator/relic-coverage.report.test.ts
   - test/DamageCalculator/relic-routing.test.ts
@@ -14,7 +14,6 @@ sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/relics/assigned-buffs.ts
   - app/modules/Tool/DamageCalculator/relics/availability.ts
-  - app/modules/Tool/DamageCalculator/engine-client/adapter/effects.ts
 ---
 
 # 藏品、通宝分诊
@@ -44,7 +43,7 @@ sources:
 | 控制敌人 | `enemyControl` | 晕眩、减速、推拉、恐惧，不改伤害数值 |
 | 不影响伤害 | `noDamageImpact` | 经济、招募、关卡流程、部署费用、再部署 |
 
-技力类里，公式路径现在只算持续的自然回复（`modify_sp_recover[normal]` 和术师、医疗、狙击三种职业版）、攻回技能的定时回复（`modify_sp[attack_or_damage]`）和国王的延伸这类「每几秒回几点」。初始技力、技力消耗、按次数触发的回复都不算。登记表里的技力类藏品，逐帧引擎也一件都不收；生成的表里逐件列出引擎的结论，它直接来自 `engine-client/adapter/effects.ts` 的 `classifyBuff`。
+技力类里，公式路径现在只算持续的自然回复（`modify_sp_recover[normal]` 和术师、医疗、狙击三种职业版）、攻回技能的定时回复（`modify_sp[attack_or_damage]`）和国王的延伸这类「每几秒回几点」。初始技力、技力消耗、按次数触发的回复都不算。
 
 ## 2. 现在的数字
 
@@ -63,18 +62,20 @@ sources:
 
 2026-12-24 的变动：黑流树海「给了某一名干员」的 7 件按给了当前干员算，从「该算而没算」转成能算；国王的护戒、水晶、圆饼放开选择，转到「假阴性」；坚御之手等 5 件（唯一的效果被停掉）和河谷祭祈（原来错算到我方）从「能算」转到「黑名单」。
 
+2026-12-25：无惧之刃、长明灯引、四方绘料、四时丹青毫、艺影、商影、同行者（都只给某一名干员）改成上面板，当作给了当前这名。上面的数字没有变。
+
 「该算而没算」的 18 件（合并同名同效果后 12 条）卡在四处：
 
 - **无视防御的百分比没有乘区**：撕扯之手、裂岩之手、猎人的洞察、残弩-新典训、养育者基因种。
 - **`atk_scale` 槽位没有干员脚本读**：浓缩抑制剂、残弩-神准。现在写进去只会改面板显示。
 - **名字在黑名单里，但同构的藏品已经算了**：Scout的狙击镜对 Blaze的电锯，奴隶猎捕器对万星园之辉。
-- **等逐帧引擎接**：溃决之手。界面上可选、带勾选项（默认勾上），是伤害倍率，公式路径不再加乘区；引擎的适配层已经认得这个勾选项，勾上会报「没有算进结果」。
+- **公式路径不算**：溃决之手。界面上可选、带勾选项（默认勾上），标「未计入」。它是伤害倍率，公式路径不再加乘区，勾上会提示没有算进结果。
 
 逐件的键、打算写进的乘区和取值，在生成的表里。
 
 「给了某一名干员」的还有 8 件没有按同样的办法做：残弩-新典训（无视防御，见上）、锈刃-新典训（再部署）、折戟-新典训（复活）、铁卫-新典训、医者-新典训、零食盒、静谧扩香石、幸运饼干（技力）。要做的话，先在 `relics/assigned-buffs.ts` 登记。
 
-### 技力类的构成，以及引擎怎么对待
+### 技力类的构成
 
 以下按登记表的条目数（同名同效果合并），共 46 条。一条有两种效果时归入先列出的一种。
 
@@ -88,20 +89,13 @@ sources:
 | 其他事件触发 | 6 | 妙用涂鸦（敌人进目标点）、飞锦战旌（队友放技能）、匠影（部署）、异香角（击倒敌人）、雪与土的织带（两条，队友攻击或受击） |
 | 技力消耗 | 4 | 钝爪-熟稔、支柱-勤奋、厉-梦奇物、零食盒 |
 
-引擎的适配层（`engine-client/adapter/effects.ts` 的 `classifyBuff`）对这 46 条都不收：
-
-- **报「未支持」：44 条。** 带 `key` 的，因为键不在 `PERMANENT_VALUE_STRS` 里；`char_skill_cost_mul`（技力消耗）和指定干员类的 `next_recruit_upgrade_char_buff`、`rand_gain_char_buff`，因为引擎不认识这种 `buff.key`。
-- **悄悄忽略：2 条。** 铁卫-新典训、医者-新典训。它们的黑板只有 `immediate_reward`，在 `NON_COMBAT_KEYS` 里，被当成与战斗无关；真正的效果在 `charBuffData`，适配层看不到。
-
-以上是选了对应职业、站位的干员时的结论。选了不对应的干员，引擎认为与这次计算无关，一律不提示。引擎已经收的技力藏品有自然回复三种（`modify_sp_recover[normal]`、`[caster]`、`[medic]`），以及国王的枝条、延伸（只在自然回复的技能上算）；公式路径能算的 `modify_sp_recover[sniper]`（残弩-战场依存）在引擎里报「未支持」。
-
 ## 3. 数据更新后怎么查漏
 
 ```bash
 RELIC_COVERAGE=1 DATA_PATH=<解包仓库> corepack pnpm exec vitest run test/DamageCalculator/relic-coverage.report.test.ts --pool=threads
 ```
 
-约 8 秒。用例把探针结果和登记表按 id 对账，对不上就失败并列出名字。通过后重写 `reports/relic-triage.md`，失败时不重写。
+约 8 秒。用例把探针结果和登记表按 id 对账，对不上就失败并列出名字。通过后重写 `reports/relic-triage.md`，失败时不重写。这里按整件查；一件里的哪一条效果没有登记，见后端仓库的 `engine-client.md` 第 2.4 节。
 
 | 报错 | 含义 | 怎么办 |
 |---|---|---|
@@ -116,7 +110,7 @@ RELIC_COVERAGE=1 DATA_PATH=<解包仓库> corepack pnpm exec vitest run test/Dam
 ## 4. 这份分诊看不到什么
 
 - **「能算」不等于「算对了」，也不等于「选了干员之后生效」。** 探针用的 `applyAnyRelics` 跳过 `isActive`。2026-12-23 用 `applyRelic` 按职业、站位、敌人、关卡逐情形核对过一遍，查出的五处已修，见[已知问题](known-issues.md)第二节。新藏品仍可能有同样的问题。
-- **按 `valueStr` 停掉的效果不算「能算」。** `applyAnyRelics` 会跳过它们；整件都被停掉的登记在黑名单类，只停一条的（国王的延伸、猎犬咖啡）仍算「能算」，界面上会写明哪条没算。
+- **按 `valueStr` 停掉的效果不算「能算」。** `applyAnyRelics` 会跳过它们；整件都被停掉的登记在黑名单类，只停一条的（国王的延伸、猎犬咖啡）仍算「能算」，卡片上标「未计入」和是哪一样。结果区只列和伤害有关的，国王的延伸那条回血不列。
 - **带条件的不看勾没勾。** 探针不经过勾选项和「干员当前生命」，按条件成立算。
 - **只要有一条 buff 写进乘区，整件就算「能算」。** 其余没算的效果不在登记表里。
 - **登记过的藏品如果数值或说明变了，仍然算不出，就不会报错。** 每次更新后看一眼生成的表的 diff：说明原文取自解包，会跟着变。

@@ -194,8 +194,8 @@ describe("runEngineLatest：失败", () => {
     ["限流返回的 503", () => json(503, { code: 503, message: "服务暂时不可用" }), "服务暂时不可用", 503],
     ["500", () => engineError(500, "CALC_ENGINE_ERROR", "引擎出错了"), "引擎出错了", "CALC_ENGINE_ERROR"],
     ["504", () => engineError(504, "CALC_TIMEOUT", "算得太久"), "算得太久", "CALC_TIMEOUT"],
-    ["代理返回的网页", () => new Response("<html>", { status: 502 }), "引擎服务暂时不可用（HTTP 502），请稍后再试", null],
-    ["成功但内容不对", () => new Response("<html>", { status: 200 }), "引擎服务返回的内容不对，请稍后再试", null],
+    ["代理返回的网页", () => new Response("<html>", { status: 502 }), "计算服务暂时不可用（HTTP 502）", null],
+    ["成功但内容不对", () => new Response("<html>", { status: 200 }), "计算服务返回的内容不对", null],
   ])("%s：显示原因，不重试", async (_name, response, message, code) => {
     fetchMock.mockImplementation(async () => response());
     expect(await run()).toMatchObject({ error: { message, code } });
@@ -207,14 +207,14 @@ describe("runEngineLatest：失败", () => {
     [413, "CALC_BODY_TOO_LARGE"],
   ])("%i：细节记到控制台，界面上是一句通用的话", async (status, code) => {
     fetchMock.mockResolvedValue(engineError(status, code, "operator.level 超出范围"));
-    expect(await run()).toMatchObject({ error: { message: "页面发给引擎的数据有问题，这次没有算出结果", code } });
+    expect(await run()).toMatchObject({ error: { message: "页面发出的数据有问题，算不出来", code } });
     expect(logged).toHaveBeenCalledWith(expect.stringContaining(code), "operator.level 超出范围");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   test("连不上", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    expect(await run()).toMatchObject({ error: { message: "引擎服务暂时连不上", code: null, status: null } });
+    expect(await run()).toMatchObject({ error: { message: "连不上计算服务", code: null, status: null } });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
@@ -232,7 +232,7 @@ describe("loadEngineCatalog", () => {
 
   test("失败后再调用会重新请求", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValueOnce(ok(catalog));
-    expect(await settle(client.loadEngineCatalog())).toMatchObject({ error: { message: "引擎服务暂时连不上" } });
+    expect(await settle(client.loadEngineCatalog())).toMatchObject({ error: { message: "连不上计算服务" } });
     expect(await client.loadEngineCatalog()).toEqual(catalog);
   });
 

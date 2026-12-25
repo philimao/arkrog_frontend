@@ -1,6 +1,7 @@
 import type { ITopicSpecItem } from "../TopicSpecSelector";
 import type { ItemData, RelicBuff } from "~/types/gameData";
 import { getPath, imageHost } from "~/utils/tools";
+import { TOPIC_CHAR_ATK } from "../../topics/shared";
 
 /**
  * 黑流树海主题特殊效果配置。
@@ -102,11 +103,15 @@ export const UTOPIA_CONFIG: Record<string, Rogue6SpecConfig> = {
       "场上出现随机方向的沙尘暴，部署方向与沙尘暴方向不同的干员攻击力降低50%，干员可以为其他干员挡住沙尘暴，敌方移速-15%",
     ],
     // 仅在干员处于不利方向时成立，由用户按实际情况勾选
-    values: [
-      [{ key: "", blackboard: [{ key: "atk", value: -0.2, valueStr: null }] }],
-      [{ key: "", blackboard: [{ key: "atk", value: -0.35, valueStr: null }] }],
-      [{ key: "", blackboard: [{ key: "atk", value: -0.5, valueStr: null }] }],
-    ],
+    values: [-0.2, -0.35, -0.5].map((atk) => [
+      {
+        key: "",
+        blackboard: [
+          { key: "key", value: 0, valueStr: TOPIC_CHAR_ATK },
+          { key: "atk", value: atk, valueStr: null },
+        ],
+      },
+    ]),
   },
   rogue_6_weather_3: {
     id: "rogue_6_weather_3",
@@ -233,19 +238,19 @@ export const VARIATION_CONFIG: Record<string, Rogue6SpecConfig> = {
     values: [[]],
     disabled: true,
   },
-  // 一个条目含两种互斥状态，单个开关无法表达，故拆成两项分别可选（勿同时勾选）
+  // 一个条目含两种互斥状态，单个开关无法表达，故拆成两项分别可选（勿同时勾选），按哪一种算写在名字后面
   rogue_6_variation_4_up: {
     id: "rogue_6_variation_4_up",
     name: "“孤立石林”（攻速+30）",
     iconName: "“孤立石林”",
-    descs: ["我方攻击范围内存在我方干员时攻速+30，否则攻速-50（本条目按存在我方干员计算）"],
+    descs: ["我方攻击范围内存在我方干员时攻速+30，否则攻速-50"],
     values: [[{ key: "", blackboard: [{ key: "attack_speed", value: 30, valueStr: null }] }]],
   },
   rogue_6_variation_4_down: {
     id: "rogue_6_variation_4_down",
     name: "“孤立石林”（攻速-50）",
     iconName: "“孤立石林”",
-    descs: ["我方攻击范围内存在我方干员时攻速+30，否则攻速-50（本条目按不存在我方干员计算）"],
+    descs: ["我方攻击范围内存在我方干员时攻速+30，否则攻速-50"],
     values: [[{ key: "", blackboard: [{ key: "attack_speed", value: -50, valueStr: null }] }]],
   },
   rogue_6_variation_5: {
@@ -324,13 +329,16 @@ function toSpecItem(cfg: Rogue6SpecConfig, level: number, prefix: string): ITopi
   };
 }
 
+/** 从这个难度起才有实托邦 */
+export const UTOPIA_MIN_DIFFICULTY = 2;
+
 /**
  * 保密等级 → 实托邦等级下标。
  * 依据游戏内难度面板「实托邦景象」列：N0/N1 无 → N2 早期 → N6 中期 → N12 晚期。
  * 返回 -1 表示该难度下不生成实托邦。
  */
 export function getUtopiaLevel(difficulty: number): number {
-  if (difficulty < 2) return -1;
+  if (difficulty < UTOPIA_MIN_DIFFICULTY) return -1;
   if (difficulty < 6) return 0;
   if (difficulty < 12) return 1;
   return 2;

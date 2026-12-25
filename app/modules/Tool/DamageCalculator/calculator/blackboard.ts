@@ -16,10 +16,11 @@ import {
   parseDefinedData,
 } from "../utils";
 import { debugRelic } from "./helper";
-import { CHAR_ATTRIBUTE_FINAL_SCALER, TOPIC_ENEMY_DAMAGE_RESISTANCE } from "../topics/shared";
+import { CHAR_ATTRIBUTE_FINAL_SCALER, TOPIC_CHAR_ATK, TOPIC_ENEMY_DAMAGE_RESISTANCE } from "../topics/shared";
 import { isAssignedRelic } from "../relics/assigned-buffs";
 import { isActiveAtOperatorHp } from "../relics/operator-hp";
 import type { CharData, RelicBuff } from "~/types/gameData";
+import type { CharInput } from "~/stores/damageCalculator/calcTypes";
 
 /** 敌人物理易伤 */
 registerRelicBlackboard("enemy_damage_scale[phy]", {
@@ -1037,6 +1038,16 @@ registerRelicBlackboard("topic_enemy_damage_resistance", {
   },
 });
 
+// 主题机制在战斗里给干员加减的攻击力（黑流树海“倾斜沙丘”的 -20%～-50%）。value 是增量，和天赋、技能的百分比在同一个括号里相加，
+// 不是局外藏品那一个括号。没有 key 的手写条目走通用黑板，会落进局外，所以单独登记。
+/** 主题机制：干员局内攻击力（“倾斜沙丘”） */
+registerRelicBlackboard("topic_char_atk", {
+  isActive: () => true,
+  apply({ context, buff, relic }) {
+    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(getByKeySafe(buff.blackboard, "atk").value, relic.name));
+  },
+});
+
 // 对干员攻击力的最终乘算（解包键 char_attribute_final_scaler，如水月排异反应「血肉畸变」的攻击力 -50%）。
 // value 是倍率（0.5 = ×0.5），写入最终乘算区。同一条 buff 里的生命、防御、费用、再部署没有对应的乘区，不处理。
 /** 主题机制：干员攻击力最终乘算（血肉畸变等） */
@@ -1189,6 +1200,13 @@ export const commonEnemyRelicBlackboard = {
   },
 };
 
+/** 只给伺烛客的、只给站在化境地块上的干员的，对不对得上页面上的两个开关。和这两样无关的恒为 true */
+export function matchesDeclaredPlace(buff: RelicBuff, relic: { usage?: string }, charInput?: CharInput): boolean {
+  const forCandleHolder = buff.blackboard.some((item) => item.valueStr?.includes("rogue_5_character_in_candle_holder"));
+  if (forCandleHolder && !charInput?.candleHolder) return false;
+  return !relic.usage?.includes("化境地块") || !!charInput?.dygmnyTile;
+}
+
 /** 通用干员藏品黑板 */
 export const commonCharRelicBlackboard: RelicBlackboard = {
   isActive({ buff, stageData, charData, charInput, relic }) {
@@ -1224,19 +1242,9 @@ export const commonCharRelicBlackboard: RelicBlackboard = {
         throw new Error();
       }
 
-      /** 伺烛客选择器 */
-      const candle_holder = buff.blackboard.find((item) =>
-        item.valueStr?.includes("rogue_5_character_in_candle_holder"),
-      );
-      if (debugRelic) console.log("伺烛客选择器", candle_holder, charInput?.candleHolder);
-      if (candle_holder && !charInput?.candleHolder) {
-        throw new Error();
-      }
-
-      /** 化境地块选择器 */
-      const dygmny_tile = relic.usage?.includes("化境地块");
-      if (debugRelic) console.log("化境地块选择器", dygmny_tile, charInput?.dygmnyTile);
-      if (dygmny_tile && !charInput?.dygmnyTile) {
+      /** 伺烛客、化境地块选择器 */
+      if (debugRelic) console.log("伺烛客、化境地块选择器", charInput?.candleHolder, charInput?.dygmnyTile);
+      if (!matchesDeclaredPlace(buff, relic, charInput)) {
         throw new Error();
       }
       if (debugRelic) console.log("*** buff生效 ***");
@@ -1259,6 +1267,8 @@ export const commonCharRelicBlackboard: RelicBlackboard = {
     const multiplier_max_hp = getByKey(buff.blackboard, "multiplier@max_hp");
     const multiplier_def = getByKey(buff.blackboard, "multiplier@def");
     const multiplier_cost = getByKey(buff.blackboard, "multiplier@cost");
+    const multiplier_magic_resistance = getByKey(buff.blackboard, "multiplier@magic_resistance");
+    const multiplier_block_cnt = getByKey(buff.blackboard, "multiplier@block_cnt");
     const cost = getByKey(buff.blackboard, "cost");
     const magic_resistance = getByKey(buff.blackboard, "magic_resistance");
     const block_cnt = getByKey(buff.blackboard, "block_cnt");
@@ -1397,6 +1407,19 @@ export const commonCharRelicBlackboard: RelicBlackboard = {
       context.relic_rune_mul.cost.addChild(new NumericLiteralNode(multiplier_cost.value, relic.name, { relic, buff }));
       is_invalid = false;
     }
+    /** 法术抗性、阻挡数（局外百分比），只有凝冰砥石 */
+    if (multiplier_magic_resistance) {
+      context.relic_rune_mul.magic_resistance.addChild(
+        new NumericLiteralNode(multiplier_magic_resistance.value, relic.name, { relic, buff }),
+      );
+      is_invalid = false;
+    }
+    if (multiplier_block_cnt) {
+      context.relic_rune_mul.block_cnt.addChild(
+        new NumericLiteralNode(multiplier_block_cnt.value, relic.name, { relic, buff }),
+      );
+      is_invalid = false;
+    }
     /** 阻挡数 */
     if (block_cnt) {
       context.in_game_buff_add.block_cnt.addChild(new NumericLiteralNode(block_cnt.value, relic.name, { relic, buff }));
@@ -1422,8 +1445,12 @@ export const commonCharRelicBlackboard: RelicBlackboard = {
   },
 };
 
-// 主题机制的两个黑板 key 在 topics/shared.ts 里有常量（主题配置用它们写 buff），这里注册时用的是字面量。
+// 主题机制的三个黑板 key 在 topics/shared.ts 里有常量（主题配置用它们写 buff），这里注册时用的是字面量。
 // 两边不一致会让主题机制静默失效，所以加载时直接比对。
-if (TOPIC_ENEMY_DAMAGE_RESISTANCE !== "topic_enemy_damage_resistance" || CHAR_ATTRIBUTE_FINAL_SCALER !== "char_attribute_final_scaler") {
+if (
+  TOPIC_ENEMY_DAMAGE_RESISTANCE !== "topic_enemy_damage_resistance" ||
+  TOPIC_CHAR_ATK !== "topic_char_atk" ||
+  CHAR_ATTRIBUTE_FINAL_SCALER !== "char_attribute_final_scaler"
+) {
   throw new Error("主题机制黑板 key 与 topics/shared.ts 的常量不一致");
 }

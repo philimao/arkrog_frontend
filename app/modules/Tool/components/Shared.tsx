@@ -1,10 +1,11 @@
-import { styled } from "styled-components";
+import { css, styled } from "styled-components";
 import type {
   Dispatch,
   HTMLAttributes,
   ReactNode,
   SetStateAction,
 } from "react";
+import { focusRing } from "~/components/ui/focus-ring";
 
 const StyledTitleWrapper = styled.div`
   height: 3rem;
@@ -16,9 +17,12 @@ const StyledTitleWrapper = styled.div`
   display: flex;
 `;
 
+/** 标题文字后面可以跟 `Tag` */
 const StyledTitleText = styled.span`
   display: flex;
+  align-items: center;
   align-self: end;
+  gap: 0.625rem;
 `;
 
 export const StyledModeSelector = styled.div`
@@ -29,10 +33,28 @@ export const StyledModeSelector = styled.div`
   cursor: pointer;
 `;
 
-export const StyledModeOption = styled.span<{ $active: boolean }>`
+const modeOption = css<{ $active: boolean }>`
   color: ${(props) => (props.$active ? "var(--ak-blue)" : "white")};
   display: flex;
   align-self: end;
+`;
+
+/** 只有样子。有的地方外面已经包了按钮，所以它自己不是按钮 */
+export const StyledModeOption = styled.span<{ $active: boolean }>`
+  ${modeOption}
+`;
+
+const StyledModeButton = styled.button<{ $active: boolean }>`
+  ${modeOption}
+  position: relative;
+  cursor: pointer;
+  /* 字矮，上下各扩一截好点。左右不扩：最右边的会顶出标题，在能滚的框里多出一条滚动条 */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -0.75rem 0;
+  }
+  ${focusRing("2px")}
 `;
 
 export function StyledTitle({
@@ -52,13 +74,15 @@ export function StyledTitle({
       {modes && activeMode && setActiveMode && (
         <StyledModeSelector>
           {modes.map((mode) => (
-            <StyledModeOption
+            <StyledModeButton
               key={mode}
+              type="button"
+              aria-pressed={activeMode === mode}
               $active={activeMode === mode}
               onClick={() => setActiveMode(mode)}
             >
               {mode}
-            </StyledModeOption>
+            </StyledModeButton>
           ))}
         </StyledModeSelector>
       )}

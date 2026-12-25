@@ -100,12 +100,12 @@ export const rogue_3: TopicConfig = {
   /**
    * 密文板：解包 `details.rogue_3.relics.node_effect_*` 的 buff 原样照抄。
    * 坍缩范式：解包 `modules.rogue_3.chaos.chaosDatas`，数值在文案里。只列了会改变敌我面板的条目。
+   * 坍缩值升高时获得，最多同时有 4 个；每个范式有两档，加深后变为后一档。
    */
   mechanics: [
     {
       id: "rogue_3_totem",
       title: "密文板",
-      hint: "对被密文板选中的作战节点生效。",
       items: [
         {
           id: "node_effect_R_E1_a",
@@ -138,7 +138,6 @@ export const rogue_3: TopicConfig = {
     {
       id: "rogue_3_chaos",
       title: "坍缩范式",
-      hint: "坍缩值升高时获得，最多同时存在 4 个；每个范式有两档，加深后变为后一档。",
       max: 4,
       items: [
         {
@@ -174,28 +173,26 @@ export const rogue_3: TopicConfig = {
           id: "rogue_3_chaos_4",
           name: "情绪实体",
           description: "敌人出场时有5%概率生命值+100%",
-          note: "概率效果；勾选表示当前敌人触发了",
+          hint: "按当前敌人触发了算",
           buffs: [enemyBuff([{ key: "max_hp", value: 2, valueStr: null }])],
         },
         {
           id: "rogue_3_chaos_4_a",
           name: "恐怖实体",
           description: "敌人出场时有10%概率生命值+100%",
-          note: "概率效果；勾选表示当前敌人触发了",
+          hint: "按当前敌人触发了算",
           buffs: [enemyBuff([{ key: "max_hp", value: 2, valueStr: null }])],
         },
         {
           id: "rogue_3_chaos_2",
           name: "实质性坍缩",
           description: "战场中出现4处【国度】，【国度】上的我方单位攻击速度-50",
-          note: "勾选表示干员站在【国度】上",
           buffs: [{ key: "char_attribute_add", blackboard: [{ key: "attack_speed", value: -50, valueStr: null }] }],
         },
         {
           id: "rogue_3_chaos_2_a",
           name: "蔓延性坍缩",
           description: "战场中出现8处【国度】，【国度】上的我方单位攻击速度-75",
-          note: "勾选表示干员站在【国度】上",
           buffs: [{ key: "char_attribute_add", blackboard: [{ key: "attack_speed", value: -75, valueStr: null }] }],
         },
       ],

@@ -16,7 +16,6 @@ sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/black-list.ts
   - app/modules/Tool/DamageCalculator/skill-status.ts
-  - app/modules/Tool/DamageCalculator/engine-client/client.ts
   - app/modules/Tool/index.tsx
   - app/stores/damageCalculatorStore.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
@@ -140,14 +139,14 @@ flowchart TD
 
 ## 3. 双 BuffContext：globalAnalysisResult 与 relicAnalysisResult
 
-CalcCenter 用两个独立的 useEffect 维护**两份**几乎相同的 BuffContext：
+CalcCenter 用两个独立的 useEffect 维护**两份**几乎相同的 BuffContext。建 global 那份的 effect 里另外用同一条链、只留面板上看得到的藏品，再建两份给面板表（`panelAnalysis.base`、`panelAnalysis.skill`，哪些看得到见[模块 03 第 5.6 节](03-relic-adaptation-guide.md#56-登记一种效果上不上面板)），下面不重复说：
 
 | | globalAnalysisResult | relicAnalysisResult |
 |---|---|---|
 | 包含 ①analyzeChar（养成） | 是 | **否** |
 | ⑤analyzeEnemySpec 的入参 | `enemySpec` + `enemyData` + `stageData` + `levelData`（**含关卡 rune**） | 仅 `enemySpec`（**不含关卡 rune**） |
 | 写回 store 的 action | `setGlobalAnalysisResult`（calculatorSlice） | `setRelicAnalysisResult`（calculatorSlice） |
-| 消费方 | 真正的计算（`CalculatorInput.buffContext`）、敌人表达式与面板、`OperatorSection/OperatorAttributes.tsx` 的属性表达式展示 | `RelicSection/BuffPanel.tsx` 与 `RelicSection/RelicSelector.tsx` 的"Buff 一览"，经 `CalculatorHelper.outputAdditionEntry` 转为字符串列表 |
+| 消费方 | 真正的计算（`CalculatorInput.buffContext`）、敌人表达式与面板 | `RelicSection/BuffPanel.tsx` 与 `RelicSection/RelicSelector.tsx` 的"Buff 一览"，经 `CalculatorHelper.outputAdditionEntry` 转为字符串列表 |
 
 存在原因：Buff 一览面板回答的是"**我选的藏品/主题环境给了多少加成**"，干员的信赖、潜能、模组属于养成而非环境加成，混进去会让面板数字与藏品描述对不上；而实际计算必须含养成。两份 context 因此刻意分叉。
 
@@ -165,7 +164,7 @@ flowchart LR
   E1 --> E2["useEffect ③ + useMemo<br/>敌人表达式 / enemyInput"]
   E2 --> E3["useEffect ④<br/>组装 CalculatorInput → calculator()"]
   E3 --> W["setCalcOutput 写回 store"]
-  W --> V["UI 订阅渲染<br/>（ResultDisplay 等）"]
+  W --> V["UI 订阅渲染<br/>（DamageResult 等）"]
 ```
 
 CalcCenter 内部的全部反应单元（按源码顺序）：
@@ -184,7 +183,7 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 
 计算入口 `calculator/calculator.ts` 的 `calculator` 只做一件事：按 `input.charData.name` 从注册表取干员实现并调用。结果消费方：
 
-- `OperatorSection/ResultDisplay.tsx`（在 `FormulaResult.tsx` 的折叠区里，默认收起）← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），其中 `logs` 字段被显式过滤不渲染；
+- `OperatorSection/DamageResult.tsx` ← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），经 `result-view.ts` 的 `formulaView` 换成要显示的几行。它是「公式估算」：后端给出了伤害时收在详细版最下面，后端给不出数时才直接摆出来；
 - `EnemySection/EnemyDisplay.tsx`、`EnemySection/EnemyMiniPreview.tsx` ← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
 - `RelicSection/BuffPanel.tsx`、`RelicSection/RelicSelector.tsx` ← `relicAnalysisResult`。
 
@@ -284,15 +283,15 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `calculator/simulate-core.ts`、`calculator/simulate/` | 废弃的逐帧模拟残骸，勿在其上开发（[08](08-simulate-and-legacy.md)） |
 | `wasm.d.ts` | 从未接入的 WASM 类型残留（[08](08-simulate-and-legacy.md)） |
 | `topics/` | 每主题一份声明式配置与难度解释器（[11](11-topic-config.md)） |
-| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`ScenarioOptions` 是引擎的场景选项，`EngineResultDisplay` 是主结果（逐帧引擎），`FormulaResult` 是收起来的公式结果，里面是 `ResultDisplay` |
+| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`ScenarioOptions` 是场景选项；`DamageResult` 是伤害结果，分简洁（`ResultSimple`）、详细（`ResultDetail`）两版，后端算的和公式的先由 `result-view.ts` 换成同一个形状；`ResultNotes`、`result-notices.ts` 是「未计入」和「计算假设」 |
 | `EnemySection/` | 敌人区 UI：主题/关卡/敌人选择、敌人面板、`EnemySpecSelector` 特殊词条配置表（[05](05-topic-spec-and-enemy-spec.md)） |
 | `RelicSection/` | 藏品弹层、层数输入、底栏 `FooterPanel` 与 Buff 一览 `BuffPanel` |
 | `TopicSpecSection/` | 主题加成弹层：rogue_4～6 的专用面板，rogue_1～3 的通用面板（[05](05-topic-spec-and-enemy-spec.md)） |
 | `DebugInfo/` | 仅 DEV 挂载的调试面板（[07](07-debugging.md)） |
 | `utils.ts` | 通用黑板的全部名单与选择器：key 白名单、黑名单、局内名单、层数同步组等（[03](03-relic-adaptation-guide.md)） |
 | `black-list.ts` | `DamageCalculatorSettings`：按干员登记公式路径没有实现的技能 |
-| `skill-status.ts` | `skillStatus`、`isSkillSelectable`、`formulaNotice`：一个技能在公式路径、逐帧引擎上各是什么状态；技能下拉置不置灰、公式折叠区里要不要写「没有实现」都看它 |
-| `engine-api/`、`engine-client/` | 逐帧引擎留在前端的部分：公开的输入输出类型、适配层、请求后端的调用端（[13](13-engine-client.md)）。引擎本体在后端 |
+| `skill-status.ts` | `skillStatus`、`isSkillSelectable`、`showsCharSpecs`：一个技能公式有没有实现、后端能不能算；技能下拉置不置灰、干员特殊配置摆不摆都看它 |
+| `engine-api/`、`engine-client/` | 请求后端计算伤害：输入输出的类型、拼输入、发请求。说明在后端仓库 |
 | `docs/` | 本文档目录（[阅读顺序](README.md)） |
 
 模块外的紧密协作方：
@@ -302,7 +301,7 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `app/stores/damageCalculatorStore.ts` + `app/stores/damageCalculator/` | 状态层：slices、`calcTypes.ts`（类型契约）、`calcConstants.ts`（初始值）、`calcUtils/`（关卡/藏品/干员预处理）、`localStorage.ts`（版本化持久化） |
 | `app/stores/gameDataStore.ts` | 解包数据拉取与缓存（上游链路见 [数据管线 Runbook](../../../../../docs/data-pipeline.md)） |
 | `app/types/gameData.ts` | `CalculatorInput`/`CalculatorOutput` 等契约（[06](06-data-schema.md)） |
-| `test/DamageCalculator/` | 干员金值测试（`index.test.ts`，现状全红，见 [09-fixtures-and-baselines.md](09-fixtures-and-baselines.md)）；主题配置、关卡词条、藏品落点等回归测试（见 [11](11-topic-config.md) 第 6 节）；逐帧引擎的适配层和调用端（见 [13](13-engine-client.md) 第 6 节） |
+| `test/DamageCalculator/` | 干员金值测试（`index.test.ts`，现状全红，见 [09-fixtures-and-baselines.md](09-fixtures-and-baselines.md)）；主题配置、关卡词条、藏品落点等回归测试（见 [11](11-topic-config.md) 第 6 节）；拼输入、发请求的测试 |
 
 ## 深入阅读
 

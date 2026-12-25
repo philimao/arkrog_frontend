@@ -63,7 +63,9 @@ interface CalculatorLocalState {
         /** 精英化阶段 */
         phaseLevel: number;
         /** 等级 */
-        frameIndex: number;
+        level?: number;
+        /** 以前存的是第几个关键帧。只读不写，换算见 `calcUtils/charUtils.ts` 的 `savedLevel` */
+        frameIndex?: number;
         /** 技能 */
         skillKey: string;
         /** 技能等级 */
@@ -110,4 +112,5 @@ export function createBaseState(): CalculatorLocalState {
 
 // v2：新增 Rouge6State（黑流树海理想域）。CalculatorLocalState 结构变更需 bump，
 // 版本不一致时 VersionLocalStorage 会清空存储——这是有意的取舍。
+// 干员状态里的 `level` 是后加的可选字段，旧的 `frameIndex` 仍然读得进来，所以没有升版本。
 export const calculatorStorage = new VersionLocalStorage<CalculatorLocalState>("calculator-local-state", 2);

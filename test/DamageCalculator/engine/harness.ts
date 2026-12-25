@@ -7,6 +7,7 @@ import path from "node:path";
 import { expect, vi } from "vitest";
 import { ENGINE_API_VERSION, type EngineCatalog, type EngineInput } from "~/modules/Tool/DamageCalculator/engine-api/types";
 import type { AdapterState } from "~/modules/Tool/DamageCalculator/engine-client/adapter";
+import { operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any; // 夹具与解包数据都是外部 JSON
@@ -180,12 +181,14 @@ export async function createCalculator(): Promise<Calculator> {
     store().setEnemyData(enemyData!);
 
     store().setActiveCharName(op.name, skill_table, uniequip_table);
+    store().setPhaseLevel(String(op.phase));
+    store().setLevel(op.level);
+    store().setPotential(String(op.potential));
     store().setSkillKey(op.skillId);
+    store().setSkillLevel(String(op.skillLevel - 1));
     const { charInput } = store();
-    expect(charInput.phaseLevel).toBe(op.phase);
-    expect(charInput.phase.attributesKeyFrames[charInput.frameIndex].level).toBe(op.level);
-    expect(charInput.skillLevel).toBe(op.skillLevel - 1);
-    expect(charInput.potential).toBe(op.potential);
+    // 摆法里写了用不了的（没解锁的技能、超出范围的等级），store 会换掉，这里就对不上
+    expect(charInput).toMatchObject({ phaseLevel: op.phase, level: op.level, skillKey: op.skillId, skillLevel: op.skillLevel - 1, potential: op.potential });
     if (op.module) {
       store().setUniEquipId(op.module.id);
       store().setUniEquipLevel(String(op.module.level - 1));
@@ -212,7 +215,7 @@ export async function createCalculator(): Promise<Calculator> {
     const { baseAttackTime, atk, maxHp } = enemyBase.attributes;
     return {
       position: charData.position,
-      respawnTime: charInput.phase.attributesKeyFrames[charInput.frameIndex].data.respawnTime,
+      respawnTime: operatorAttributes(charInput).respawnTime,
       enemy: { baseAttackTime, atk, maxHp },
       charSpecs: charInput.charSpec.map(({ label, key, active }) => ({ label, key, active: !!active })),
     };

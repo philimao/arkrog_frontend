@@ -24,6 +24,7 @@ import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions"
 import { dropSpEffects, filterRelics, filterStageRunes, type EffectContext } from "./effects";
 import { resolveOperatorData, toBlackboard } from "./operator-data";
 import { asTokenRelic, pickTokenFrame } from "./tokens";
+import { maxLevelOf, operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 
 /**
  * 计算器状态 → 引擎输入。唯一允许接触 `BuffContext` 的地方。
@@ -118,11 +119,20 @@ function toModifiers(context: BuffContext): EngineModifiers {
   };
 }
 
+/** 精英化阶段、等级、技能等级三项有没有都到顶。潜能、模组等级不看 */
+export const isFullyTrained = ({ charInput, charData }: Pick<AdapterState, "charInput" | "charData">): boolean =>
+  charInput.phaseLevel >= charData.phases.length - 1 &&
+  charInput.level >= maxLevelOf(charInput.phase) &&
+  charInput.skillLevel >= Math.max(...charInput.skillLevels.map(({ key }) => key));
+
+/** 有一项没到顶时写进「当前假设」的那句话，排在最前面 */
+export const TRAINING_NOTE: EngineNotice = { scope: "operator", id: "training", message: "不是满练度：按游戏数据推算，可能有小出入" };
+
 export function buildEngineInput(state: AdapterState): EngineInput {
   const { charInput, charData, enemyData, stageData, levelData, rogueInput, enemySpec } = state;
   const unsupported: EngineNotice[] = [];
   const ignored: EngineNotice[] = [];
-  const assumptions: EngineNotice[] = [];
+  const assumptions: EngineNotice[] = isFullyTrained(state) ? [] : [TRAINING_NOTE];
   const collect = <T>(r: { used: T[]; unsupported: EngineNotice[]; ignored: EngineNotice[]; assumptions?: EngineNotice[] }): T[] => {
     unsupported.push(...r.unsupported);
     ignored.push(...r.ignored);
@@ -156,17 +166,17 @@ export function buildEngineInput(state: AdapterState): EngineInput {
   const context = contextFor({ charData, charInput, relics, topicItems });
 
   /* ---------- 白值：基础 + 信赖 + 潜能 + 模组。局外加成另放在 modifiers.outer 里 ---------- */
-  const frame = charInput.phase.attributesKeyFrames[charInput.frameIndex];
+  const attributes = operatorAttributes(charInput);
   const favor = charData.favorKeyFrames[charData.favorKeyFrames.length - 1].data;
   const { relic_rune_add: outerAdd } = context;
   const base = {
-    atk: frame.data.atk + favor.atk,
-    def: frame.data.def + favor.def,
-    maxHp: frame.data.maxHp + favor.maxHp,
-    baseAttackTime: frame.data.baseAttackTime,
-    attackSpeed: frame.data.attackSpeed + favor.attackSpeed + outerAdd.attack_speed.calculate(),
-    spRecoveryPerSec: frame.data.spRecoveryPerSec,
-    blockCnt: frame.data.blockCnt,
+    atk: attributes.atk + favor.atk,
+    def: attributes.def + favor.def,
+    maxHp: attributes.maxHp + favor.maxHp,
+    baseAttackTime: attributes.baseAttackTime,
+    attackSpeed: attributes.attackSpeed + favor.attackSpeed + outerAdd.attack_speed.calculate(),
+    spRecoveryPerSec: attributes.spRecoveryPerSec,
+    blockCnt: attributes.blockCnt,
   };
   for (const rank of charData.potentialRanks.slice(0, charInput.potential)) {
     for (const { attributeType, formulaItem, value } of rank.buff?.attributes.attributeModifiers ?? []) {
@@ -195,7 +205,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
 
   const { trait, talents, unsupported: dataUnsupported } = resolveOperatorData(charData, uniEquip, {
     phase: charInput.phaseLevel,
-    level: frame.level,
+    level: charInput.level,
     potential: charInput.potential,
   });
   unsupported.push(...dataUnsupported);
@@ -207,7 +217,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
   const tokens: Record<string, EngineTokenInput> = {};
   for (const id of state.tokenIds) {
     const tokenData = state.tokenTable?.[id];
-    const tokenFrame = tokenData && pickTokenFrame(tokenData, charInput.phaseLevel, charInput.frameIndex);
+    const tokenFrame = tokenData && pickTokenFrame(tokenData, charInput.phaseLevel, charInput.level);
     // 没有数据的不写，引擎看到缺了会报
     if (!tokenData || !tokenFrame) continue;
     if (uniEquip?.tokenAttributeBlackboard?.[id]?.length)
@@ -264,7 +274,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
     operator: {
       id: state.charId,
       phase: charInput.phaseLevel,
-      level: frame.level,
+      level: charInput.level,
       base,
       trait,
       talents,

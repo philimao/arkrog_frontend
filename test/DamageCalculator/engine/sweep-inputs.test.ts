@@ -64,6 +64,9 @@ const HEAVY_ATTACK_SPEEDS = ["0", "100", "600"];
 /** 另加的每秒技力回复。+5 页面摆不出来（没有手填框，全部藏品合起来不到 +2），是故意留的余量，直接写进输入 */
 const HEAVY_SP_RECOVERIES = [0, 5];
 
+/** 扫哪几种练度：精英化阶段和等级，等级不写就是这个阶段的满级 */
+const TRAININGS: { phase: number; level?: number }[] = [{ phase: 0 }, { phase: 1 }, { phase: 2, level: 1 }, { phase: 2 }];
+
 /** 用户可能往输入框里填的东西。真正进 store 的是 `manual-input.ts` 夹过的数 */
 const TYPED = ["1000", "99999", "1000000", "1e9", "1e300", "1e999", "Infinity", "-50", "-1000", "-99999", "-1000000", "-1e300", "-Infinity", "0.123456789", "abc", ""];
 
@@ -393,7 +396,26 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
       setEnemy(enemy);
     }
 
-    // 2. 练度和干员特殊配置和主题无关，只在一个主题里跑
+    // 2. 练度和干员特殊配置和主题无关，只在一个主题里跑。先是几种练度：每次都从满练重新摆，不受上一种影响
+    if (rogueKey === "rogue_4")
+      for (const { name, skills } of catalog.operators)
+        for (const { id } of skills)
+          for (const { phase, level } of TRAININGS) {
+            setOperator(name, id);
+            store().setPhaseLevel(String(phase));
+            if (level !== undefined) store().setLevel(level);
+            // 这个练度没解锁，store 换成了别的技能
+            if (store().charInput.skillKey !== id) continue;
+            const { skillLevels, level: actual, uniEquipId } = store().charInput;
+            const picked = skillLevels.filter(({ key }, i) => i === 0 || i === skillLevels.length - 1 || (phase >= 1 && key === 6));
+            for (const { key, name: skillLevel } of picked) {
+              store().setSkillLevel(String(key));
+              for (const potential of ["0", "5"]) {
+                store().setPotential(potential);
+                emit(["练度", `精英${phase} ${actual}级 技能${skillLevel} 潜能${potential} 模组${uniEquipId || "无"}`]);
+              }
+            }
+          }
     if (rogueKey === "rogue_4")
       for (const { name, skills } of catalog.operators)
         for (const { id } of skills) {

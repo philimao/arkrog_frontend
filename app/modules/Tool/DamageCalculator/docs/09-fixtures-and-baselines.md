@@ -45,7 +45,7 @@ sources:
 3. **旧夹具的子结构也已过时。** 即使补上 `buffContext`，旧夹具仍会在别处崩：
    - 旧 `enemyInput` 是扁平 10 字段（`maxHp`/`atk`/`def`/...），现行 `EnemyInput` 要求嵌套 `attributes: EnemyAttribute`，并带 `id`/`levelType` 等元信息——干员实现读的是 `input.enemyInput.attributes.def`。
    - 旧 `relics[].buffs` 存的是**预分析结果** `{ key, isActive, charResult, enemyResult }`，而现行 `RelicBuff` 是原始词条 `{ key, blackboard }`。
-   - 旧 `charInput` 缺现行 `CharInput`（`app/stores/damageCalculator/calcTypes.ts`）的多个必用字段：`name`、`frameIndex`（`calculateOutsidePanel` 取精英化属性帧用）、`charSpec`（`analyzeChar` 无条件 `forEach`）、`attributeModifier`（`analyzeRelics` 开头读取）等。
+   - 旧 `charInput` 缺现行 `CharInput`（`app/stores/damageCalculator/calcTypes.ts`）的多个必用字段：`name`、`level`（`calculateOutsidePanel` 取白值用。旧夹具里也有 `level`，但那是第几个关键帧，重建时要换成真正的等级）、`charSpec`（`analyzeChar` 无条件 `forEach`）、`attributeModifier`（`analyzeRelics` 开头读取）等。
 
 ### 1.2 为什么 TypeScript 没拦住
 
@@ -61,7 +61,7 @@ sources:
 
 | 夹具字段 | 类型来源 | 说明 |
 |---|---|---|
-| `charInput` | `calcTypes.ts` 的 `CharInput` | 按**现行**完整结构，含 `name`/`frameIndex`/`charSpec`/`attributeModifier`/`potential`/`skill`/`uniEquip` 等；不要存 `attribute` 终值（重建时算出） |
+| `charInput` | `calcTypes.ts` 的 `CharInput` | 按**现行**完整结构，含 `name`/`level`/`charSpec`/`attributeModifier`/`potential`/`skill`/`uniEquip` 等；不要存 `attribute` 终值（重建时算出） |
 | `charData` | `gameData.ts` 的 `CharData` | 干员解包原始数据切片 |
 | `relics` | `(RelicDataExt & RelicWrapper)[]` | 原始藏品数据 + 包装字段（`layer`/`userActive` 等），`buffs` 必须是 `{ key, blackboard }` 原始词条 |
 | `rogueInput` | `calcTypes.ts` 的 `RogueInput` | 主题/难度/层数/科技树等 |

@@ -1,23 +1,38 @@
 import type { CharData } from "~/types/gameData";
-import type { CharInput, CharSpec, SliceCreator, SlicedCalcCharActions, SlicedCalcCharState } from "../calcTypes";
+import type { CharInput, SliceCreator, SlicedCalcCharActions, SlicedCalcCharState, SlicedCalculatorState } from "../calcTypes";
 import { intialCalcCharState } from "../calcConstants";
 import {
-  updateCharState,
-  getInitCharState,
-  getPhase,
-  getPhases,
-  getSkillCandidate,
-  getSkillItem,
+  getInitTraining,
   getSkills,
-  getUniEquipCandidate,
-  getUniEquipItem,
   getUniEquips,
-  getSkillLevels,
-  updateCharSpec,
+  maxLevelOf,
+  savedLevel,
+  updateCharState,
+  type TrainingWish,
 } from "../calcUtils/charUtils";
 import { getCharImpl } from "~/modules/Tool/DamageCalculator/calculator/impls";
 import { calculatorStorage } from "../localStorage";
 import { keepScenario, scenarioOptionsOf } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
+
+/** 带着这个技能、这个模组时，干员脚本给出哪些特殊配置 */
+const charSpecConfigsOf = (charName: string) => (skillKey: string, uniEquipId: string) => {
+  const configs = getCharImpl(charName).charSpecConfigs;
+  return ["default", skillKey, uniEquipId].flatMap((key) => configs[key] ?? []);
+};
+
+/** 改练度、技能、模组里的几样，其余的跟着联动（规则见 `updateCharState`）。技能、模组可能被换掉，所以特殊配置和场景选项每次都重算 */
+function retrain(state: SlicedCalcCharState & Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, change: Partial<TrainingWish>) {
+  const { charInput, charData } = state;
+  const { phaseLevel, level, skillKey, skillLevel, wantedUniEquipId, uniEquipLevel, potential } = charInput;
+  const configsOf = charSpecConfigsOf(charInput.name);
+  state.charInput = updateCharState(
+    { charInput, charData, charSpecConfigsOf: configsOf },
+    { phaseLevel, level, skillKey, skillLevel, uniEquipId: wantedUniEquipId, uniEquipLevel, potential, ...change },
+  );
+  state.charSpecConfigs = configsOf(state.charInput.skillKey, state.charInput.uniEquipId);
+  if (state.charInput.skillKey !== skillKey)
+    state.engineScenario = keepScenario(scenarioOptionsOf(state.engineCatalog, state.charInput.skillKey), state.engineScenario);
+}
 
 export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharActions> = (set, get) => ({
   ...intialCalcCharState,
@@ -48,27 +63,19 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
     /** 重新选中同一名干员不算换干员 */
     const sameChar = state.charData?.name === charName;
 
-    // 获取干员初始状态
-    const localState = calculatorStorage.read();
-    const localCharState = localState?.charStates[charName];
-    const initCharState = getInitCharState(charData);
-    const phaseLevel = localCharState?.phaseLevel ?? initCharState.phaseLevel;
-    const frameIndex = localCharState?.frameIndex ?? initCharState.frameIndex;
-    const skillKey = localCharState?.skillKey ?? initCharState.skillKey;
-    const skillLevel = localCharState?.skillLevel ?? initCharState.skillLevel;
-    const potential = localCharState?.potential ?? initCharState.potential;
-
-    const phases = getPhases(charData);
-    const phase = getPhase(phases, phaseLevel);
-    const skills = getSkills(charData, skill_table);
-    const skillCandidate = getSkillCandidate(skills, skillKey);
-    const skillItem = getSkillItem(skillCandidate, skillLevel);
-    const uniEquips = getUniEquips(charData, phaseLevel, frameIndex, uniequip_table);
-    const uniEquipId = localCharState?.uniEquipId ?? (uniEquips.length ? uniEquips.slice().pop()!.uniEquipId : "");
-    const uniEquipLevel = 2;
-    const uniEquipCandidate = getUniEquipCandidate(uniEquips, uniEquipId);
-    const uniEquipName = uniEquipCandidate ? uniEquipCandidate.uniEquipName : "";
-    const uniEquipItem = uniEquipCandidate ? getUniEquipItem(uniEquipCandidate, uniEquipLevel) : undefined;
+    // 本地存过这名干员的练度就接着用，没存过的取最高。存的练度用不了的（数据更新、旧状态）由 updateCharState 换成可用的
+    const saved = calculatorStorage.read()?.charStates[charName];
+    const equips = getUniEquips(charData, uniequip_table);
+    const init = getInitTraining(charData, equips);
+    const wish: TrainingWish = {
+      phaseLevel: saved?.phaseLevel ?? init.phaseLevel,
+      level: savedLevel(saved, charData.phases) ?? init.level,
+      skillKey: saved?.skillKey ?? init.skillKey,
+      skillLevel: saved?.skillLevel ?? init.skillLevel,
+      potential: saved?.potential ?? init.potential,
+      uniEquipId: saved?.uniEquipId ?? init.uniEquipId,
+      uniEquipLevel: saved?.uniEquipLevel ?? init.uniEquipLevel,
+    };
 
     // 获取干员属性额外修改，可能有缓存
     const charModifier = state.charsModifier[charName] || {
@@ -78,73 +85,31 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       atkSpd: 0,
     };
 
-    const configs = getCharImpl(charName).charSpecConfigs;
-    const charSpecConfigs = ["default", skillKey, uniEquipId]
-      .map((key) => configs[key])
-      .filter((i) => i)
-      .flat();
-    const charSpec = updateCharSpec(
+    const configsOf = charSpecConfigsOf(charName);
+    const charInput = updateCharState(
       {
-        skillKey,
-        uniEquipId,
-        phaseLevel,
-        level: phase.attributesKeyFrames[frameIndex].level,
-        potential,
-        charSpec: [], // 初始化时可以传入空数组，但后续必须传入包含key的配置
+        charInput: {
+          skills: getSkills(charData, skill_table),
+          equips,
+          attributeModifier: charModifier,
+          candleHolder: saved?.candleHolder ?? false,
+          dygmnyTile: saved?.dygmnyTile ?? false,
+          charSpec: [],
+        },
+        charData,
+        charSpecConfigsOf: configsOf,
       },
-      charSpecConfigs,
+      wish,
     );
+    const { skillKey, uniEquipId } = charInput;
 
     set(
       (state) => {
         state.activeCharName = charName;
         state.charData = charData;
         state.charsModifier[charName] = charModifier;
-        state.charSpecConfigs = charSpecConfigs;
-        state.charInput = {
-          /** 干员名称 */
-          name: charName,
-          /** 精英化等级 */
-          phaseLevel,
-          /** 干员精英化阶段选项 */
-          phases,
-          /** 干员精英化阶段 */
-          phase,
-          /** 干员等级 */
-          frameIndex,
-          /** 干员等级选项 */
-          keyFrames: phase.attributesKeyFrames,
-          /** 潜能 */
-          potential,
-          /** 技能键名 */
-          skillKey,
-          /** 技能选项 */
-          skills,
-          /** 技能等级 */
-          skillLevel,
-          /** 技能等级选项 */
-          skillLevels: getSkillLevels(skillCandidate, phaseLevel),
-          /** 技能数据 */
-          skill: skillItem,
-          /** 模组ID */
-          uniEquipId,
-          /** 模组选项 */
-          equips: uniEquips,
-          /** 模组等级 */
-          uniEquipLevel,
-          /** 模组数据 */
-          uniEquip: uniEquipItem,
-          /** 模组名称 */
-          uniEquipName,
-          /** 干员属性额外修改 */
-          attributeModifier: charModifier,
-          /** 是否为伺烛客 rogue_5限定 */
-          candleHolder: localCharState?.candleHolder ?? false,
-          /** 是否在化境地块上 */
-          dygmnyTile: localCharState?.dygmnyTile ?? false,
-          /** 干员特殊配置 */
-          charSpec,
-        };
+        state.charSpecConfigs = configsOf(skillKey, uniEquipId);
+        state.charInput = charInput;
         // 换了干员，上一名干员选的场景选项一个都不带过来
         state.engineScenario = sameChar ? keepScenario(scenarioOptionsOf(state.engineCatalog, skillKey), state.engineScenario) : {};
       },
@@ -191,38 +156,22 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       "setCharsModifier",
     );
   },
+  /** 换阶段时等级重置成新阶段的满级 */
   setPhaseLevel: (phaseLevel: string) => {
     set(
       (state) => {
         const phaseLevelInt = parseInt(phaseLevel);
-        if (isNaN(phaseLevelInt) || phaseLevelInt < 0 || phaseLevelInt > 1) throw new Error("Invalid phase level");
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          phaseLevel: parseInt(phaseLevel),
-          charSpecConfigs: state.charSpecConfigs,
-        });
+        const phase = state.charData.phases[phaseLevelInt];
+        if (!phase) throw new Error("Invalid phase level");
+        if (phaseLevelInt === state.charInput.phaseLevel) return;
+        retrain(state, { phaseLevel: phaseLevelInt, level: maxLevelOf(phase) });
       },
       undefined,
       "setPhaseLevel",
     );
   },
-  setFrameIndex: (frameIndex: string) => {
-    set(
-      (state) => {
-        if (isNaN(parseInt(frameIndex))) throw new Error("Invalid frame index");
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          frameIndex: parseInt(frameIndex),
-          charSpecConfigs: state.charSpecConfigs,
-        });
-      },
-      undefined,
-      "setFrameIndex",
-    );
+  setLevel: (level: number) => {
+    set((state) => retrain(state, { level }), undefined, "setLevel");
   },
   /** 设置潜能 */
   setPotential: (potential: string) => {
@@ -230,7 +179,7 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       (state) => {
         const potentialInt = parseInt(potential);
         if (isNaN(potentialInt) || potentialInt < 0 || potentialInt > 5) throw new Error("Invalid potential");
-        state.charInput.potential = potentialInt;
+        retrain(state, { potential: potentialInt });
       },
       undefined,
       "setPotential",
@@ -238,44 +187,15 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
   },
   /** 设置技能键名 */
   setSkillKey: (skillKey: string) => {
-    set(
-      (state) => {
-        const charName = state.charInput.name;
-        const uniEquipId = state.charInput.uniEquipId;
-        const configs = getCharImpl(charName).charSpecConfigs;
-        const charSpecConfigs = ["default", skillKey, uniEquipId]
-          .map((key) => configs[key])
-          .filter((i) => i)
-          .flat();
-        state.charSpecConfigs = charSpecConfigs;
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          skillKey,
-          charSpecConfigs: charSpecConfigs,
-        });
-        state.engineScenario = keepScenario(scenarioOptionsOf(state.engineCatalog, skillKey), state.engineScenario);
-      },
-      undefined,
-      "setSkillKey",
-    );
+    set((state) => retrain(state, { skillKey }), undefined, "setSkillKey");
   },
   /** 设置技能等级 */
   setSkillLevel: (skillLevel: string) => {
     set(
       (state) => {
         const skillLevelInt = parseInt(skillLevel);
-        const skillLevels = state.charInput.skillLevels;
-        if (isNaN(skillLevelInt) || !skillLevels.find((skillLevel) => skillLevel.key === skillLevelInt))
-          throw new Error("Invalid skill level");
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          skillLevel: skillLevelInt,
-          charSpecConfigs: state.charSpecConfigs,
-        });
+        if (!state.charInput.skillLevels.some(({ key }) => key === skillLevelInt)) throw new Error("Invalid skill level");
+        retrain(state, { skillLevel: skillLevelInt });
       },
       undefined,
       "setSkillLevel",
@@ -285,23 +205,8 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
   setUniEquipId: (uniEquipId: string) => {
     set(
       (state) => {
-        const uniEquips = state.charInput.equips;
-        if (!uniEquips.find((uniEquip) => uniEquip.uniEquipId === uniEquipId)) throw new Error("Invalid uniEquipId");
-        const charName = state.charInput.name;
-        const skillKey = state.charInput.skillKey;
-        const configs = getCharImpl(charName).charSpecConfigs;
-        const charSpecConfigs = ["default", skillKey, uniEquipId]
-          .map((key) => configs[key])
-          .filter((i) => i)
-          .flat();
-        state.charSpecConfigs = charSpecConfigs;
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          uniEquipId,
-          charSpecConfigs: charSpecConfigs,
-        });
+        if (!state.charInput.equips.some((equip) => equip.uniEquipId === uniEquipId)) throw new Error("Invalid uniEquipId");
+        retrain(state, { uniEquipId });
       },
       undefined,
       "setUniEquipId",
@@ -314,62 +219,24 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
         const uniEquipLevelInt = parseInt(uniEquipLevel);
         if (isNaN(uniEquipLevelInt) || uniEquipLevelInt < 0 || uniEquipLevelInt > 2)
           throw new Error("Invalid uniEquipLevel");
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          uniEquipLevel: uniEquipLevelInt,
-          charSpecConfigs: state.charSpecConfigs,
-        });
+        retrain(state, { uniEquipLevel: uniEquipLevelInt });
       },
       undefined,
       "setUniEquipLevel",
     );
   },
   setCandleHolder: (candleHolder: boolean) => {
-    set(
-      (state) => {
-        state.charInput.candleHolder = candleHolder;
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          charSpecConfigs: state.charSpecConfigs,
-        });
-      },
-      undefined,
-      "setCandleHolder",
-    );
+    set((state) => void (state.charInput.candleHolder = candleHolder), undefined, "setCandleHolder");
   },
   setDygmnyTile: (dygmnyTile: boolean) => {
-    set(
-      (state) => {
-        state.charInput.dygmnyTile = dygmnyTile;
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          charSpecConfigs: state.charSpecConfigs,
-        });
-      },
-      undefined,
-      "setDygmnyTile",
-    );
+    set((state) => void (state.charInput.dygmnyTile = dygmnyTile), undefined, "setDygmnyTile");
   },
   setCharSpec: (label: string, key: string) => {
     set(
       (state) => {
-        const charSpec = state.charInput.charSpec;
-        const spec: CharSpec[] = JSON.parse(JSON.stringify(charSpec));
-        const specItem = spec.find((spec) => spec.label === label);
-        if (specItem) specItem.key = key;
-        state.charInput.charSpec = spec;
-        state.charInput = updateCharState({
-          charInput: state.charInput,
-          charData: state.charData,
-          uniequip_table: state.uniequip_table,
-          charSpecConfigs: state.charSpecConfigs,
-        });
+        const spec = state.charInput.charSpec.find((item) => item.label === label);
+        if (spec) spec.key = key;
+        retrain(state, {});
       },
       undefined,
       "setCharSpec",

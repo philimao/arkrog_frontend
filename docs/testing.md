@@ -18,6 +18,8 @@ sources:
   - test/DamageCalculator/engine/sweep-inputs.test.ts
   - test/DamageCalculator/manual-input.test.ts
   - test/DamageCalculator/operator-modifier.test.ts
+  - test/DamageCalculator/training.test.ts
+  - test/DamageCalculator/operator-display.test.ts
   - test/DamageCalculator/use-draft-text.test.ts
   - test/DamageCalculator/formula-result.test.ts
   - test/DamageCalculator/operator-attributes.test.ts
@@ -76,7 +78,7 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-24 `pnpm test` 的运行结果：30 个测试文件中 24 个通过、5 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 373 个用例通过、8 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-25 `pnpm test` 的运行结果：32 个测试文件中 26 个通过、5 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 393 个用例通过、8 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
@@ -106,6 +108,8 @@ sources:
 | `public-wording.test.ts` | 会公开的文件里没有内部说法。词表只存哈希，加词的办法见文件头 |
 | `engine-boundary.test.ts` | 引擎源码没有回到前端：`engine/` 目录不存在，也没有文件 import 它 |
 | `manual-input.test.ts` | 手填的加成、层数夹在范围里；层数按每件自己的上限 |
+| `training.test.ts` | 练度：等级之间的插值，换阶段之后等级、技能、技能等级、模组怎么联动，旧的本地状态读得进来 |
+| `operator-display.test.ts` | 没解锁的技能、带不了的模组置灰，等级框显示当前等级和范围 |
 | `operator-modifier.test.ts` | 手填加成的四个框显示当前干员在 store 里的值 |
 | `use-draft-text.test.ts` | 层数框平时跟着 store 走，正在输入时留着输入的字 |
 | `engine/adapter.test.ts` | 适配层：从计算器状态生成引擎输入，藏品和词条怎么分类 |

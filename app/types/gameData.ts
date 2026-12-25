@@ -147,6 +147,8 @@ export interface UniEquipPhaseData {
 }
 
 export type UniEquipData = UniEquipBasicData & {
+  /** 当前阶段到了几级才能带 */
+  unlockLevel?: number;
   phases?: UniEquipPhaseData[];
 };
 
@@ -336,7 +338,7 @@ export interface CharData {
   itemUsage: string;
   favorKeyFrames: AttributeKeyFrame[];
   phases: CharPhase[];
-  skills: { skillId: string }[];
+  skills: { skillId: string; unlockCond?: { phase: `PHASE_${number}`; level: number } }[];
   talents: CharTalent[];
   potentialRanks: CharPotential[];
 }

@@ -5,7 +5,7 @@ import { devtools } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 // 几个计算器模块互相引用，要先从入口进
 import "~/modules/Tool/DamageCalculator/calculator";
-import { clampManual, MANUAL_LIMITS, manualRangeText, parseCharModifier, parseCopperLayer, parseRelicLayer } from "~/modules/Tool/DamageCalculator/manual-input";
+import { clampManual, levelLimit, MANUAL_LIMITS, manualRangeText, parseCharModifier, parseCopperLayer, parseLevel, parseRelicLayer } from "~/modules/Tool/DamageCalculator/manual-input";
 import { copperLayerLimit, declaredMaxLayer, relicLayerLimit } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 import { initialState } from "~/stores/damageCalculator/calcConstants";
 import type { DCalculatorActions, DCalculatorState } from "~/stores/damageCalculator/calcTypes";
@@ -92,6 +92,14 @@ test("store 按每件自己的上限夹；层数同步的几件各按各的", ()
 
 test("通宝投出的次数：至少 1", () => {
   expect(["3", "2.9", "0", "-4", "Infinity", "", "x"].map((text) => parseCopperLayer(text))).toEqual([3, 2, 1, 1, 999, 1, 1]);
+});
+
+test("干员等级：夹到 1～满级；清空了、填的不是数字就还是原来的等级", () => {
+  const limit = levelLimit(90);
+  expect(["45", "999", "0", "-3", "59.9", "1e3"].map((text) => parseLevel(text, limit, 60))).toEqual([45, 90, 1, 1, 59, 1]);
+  expect(["", " ", "abc", "级"].map((text) => parseLevel(text, limit, 60))).toEqual([60, 60, 60, 60]);
+  // 原来的等级在新范围外（换了阶段）也夹回来
+  expect(parseLevel("", levelLimit(50), 80)).toBe(50);
 });
 
 test("没写上限的只夹一头；提示写明范围", () => {

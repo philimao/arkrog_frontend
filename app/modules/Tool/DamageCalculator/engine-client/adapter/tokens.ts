@@ -1,14 +1,13 @@
 import type { CharData, RelicDataExt, RelicWrapper } from "~/types/gameData";
+import { attributesAt } from "~/stores/damageCalculator/calcUtils/charUtils";
 import { getRelicCondition } from "../../relics/conditions";
 
 /**
- * 召唤物的面板：和干员一样按精英阶段、等级取关键帧。界面上选的是第几个关键帧（1 级或满级），召唤物用同一个。
- * 召唤物没有干员那么多阶段时取最后一个
+ * 召唤物的面板：阶段、等级和干员相同，插值也相同。召唤物没有干员那么多阶段时取最后一个，等级超出它自己的范围时夹住
  */
-export function pickTokenFrame(token: CharData, phase: number, frameIndex: number) {
-  const { phases } = token;
-  const frames = phases[Math.min(phase, phases.length - 1)]?.attributesKeyFrames;
-  return frames?.[Math.min(frameIndex, frames.length - 1)]?.data;
+export function pickTokenFrame({ phases }: CharData, phaseLevel: number, level: number) {
+  const phase = phases[Math.min(phaseLevel, phases.length - 1)];
+  return phase?.attributesKeyFrames.length ? attributesAt(phase, level) : undefined;
 }
 
 type Relic = RelicDataExt & RelicWrapper;

@@ -58,6 +58,60 @@ describe("适配层：藏品、词条、干员", () => {
     expect(calculator.build().operator.base.atk).toBe(789 + 45);
   });
 
+  /** 低练度的几种摆法，数对着解包手算：白值 + 信赖（攻击 50、防御 50）+ 潜能（5 潜攻击 26） */
+  test("精英 0、精英 1、精英 2 的 1 级：面板、天赋、技能、模组都按那个练度取", async () => {
+    const at = async (operator: Partial<(typeof svrash)["operator"]>) =>
+      (await calculator.prepare({ ...svrash, operator: { ...svrash.operator, module: null, ...operator } })).operator;
+
+    const elite0 = await at({ phase: 0, level: 50, skillId: "skchr_svrash_1", skillLevel: 1, potential: 0 });
+    expect(elite0).toMatchObject({ phase: 0, level: 50, base: { atk: 444 + 50, def: 259 + 50, maxHp: 1536 }, equip: null });
+    // 两个天赋都要精英 1 以上
+    expect(elite0.talents).toEqual([]);
+    expect(elite0.skill).toMatchObject({ id: "skchr_svrash_1", spCost: 4, initSp: 0, blackboard: { atk_scale: 1.9 } });
+
+    // 攻击 444 + (577 − 444) × 39 / 79 = 509.66，生命 1775.9，防御 293.6
+    const elite1 = await at({ phase: 1, level: 40, skillId: "skchr_svrash_2", skillLevel: 7, potential: 5 });
+    expect(elite1).toMatchObject({ phase: 1, level: 40, base: { atk: 510 + 50 + 26, def: 294 + 50, maxHp: 1776 }, equip: null });
+    expect(elite1.talents).toEqual([{ prefabKey: "1", blackboard: { atk: 0.07, respawn_time: -0.07 } }]);
+    expect(elite1.skill).toMatchObject({ id: "skchr_svrash_2", spCost: 5, blackboard: { def: 0.65 } });
+
+    const elite2 = await at({ phase: 2, level: 1, skillId: "skchr_svrash_3", skillLevel: 7, potential: 5 });
+    expect(elite2).toMatchObject({ phase: 2, level: 1, base: { atk: 577 + 50 + 26, def: 329 + 50, maxHp: 2022 }, equip: null });
+    expect(elite2.talents).toEqual([{ prefabKey: "1", blackboard: { atk: 0.12, respawn_time: -0.12 } }, { prefabKey: "2", blackboard: {} }]);
+    expect(elite2.skill).toMatchObject({ id: "skchr_svrash_3", spCost: 90, initSp: 60, durationSec: 26, blackboard: { atk: 1.4 } });
+  });
+
+  test("精英化阶段、等级、技能等级有一项没到顶：「当前假设」最前面多一句；都到顶就没有，潜能和模组等级不算", async () => {
+    const note = { scope: "operator", id: "training", message: "不是满练度：按游戏数据推算，可能有小出入" };
+    const first = async (operator: Partial<(typeof svrash)["operator"]>) =>
+      (await calculator.prepare({ ...svrash, operator: { ...svrash.operator, ...operator } })).notices.assumptions[0];
+    const full = { phase: 2, level: 90, skillId: "skchr_svrash_3", skillLevel: 10 };
+    expect(await first(full)).not.toEqual(note);
+    expect(await first({ ...full, potential: 0, module: null })).not.toEqual(note);
+    expect(await first({ ...full, level: 89 })).toEqual(note);
+    expect(await first({ ...full, skillLevel: 9 })).toEqual(note);
+    expect(await first({ ...full, module: null, phase: 1, level: 80, skillId: "skchr_svrash_2", skillLevel: 7 })).toEqual(note);
+    expect(await first({ ...full, module: null, phase: 0, level: 50, skillId: "skchr_svrash_1", skillLevel: 4 })).toEqual(note);
+  });
+
+  test("练度不够带不了模组：选着模组也按没带算；召唤物的面板跟着干员的阶段、等级", async () => {
+    const { useDamageCalculatorStore } = await import("~/stores/damageCalculatorStore");
+    const { setLevel } = useDamageCalculatorStore.getState();
+    await calculator.prepare(withModule(svrash, "uniequip_002_svrash"));
+    expect(calculator.build().operator.equip).toEqual({ id: "uniequip_002_svrash", level: 3 });
+    setLevel(59);
+    const { equip, talents } = calculator.build().operator;
+    expect(equip).toBeNull();
+    expect(talents.map(({ prefabKey }) => prefabKey)).toEqual(["1", "2"]);
+
+    const token = async (phase: number, level: number, skillId: string, skillLevel: number) => {
+      const operator = { ...wisdel.operator, module: null, phase, level, skillId, skillLevel };
+      return (await calculator.prepare({ ...wisdel, operator })).operator.tokens![SHADOW].base.atk;
+    };
+    expect(await token(0, 50, "skchr_wisdel_1", 4)).toBe(521);
+    expect(await token(2, 45, "skchr_wisdel_3", 7)).toBe(718);
+  });
+
   test("常驻数值进乘区，其余报未支持且不影响结果", async () => {
     await calculator.prepare(svrash);
     const plain = calculator.build();
@@ -510,8 +564,10 @@ describe("适配层：召唤物的数据", () => {
       },
     });
     const { token_table } = JSON.parse(fs.readFileSync("test/DamageCalculator/data/engine-validation/backend-bundle.json", "utf8")).ext;
-    const atk = (phase: number, frameIndex: number) => pickTokenFrame(token_table[SHADOW], phase, frameIndex)!.atk;
-    expect([atk(0, 0), atk(0, 1), atk(1, 1), atk(2, 0), atk(2, 1)]).toEqual([385, 521, 660, 660, 777]);
+    const atk = (phase: number, level: number) => pickTokenFrame(token_table[SHADOW], phase, level)!.atk;
+    expect([atk(0, 1), atk(0, 50), atk(1, 80), atk(2, 1), atk(2, 90)]).toEqual([385, 521, 660, 660, 777]);
+    // 中间的等级和干员一样插值；超出召唤物自己的范围夹住
+    expect([atk(2, 45), atk(2, 120), atk(5, 90)]).toEqual([718, 777, 777]);
     // 清单里没有点名召唤物的干员不带这一项
     expect((await calculator.prepare(loadSample("维娜·维多利亚三技能打高普尼克"))).operator).not.toHaveProperty("tokens");
   });

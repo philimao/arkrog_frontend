@@ -9,16 +9,35 @@ import { isSkillSelectable } from "../skill-status";
 import { allowedBlackboardKeyMap, parseBlackboardDescription } from "../utils";
 import CustomIcon from "~/components/Character/CustomIcon";
 import ToolButton from "../../components/ToolButton";
-import { Button, Tooltip } from "@heroui/react";
+import { Button, Input, Tooltip } from "@heroui/react";
 import EnemyMiniPreview from "../EnemySection/EnemyMiniPreview";
 import { cosHost, mergeClassNameSafe } from "~/utils/tools";
 import OperatorAttributes from "./OperatorAttributes";
 import { ChevronIcon } from "~/components/Icons";
+import { isEquipUnlocked, isNoEquip, lockedSkills, maxLevelOf } from "~/stores/damageCalculator/calcUtils/charUtils";
+import { levelLimit, manualRangeText, parseLevel } from "../manual-input";
+import { useDraftText } from "../use-draft-text";
+
+/**
+ * 手机宽度。这以下头像和三列下拉排不进一行，下拉会伸到屏幕外面，页面又不能横着滑。
+ * 和全站容器的断点（app/styles/app.css 里 container 的 `width >= 768px`）是同一条线，写成小于号：
+ * 系统缩放下视口宽度会带小数（767.2 之类），写 `max-width: 767px` 的话 767～768 之间两边都不管
+ */
+const PHONE = "@media (width < 768px)";
 
 const StyledOperatorDisplayWrapper = styled.div`
   margin-bottom: 1rem;
   display: flex;
   gap: 2rem;
+  ${PHONE} {
+    flex-wrap: wrap;
+    gap: 1rem;
+    /* 技能和模组的摘要另起一行 */
+    & > :last-child {
+      flex: 1 1 100%;
+      min-width: 0;
+    }
+  }
 `;
 
 const StyledOperatorAvatar = styled(OperatorAvatar)`
@@ -35,6 +54,15 @@ const StyledSelectWrapper = styled.div`
   gap: 0.5rem;
   & > * {
     width: 10rem;
+  }
+  /* 另起一行占满，一行排得下几个就排几个 */
+  ${PHONE} {
+    flex: 1 1 100%;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    & > * {
+      width: auto;
+      min-width: 0;
+    }
   }
 `;
 
@@ -85,6 +113,33 @@ const StyledDygmnyTileInner = styled(StyledSwitchButton)<{ $dygmnyTile: boolean 
   text-align: left;
 `;
 
+/** 等级框，样子和旁边的下拉一致。失去焦点或按回车时提交，超出范围的夹回来，填的不是数字就还是原来的等级 */
+function LevelInput({ level, max, setLevel }: { level: number; max: number; setLevel: (level: number) => void }) {
+  const limit = levelLimit(max);
+  const { text, setText, commit } = useDraftText(level, (draft) => setLevel(parseLevel(draft, limit, level)));
+  return (
+    <Input
+      label="选择等级"
+      labelPlacement="outside"
+      radius="none"
+      inputMode="numeric"
+      title={manualRangeText(limit)}
+      value={text}
+      onChange={(evt) => setText(evt.target.value)}
+      onBlur={commit}
+      onKeyDown={(evt) => {
+        if (evt.key === "Enter") commit();
+      }}
+      endContent={<span className="text-light-gray text-[0.8rem] whitespace-nowrap">/ {max}</span>}
+      classNames={{
+        label: "!text-light-gray text-[0.8rem]",
+        inputWrapper: "bg-black-gray h-12 group-data-[focus-visible=true]:!ring-0",
+        input: "font-bold",
+      }}
+    />
+  );
+}
+
 export default function OperatorDisplay() {
   const {
     activeCharName,
@@ -94,7 +149,7 @@ export default function OperatorDisplay() {
     charSpecConfigs,
     setRogueThoughtLoad,
     setPhaseLevel,
-    setFrameIndex,
+    setLevel,
     setPotential,
     setSkillKey,
     setSkillLevel,
@@ -109,8 +164,8 @@ export default function OperatorDisplay() {
   const {
     phaseLevel,
     phases,
-    frameIndex,
-    keyFrames,
+    phase,
+    level,
     potential,
     skillKey,
     skills,
@@ -126,6 +181,10 @@ export default function OperatorDisplay() {
     candleHolder,
     dygmnyTile,
   } = charInput;
+
+  const training = { phaseLevel, level };
+  const locked = charData ? lockedSkills(charData, training) : [];
+  const lockedEquips = (equips ?? []).filter((equip) => !isEquipUnlocked(equip, training)).map((equip) => equip.uniEquipId);
 
   // 面板显示模式
   const [mode, setMode] = useState<"out_game" | "in_game" | "skill">("in_game");
@@ -146,21 +205,10 @@ export default function OperatorDisplay() {
               getValue={(_, i) => "精英" + i}
               selectedKeys={[phaseLevel.toString()]}
               onChange={(evt) => setPhaseLevel(evt.target.value)}
-              isDisabled
             />
           )}
-          {keyFrames && (
-            <ToolSelect
-              disallowEmptySelection={true}
-              label="选择等级"
-              selectedKeys={[frameIndex.toString()]}
-              array={keyFrames}
-              getKey={(_, i) => i.toString()}
-              getValue={(frame) => frame.level + "级"}
-              onChange={(evt) => setFrameIndex(evt.target.value)}
-              isDisabled
-            />
-          )}
+          {/* 换了干员、换了阶段，正在输入的字作废 */}
+          {phase && <LevelInput key={`${activeCharName}-${phaseLevel}`} level={level} max={maxLevelOf(phase)} setLevel={setLevel} />}
           {charData && (
             <ToolSelect
               disallowEmptySelection={true}
@@ -182,8 +230,11 @@ export default function OperatorDisplay() {
                 getValue={(skillItem, i) => `${i + 1}-${skillItem.levels[0].name}`}
                 selectedKeys={[skillKey]}
                 onChange={(evt) => setSkillKey(evt.target.value)}
-                // 公式路径没实现、逐帧引擎也没接入的才置灰；只有引擎能算的照样能选
-                disabledKeys={skills.map((skillItem) => skillItem.skillId).filter((id) => !isSkillSelectable(activeCharName, id, engineCatalog))}
+                getDescription={({ skillId }) => (locked.includes(skillId) ? "当前练度没有解锁" : undefined)}
+                // 没解锁的置灰；公式路径没实现、逐帧引擎也没接入的也置灰，只有引擎能算的照样能选
+                disabledKeys={skills
+                  .map(({ skillId }) => skillId)
+                  .filter((id) => locked.includes(id) || !isSkillSelectable(activeCharName, id, engineCatalog))}
               />
               <ToolSelect
                 disallowEmptySelection={true}
@@ -193,7 +244,6 @@ export default function OperatorDisplay() {
                 getValue={(levelItem) => levelItem.name}
                 selectedKeys={[skillLevel.toString()]}
                 onChange={(evt) => setSkillLevel(evt.target.value)}
-                isDisabled
               />
             </>
           )}
@@ -207,7 +257,9 @@ export default function OperatorDisplay() {
                 getKey={(equip) => equip.uniEquipId}
                 getValue={(equip) => (equip.typeName2 ? equip.typeName2 + "-" : "") + equip.uniEquipName}
                 onChange={(evt) => setUniEquipId(evt.target.value)}
-                isDisabled={!uniEquipId}
+                // 除了「无模组」一个都带不了时整个置灰
+                isDisabled={!uniEquipId || equips.every((equip) => isNoEquip(equip.uniEquipId) || lockedEquips.includes(equip.uniEquipId))}
+                disabledKeys={lockedEquips}
               />
               <ToolSelect
                 disallowEmptySelection={true}
@@ -217,7 +269,7 @@ export default function OperatorDisplay() {
                 getValue={(_, i) => "Lv " + (i + 1)}
                 selectedKeys={[uniEquipLevel.toString()]}
                 onChange={(evt) => setUniEquipLevel(evt.target.value)}
-                isDisabled={!uniEquipId || uniEquipId.startsWith("uniequip_001")}
+                isDisabled={!uniEquipId || isNoEquip(uniEquipId)}
               />
             </>
           )}

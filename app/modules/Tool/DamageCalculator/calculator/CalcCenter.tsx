@@ -367,11 +367,11 @@ export default function CalcCenter() {
       localState.charStates[charInput.name] = {
         name: charInput.name,
         phaseLevel: charInput.phaseLevel,
-        frameIndex: charInput.frameIndex,
+        level: charInput.level,
         skillKey: charInput.skillKey,
         skillLevel: charInput.skillLevel,
         potential: charInput.potential,
-        uniEquipId: charInput.uniEquipId,
+        uniEquipId: charInput.wantedUniEquipId,
         uniEquipLevel: charInput.uniEquipLevel,
         candleHolder: charInput.candleHolder,
         dygmnyTile: charInput.dygmnyTile,

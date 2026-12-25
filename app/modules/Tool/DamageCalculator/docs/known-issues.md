@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector.tsx
   - app/modules/Tool/DamageCalculator/EnemySection/enemyUtils.ts
@@ -35,6 +35,8 @@ sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - yarn.lock
   - pnpm-lock.yaml
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
+  - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/银灰.ts
 ---
 
 # 已知问题登记簿
@@ -113,6 +115,9 @@ sources:
 | 残血型的藏品按 30% 生命的满加成算：热辣可可 +150% 攻击力要一直维持在 30% 生命 | relics/operator-hp.ts 的 `resolveOperatorHp`；calculator/blackboard.ts 的 `passive_hp_ratio_to_attr_add[atk]`、`rogue_2_hp_ratio_to_attr_add[attack_speed]` | 已确认（2026-12-24） | 只带残血型时默认是上限。残血型和满血型同带时不再两边都算满：由「干员当前生命」二选一，默认满血 | 设计如此（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md) 第 1 条；中间的生命比例没有做） |
 | 花-百业俱兴的次数最多填 4 次（合生命 +100%），说明写的是最多 +75% | relics/layer-limit.ts 的 `copperLayerLimit`，读解包 `copper_unlock_layer` 的 `max` | **待核**：解包和说明文字不一致，没有第三方来源 | 只影响干员生命，不影响伤害 | 按解包 |
 | 鸣脊兽、老磨盘、《拳经三问》初始按满层算 | stores/damageCalculator/calcUtils/relicUtils.ts 的 `fullInitLayerValueStrs` | 已确认（2026-12-24） | 实际多半叠不满，默认偏高，要手动改小；卡片上有提醒 | 设计如此（默认按最高档，见[模块 03 第 5.2 节](03-relic-adaptation-guide.md#52-登记一个勾选项条件成不成立由用户定)） |
+| 公式脚本在低练度下的伤害不准：8 名干员（Mon3tr、逻各斯、新约能天使、空弦、莱伊、玛恩纳、维娜·维多利亚、赫德雷）整份按满练写死，银灰的技能倍率、技力也写死；艾拉、丰川祥子、司霆惊蛰的天赋不看精英化阶段，麒麟R夜刀的第二天赋在精英 0、1 也算；艾拉、寒芒克洛丝、麒麟R夜刀只看模组等级、不看带没带，没带模组也加 | calculator/charImpl/ 下各脚本 | 已确认（2026-12-25 读代码） | 只影响公式折叠区里的伤害；面板和逐帧引擎不经过这些数 | 不修（伤害以引擎为准） |
+| 面板表的局内面板没有算天赋：干员脚本里只有银灰的写了 `applyTalent`，而且只在模组 2 级以上时才加（取的是模组改写后的天赋数值）；其余干员，以及银灰没带模组、带不了模组、模组 1 级时，天赋给的攻击力、防御、攻速都不在面板里 | calculator/charImpl/ 下各脚本的 `applyTalent`；calculator/helper.ts 的 `CalculatorHelper.analyzeChar`；OperatorSection/OperatorAttributes.tsx | 已确认（2026-12-25，18 名干员在精英 0、1、2 满级和精英 2 的 1 级下，逐个和引擎的平时面板对照攻击力、防御、生命、攻速；潜能 6，比的时候选的是一技能，Mon3tr 是三技能） | 局内面板和结果区的「平时面板」差出天赋那一份。满练时就有的五处：新约能天使攻击力少约 21%，Mon3tr 攻击力少约 23%（精英 2 的 1 级少约 17%），丰川祥子攻速少 9（精英 1）或 16（精英 2），凛御银灰防御少 80，麒麟R夜刀满练带模组时攻击力少约 9%。低练度多出来的一处：银灰在精英 1、精英 2 不到 60 级（带不了模组）时少了天赋的攻击力加成（精英 1 是 +5%，精英 2 是 +10%，5 潜以上各再 +2%），满练带 3 级模组时对得上。其余干员四项最多差 0.5，是取整先后不同。技能自带的常驻加成同样不在局内面板里（例：赫德雷二技能的被动攻击力 +28%，7 级），它在技能面板里。伤害结果不受影响：引擎按练度直接读天赋，不经过这些脚本；技能面板这四项用的也是引擎的数 | 待决策：局内面板这四项是否也改用引擎的平时面板 |
+| 等级之间的白值是线性插值、四舍五入 | stores/damageCalculator/calcUtils/charUtils.ts 的 `attributesAt` | 已确认（2026-12-25）：是四舍五入，不是向下取整 | 正好落在 .5 上时往哪边舍没有碰到过。对现在这 18 名干员和它们的召唤物没有影响：每个阶段只有两个关键帧，隔的级数（49、69、79、89）都是奇数，插值不会正好落在 .5 上。以后接入关键帧间隔是偶数的干员（比如 4 星精英 0 隔 44 级）时要再看 | 保留登记 |
 | 久居之手（萨卡兹）的层数总能填到 8 层（初始是 5 层）；不带锈刃-久居时上限其实是 5 层 | relics/layer-limit.ts 的 `declaredMaxLayer`，取 `max_stack_cnt_override` | 已确认（2026-12-24） | 没带另一件却填 6～8 层的，攻击力偏高 | 设计如此：输入框不看另一件带没带 |
 | 厉-无皎之昧：公式按干员在沙尘暴里算（攻击力 −60%），逐帧引擎按不在算 | calculator/blackboard.ts 的 `env_001_storm`；engine-client/adapter/effects.ts 的 `NOT_ASSUMED_VALUE_STRS` | 已确认（2026-12-24） | 两边的攻击力差 60%；引擎的假设里写明了 | 设计如此：−60% 和别的加成怎么叠没有依据，引擎不算 |
 | “见衡”默认勾上，按敌人一直处于失衡后的 10 秒内算 | calculator/blackboard.ts 的 `rogue_5_attri_down[unbalance]` | 已确认（2026-12-24） | 没有手段让敌人失衡、或失衡接不上的，默认就偏高，要取消勾选 | 设计如此（同上；勾选项默认都勾上，2026-12-24 起） |

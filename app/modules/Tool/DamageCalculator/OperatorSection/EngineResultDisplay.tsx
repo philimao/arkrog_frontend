@@ -2,9 +2,7 @@ import { Button } from "@heroui/react";
 import { styled } from "styled-components";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import type { CalculatorOutput } from "~/types/gameData";
-import ToolSelect from "../../components/ToolSelect";
 import { damageTypeLabel, damageTypesOf } from "../engine-client/damage-types";
-import { resolveScenario, scenarioChoices, scenarioOptionsOf } from "../engine-client/scenario";
 import { hasFormula } from "../skill-status";
 import { shouldShowFormula } from "./formula-fallback";
 import { formatEngineNumber as format, useEngineResult, useLasting } from "./use-engine-result";
@@ -52,18 +50,6 @@ const StyledHeaderTitle = styled.div`
 const StyledBody = styled.div<{ $dimmed: boolean }>`
   opacity: ${(props) => (props.$dimmed ? 0.4 : 1)};
   transition: opacity 0.15s;
-`;
-
-const StyledOptions = styled.div`
-  margin-left: auto;
-  display: flex;
-  flex-wrap: wrap;
-  /* 说明文字长短不一，几个选项按顶端对齐，下拉才在同一条线上 */
-  align-items: flex-start;
-  gap: 0.5rem 1rem;
-  & > * {
-    width: 12rem;
-  }
 `;
 
 /** 沿用公式结果的两栏表格，去掉重复的底色和内边距 */
@@ -241,9 +227,6 @@ function NumberCells({ parts }: { parts: { type: string; value: number }[] }) {
 export function EngineResultDisplay() {
   const { status, error } = useDamageCalculatorStore((state) => state.engineState);
   const setEngineState = useDamageCalculatorStore((state) => state.setEngineState);
-  const pickedScenario = useDamageCalculatorStore((state) => state.engineScenario);
-  const setEngineScenario = useDamageCalculatorStore((state) => state.setEngineScenario);
-  const position = useDamageCalculatorStore((state) => state.charData?.position);
   /** 引擎的清单；还没取到时是 null，这时不说「没有接入」 */
   const catalog = useDamageCalculatorStore((state) => state.engineCatalog);
   const skillKey = useDamageCalculatorStore((state) => state.charInput?.skillKey);
@@ -279,13 +262,6 @@ export function EngineResultDisplay() {
     const panel = result?.panel?.[phase];
     return panel ? [{ phase, panel }] : [];
   });
-  /**
-   * 清单给现在这个技能列了哪些选项就摆哪些。按现在选的技能，不按 `result` 的：换了技能、新结果还没到时，改的是新技能的选项。
-   * 引擎答不支持时也要摆：原因可能就是选项（几个敌人时有的站法算不了），收起来就改不回去了
-   */
-  const options = result ? scenarioOptionsOf(catalog, skillKey) : [];
-  const scenario = resolveScenario(options, pickedScenario, position);
-
   /** 一段的两种数：每秒伤害、整段总伤 */
   const numbers = (segment: SegmentSummary) => {
     const types = damageTypesOf(segment.byType);
@@ -307,35 +283,6 @@ export function EngineResultDisplay() {
             {enemies.length > 0 && `，${enemies.length} 个敌人合计`}
           </span>
         </StyledHeaderTitle>
-        {options.length > 0 && (
-          <StyledOptions>
-            {options.map((option) => {
-              const choices = scenarioChoices(option);
-              // 页面不认识的类型，不显示
-              if (choices.length === 0) return null;
-              const { key, label, description } = option;
-              return (
-                <div key={key}>
-                  <ToolSelect
-                    array={choices}
-                    getKey={(item) => item.key}
-                    getValue={(item) => item.label}
-                    getDescription={(item) => item.description}
-                    label={label}
-                    aria-label={label}
-                    selectedKeys={choices.filter(({ value }) => value === scenario[key]).map((item) => item.key)}
-                    onChange={(evt) => {
-                      const picked = choices.find((item) => item.key === evt.target.value);
-                      if (picked) setEngineScenario({ ...pickedScenario, [key]: picked.value });
-                    }}
-                  />
-                  {/* 说明放在下拉外面：交给下拉自己显示的话，标签会压在选中的值上 */}
-                  {description && <div className="text-light-gray text-[0.75rem] leading-snug mt-1">{description}</div>}
-                </div>
-              );
-            })}
-          </StyledOptions>
-        )}
       </StyledHeader>
 
       {waitedLong && (

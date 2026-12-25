@@ -1,5 +1,5 @@
 /**
- * 引擎面板照清单和结果通用地渲染：清单加选项、结果多出不认识的字段或伤害类型，界面的代码都不用改。
+ * 引擎面板和场景选项照清单和结果通用地渲染：清单加选项、结果多出不认识的字段或伤害类型，界面的代码都不用改。
  * 只渲染成静态的 HTML，store 和下拉用替身；真实的点击在页面上核对。
  */
 import { createElement } from "react";
@@ -25,6 +25,7 @@ vi.doMock("~/modules/Tool/components/ToolSelect", () => ({ default: (props: Sele
 // 几个计算器模块互相引用，要先从入口进
 await import("~/modules/Tool/DamageCalculator/calculator");
 const { EngineResultDisplay } = await import("~/modules/Tool/DamageCalculator/OperatorSection/EngineResultDisplay");
+const { ScenarioOptions } = await import("~/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions");
 const setEngineScenario = vi.fn();
 
 const segment = { frames: 30, hits: 1, total: 6, byType: { phy: 1, mag: 0, pure: 0, element: 2, plasma: 3 }, dps: 6, future: 1 };
@@ -36,9 +37,10 @@ const result = {
   },
   unsupported: [], assumptions: [], estimated: [], panel: { atk: 1 },
 } as unknown as EnginePublicResult;
-const render = () => {
+const render = () => renderToStaticMarkup(createElement(EngineResultDisplay));
+const renderOptions = () => {
   selects = [];
-  return renderToStaticMarkup(createElement(EngineResultDisplay));
+  return renderToStaticMarkup(createElement(ScenarioOptions));
 };
 beforeEach(() => {
   const zero = { dps: {}, total_damage: {} };
@@ -50,7 +52,8 @@ beforeEach(() => {
 });
 
 test("每种类型一个下拉，名字、说明、当前值来自清单；不认识的类型不显示", () => {
-  const html = render();
+  const html = renderOptions();
+  expect(html).toContain("只影响下面的伤害结果，不改面板");
   expect(selects.map(({ label, array, getValue, selectedKeys }) => [label, array.map(getValue), selectedKeys])).toEqual([
     ["阻挡", ["是", "否"], ["1"]],
     ["摆好了", ["是", "否"], ["1"]],
@@ -153,10 +156,21 @@ test("主结果里不再有公式的数，写死的文字里没有内部用语",
   expect(findInternalWords(html)).toEqual([]);
 });
 
-test("引擎答不支持：场景选项还在，不然选了算不了的选项就改不回去", () => {
-  Object.assign(state, { engineState: { status: "ok", error: null, result: { ...result, status: "unsupported", summary: null, panel: null } } });
-  render();
-  expect(selects.map(({ label }) => label)).toEqual(["阻挡", "摆好了", "怎么放", "几个敌人"]);
+test("场景选项不看有没有结果：答不支持、出错、还在等的时候都在，不然选了算不了的选项就改不回去；结果区里不再有", () => {
+  const states = [
+    { status: "ok", error: null, result: { ...result, status: "unsupported", summary: null, panel: null } },
+    { status: "error", error: "连不上", result: null },
+    { status: "waiting", error: null, result: null },
+    { status: "computing", error: null, result },
+  ];
+  for (const engineState of states) {
+    Object.assign(state, { engineState });
+    renderOptions();
+    expect(selects.map(({ label }) => label), engineState.status).toEqual(["阻挡", "摆好了", "怎么放", "几个敌人"]);
+    selects = [];
+    render();
+    expect(selects, engineState.status).toEqual([]);
+  }
 });
 
 test("引擎答不支持：显示引擎给的原因，不说没有接入；清单里没有的技能才说没有接入", () => {
@@ -189,11 +203,17 @@ test("引擎答不支持：显示引擎给的原因，不说没有接入；清�
   expect(html).not.toContain("还没有接入");
 });
 
-test("没有选项的技能、清单还没到：不摆下拉", () => {
-  Object.assign(state, { charInput: { skillKey: "other" } });
-  render();
-  expect(selects).toEqual([]);
+test("没有选项的技能、没接入的技能、只有页面不认识的选项、清单还没到：场景这一块不渲染", () => {
+  const catalogOf = (scenarioOptions: unknown[]) => ({
+    schemaVersion: ENGINE_API_VERSION, operators: [{ id: "op", name: "某人", skills: [{ id: "s", scenarioOptions }], tokenIds: [] }], noDamageSkills: {},
+  });
+  for (const scenarioOptions of [[], [{ key: "x", kind: "slider", label: "没见过的", default: 1 }]]) {
+    Object.assign(state, { engineCatalog: catalogOf(scenarioOptions) });
+    expect(renderOptions()).toBe("");
+  }
+  Object.assign(state, { engineCatalog: catalogOf(all), charInput: { skillKey: "other" } });
+  expect(renderOptions()).toBe("");
   Object.assign(state, { engineCatalog: null, charInput: undefined, charData: undefined, engineState: { status: "waiting", result: null, error: null } });
-  render();
-  expect(selects).toEqual([]);
+  expect(renderOptions()).toBe("");
+  expect(render()).toContain("伤害结果");
 });

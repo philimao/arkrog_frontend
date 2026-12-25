@@ -46,6 +46,14 @@ export function parseCharModifier(text: Record<keyof CharInput["attributeModifie
   };
 }
 
+/** 干员等级：1 到当前阶段的满级 */
+export const levelLimit = (max: number): ManualLimit => ({ min: 1, max });
+/** 清空了、填的不是数字：还是原来的等级。别的输入框这时按 0 算，等级没有 0，按 0 算就成了 1 级 */
+export const parseLevel = (text: string, limit: ManualLimit, current: number): number => {
+  const level = parseInt(text);
+  return clampManual(Number.isNaN(level) ? current : level, limit);
+};
+
 export const parseRelicLayer = (text: string, limit: ManualLimit = MANUAL_LIMITS.relicLayer): number => clampManual(parseInt(text), limit);
 export const parseCopperLayer = (text: string, limit: ManualLimit = MANUAL_LIMITS.copperLayer): number =>
   clampManual(Math.trunc(Number(text)), limit);

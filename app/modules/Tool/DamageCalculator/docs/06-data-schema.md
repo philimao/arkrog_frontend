@@ -106,15 +106,15 @@ function calculator(input: CalculatorInput): CalculatorOutput
 | `phases` | `CharPhase[]` | 精英化阶段选项 |
 | `phaseLevel` | `number` | 精英化等级 |
 | `phase` | `CharPhase` | 当前精英化阶段数据 |
-| `frameIndex` | `number` | 干员等级（`keyFrames` 下标） |
-| `keyFrames` | `AttributeKeyFrame[]` | 干员等级选项（属性关键帧） |
+| `level` | `number` | 干员等级，1 到当前阶段的满级。白值用 `operatorAttributes(charInput)` 取，不要直接取关键帧 |
 | `potential` | `number` | 潜能 |
 | `skillKey` | `string` | 技能键名（干员实现内 `switch` 的分支键） |
 | `skills` | `SkillData[]` | 技能选项 |
 | `skillLevels` | `{ key: number; name: string }[]` | 技能等级选项 |
-| `skillLevel` | `number` | 技能等级 |
+| `skillLevel` | `number` | 技能等级，是 `skill.levels` 的下标，比显示的小 1（专精三是 9） |
 | `skill` | `SkillLevelData` | 当前技能等级数据 |
-| `uniEquipId` | `string` | 模组 ID |
+| `uniEquipId` | `string` | 生效的模组 ID。练度不够带不了时是「无模组」那一项（`uniequip_001_…`） |
+| `wantedUniEquipId` | `string` | 用户选的模组 ID。带不了也记着，回到可用的练度再带上；存到本地的是它 |
 | `equips` | `UniEquipData[]` | 模组选项 |
 | `uniEquipLevel` | `number` | 模组等级 |
 | `uniEquip` | `UniEquipPhaseData?` | 当前模组阶段数据（可缺省） |
@@ -123,6 +123,24 @@ function calculator(input: CalculatorInput): CalculatorOutput
 | `candleHolder` | `boolean` | 是否为伺烛客（rogue_5 限定） |
 | `dygmnyTile` | `boolean` | 是否在化境地块上 |
 | `charSpec` | `CharSpec[]` | 干员特殊配置生效项（由各干员 `charSpecConfigs` 的 `apply` 产生） |
+
+### 3.1 练度怎么联动
+
+规则都在 `app/stores/damageCalculator/calcUtils/charUtils.ts`，条件从解包数据读，不按稀有度写死。`charSlice.ts` 里改练度、技能、模组的动作都经过 `updateCharState`，一次把牵连的几样定下来。
+
+| 项 | 规则 | 在哪 |
+|---|---|---|
+| 精英化阶段 | `charData.phases` 的下标。换阶段时等级重置成新阶段的满级 | `setPhaseLevel` |
+| 等级 | 1 到这个阶段最后一个关键帧的 `level`，超出的夹住 | `updateCharState`、`maxLevelOf` |
+| 白值 | 在前后两个关键帧之间线性插值，生命、攻击、防御四舍五入。别的字段两帧相同就照取；80.2.0 的数据里，干员和召唤物两帧不同的只有这三项 | `attributesAt`、`operatorAttributes` |
+| 技能 | 看 `charData.skills[].unlockCond`。没解锁的在下拉里置灰；当前的不能用了，换成已解锁的最后一个，升回去不自动换回来 | `lockedSkills` |
+| 技能等级 | 精英 0 是 1～4 级，精英 1 是 1～7 级，精英 2 加专精（技能数据有 10 级时）。超出上限就夹住，升阶段不自动加 | `getSkillLevels` |
+| 模组 | 看模组表的 `unlockEvolvePhase`、`unlockLevel`。带不了时按没带算：`uniEquip` 为空，跟着模组的干员特殊配置也没有。`uniequip_001_…` 是「无模组」，一直可用 | `isEquipUnlocked` |
+| 干员特殊配置 | 阶段、等级、潜能够了才生效 | `updateCharSpec` |
+
+信赖一直按满的算，和练度无关。
+
+**本地存的状态**：存 `level`。以前存的是 `frameIndex`（第几个关键帧），读的时候由 `savedLevel` 换算成那一帧的等级，所以没有升存档版本。`operatorAttributes` 在没有 `level` 时也认 `frameIndex`。
 
 ## 4. CalculatorOutput 结构
 

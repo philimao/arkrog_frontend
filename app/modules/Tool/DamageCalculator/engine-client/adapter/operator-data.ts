@@ -1,5 +1,6 @@
 import type { BlackboardData, CharData, CharTalentData, CharTraitData, UniEquipPhaseData } from "~/types/gameData";
 import type { Blackboard, EngineNotice, TalentInput } from "../../engine-api/types";
+import { isUnlocked } from "~/stores/damageCalculator/calcUtils/charUtils";
 
 /** 选候选项要看的练度 */
 export interface Training {
@@ -24,11 +25,8 @@ export function toBlackboard(blackboard: BlackboardData[]): Blackboard {
 
 /** 最后一个解锁条件和潜能都满足的候选 */
 export function pickCandidate<T extends Candidate>(candidates: T[] | null | undefined, training: Training): T | undefined {
-  return (candidates ?? []).findLast((c) => {
-    const phase = Number(c.unlockCondition.phase.replace("PHASE_", ""));
-    const unlocked = training.phase > phase || (training.phase === phase && training.level >= c.unlockCondition.level);
-    return unlocked && c.requiredPotentialRank <= training.potential;
-  });
+  const { phase: phaseLevel, level, potential } = training;
+  return (candidates ?? []).findLast((c) => isUnlocked(c.unlockCondition, { phaseLevel, level }) && c.requiredPotentialRank <= potential);
 }
 
 /** 当前练度和模组下的特性、天赋。模组可以覆盖特性、覆盖原有天赋、追加隐藏天赋 */

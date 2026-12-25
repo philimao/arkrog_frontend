@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 sources:
   - app/modules/Tool/DamageCalculator/engine-api/types.ts
   - app/modules/Tool/DamageCalculator/engine-client/client.ts
@@ -11,6 +11,7 @@ sources:
   - app/modules/Tool/DamageCalculator/engine-client/adapter/tokens.ts
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/EngineResultDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/FormulaResult.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/formula-fallback.ts
   - app/modules/Tool/DamageCalculator/OperatorSection/use-engine-result.ts
@@ -22,6 +23,7 @@ sources:
   - app/modules/Tool/DamageCalculator/skill-status.ts
   - app/stores/damageCalculator/calcTypes.ts
   - app/stores/damageCalculator/slices/charSlice.ts
+  - app/stores/damageCalculator/calcUtils/charUtils.ts
   - test/DamageCalculator/engine/adapter.test.ts
   - test/DamageCalculator/engine/export-inputs.test.ts
   - test/DamageCalculator/engine/sweep-inputs.test.ts
@@ -35,6 +37,8 @@ sources:
   - test/DamageCalculator/engine-boundary.test.ts
   - test/DamageCalculator/public-wording.test.ts
   - test/DamageCalculator/manual-input.test.ts
+  - test/DamageCalculator/training.test.ts
+  - test/DamageCalculator/operator-display.test.ts
   - test/DamageCalculator/operator-modifier.test.ts
   - test/DamageCalculator/use-draft-text.test.ts
   - test/DamageCalculator/skill-status.test.ts
@@ -88,6 +92,8 @@ flowchart LR
 - **乘区和敌人面板**：用公式路径的分析管线。`buildEngineInput` 从空的 `BuffContext` 开始，依次走 `CalculatorHelper` 的 `analyzeRelics`、`analyzeRogueDifficulty`、`analyzeTopicSpec`、`analyzeEnemySpec`，再用 `calculateEnemyAttr` 得到敌人面板。所以改公式这几段会同时影响引擎的输入。
 - **不用 store 里现成的 `globalAnalysisResult`**：它经过 `analyzeChar`，干员脚本会把写死的天赋写进乘区。
 - 适配层是唯一接触 `BuffContext` 的地方，出去的 `EngineInput` 是纯数据。
+- **练度**：`operator` 里的 `phase`、`level`、`base`、`talents`、`skill`、`equip` 都按界面选的取，等级之间的白值是插值，规则见[模块 06 第 3.1 节](06-data-schema.md#31-练度怎么联动)。召唤物用干员的阶段和等级，超出它自己的范围时夹住。清单点名的召唤物，低练度下也照样带数据，这时它在不在场由引擎看天赋判断。
+- **不是满练度时多一句提示**：精英化阶段、等级、技能等级有一项没到顶（`isFullyTrained`），`notices.assumptions` 最前面加一条 `TRAINING_NOTE`，页面显示在「当前假设」的第一条。潜能、模组等级不看。
 - 召唤物走同一条管线，换成它自己的面板；手填加成、干员特殊配置只给干员本人。
 
 ### 2.2 效果分类
@@ -127,6 +133,7 @@ flowchart LR
 | 攻击力变化百分比（局外、局内） | -100～10000 |
 | 攻击力变化最终值 | ±1000000 |
 | 攻击速度变化值 | ±1000 |
+| 干员等级 | 1～当前阶段的满级 |
 | 藏品层数 | 0～它自己的上限，数据里没写的到 999 |
 | 通宝投出的次数 | 1～它自己的上限，数据里没写的到 999 |
 | 木桩的防御、法抗、减伤 | 0～1000000、0～100、0～1 |
@@ -209,8 +216,9 @@ flowchart LR
 
 从上到下：
 
-1. **伤害结果**（`EngineResultDisplay.tsx`），引擎的结果：标题、场景选项；DPS 和总伤；每段多长、打几下；每个敌人各挨多少（选了几个敌人时）；平时和技能期的面板（结果带 `panel` 时，旧版本的后端没有）；没算进去的、假设、怎么读。
-2. **旧的公式估算（仅供对照）**（`FormulaResult.tsx`），默认收起：公式的六个数（`ResultDisplay.tsx`），和引擎差多少。
+1. **场景**（`ScenarioOptions.tsx`）：面板表下面、伤害结果上面，占整行。当前技能在清单里没有选项、没接入、清单还没取到时整块不显示。
+2. **伤害结果**（`EngineResultDisplay.tsx`），引擎的结果：标题；DPS 和总伤；每段多长、打几下；每个敌人各挨多少（选了几个敌人时）；平时和技能期的面板（结果带 `panel` 时，旧版本的后端没有）；没算进去的、假设、怎么读。
+3. **旧的公式估算（仅供对照）**（`FormulaResult.tsx`），默认收起：公式的六个数（`ResultDisplay.tsx`），和引擎差多少。
 
 选了几个敌人时，结果里多一个 `summary.enemies`（没选、没有稳态、旧版本的后端都没有），页面据此：
 
@@ -220,7 +228,7 @@ flowchart LR
 
 合计和每个敌人的数只看结果里的 `enemies`，不看选项。选了几个敌人而引擎给不出数时（如玛恩纳三技能阻挡着 3 个），折叠区照样写明公式只算一个，这时才去读选项 `enemyCount`。
 
-引擎答不支持时场景选项照样摆着：原因可能就是某个选项，收起来就改不回去了。
+场景那一块只看清单和当前技能，不看引擎有没有给出结果：答不支持的原因可能就是某个选项，收起来就改不回去了。
 
 引擎给不出数、公式又有不是 0 的数时，折叠区自动展开，引擎那一块在原因下面说一句「下面是公式估算的结果」。判断在 `formula-fallback.ts`：
 
@@ -251,7 +259,7 @@ flowchart LR
 | 字段 | 用在哪 |
 |---|---|
 | `operators[].skills[].id` | 要不要发请求；技能下拉置不置灰（`skill-status.ts` 的 `isSkillSelectable`：公式和引擎**都**没有才置灰） |
-| `operators[].skills[].scenarioOptions` | 结果右上角摆哪几个场景选项，请求的 `scenario` 里写哪些键 |
+| `operators[].skills[].scenarioOptions` | 「场景」那一块摆哪几个选项，请求的 `scenario` 里写哪些键 |
 | `operators[].tokenIds` | 拼输入时带哪几种召唤物的数据 |
 | `noDamageSkills` | 不造成伤害的技能，以及给用户看的说明 |
 
@@ -285,6 +293,7 @@ store 的 `engineScenario` **只记用户改过的**，完整的一份由 `resol
 | `engine-boundary.test.ts` | 引擎源码没有回到前端：目录不存在，也没有文件 import 它 |
 | `public-wording.test.ts` | 会公开的文件里没有内部说法 |
 | `skill-status.test.ts` | 技能在两条路径上的状态，置灰和提示 |
+| `training.test.ts`、`operator-display.test.ts` | 练度：插值、联动、旧的本地状态；没解锁的技能和模组置灰 |
 | `manual-input.test.ts` | 手填的数：离谱的夹住，正常的原样通过；层数按每件自己的上限夹 |
 | `operator-modifier.test.ts`、`use-draft-text.test.ts` | 手填加成的框、层数框显示 store 里的值 |
 | `engine/export-inputs.test.ts` | 不是回归测试，是下面的导出脚本，平时跳过 |
@@ -328,7 +337,7 @@ node --import tsx test/calc-engine/tools/check-sweep.mts <输出.jsonl>
 
 第 2 步退出码 0 表示没有超限、没有被拒收、引擎没有抛错或超时。收了但给不出伤害数、或者数不对的，另外分组列出来，要自己看。
 
-- **扫了什么**：六个主题；全部接入的技能 × 三档难度 × 敌人和木桩；每件可选的藏品单独带、一次带很多件；主题机制单独选和全选；场景选项、练度、干员特殊配置、敌人词条逐个取值；各个输入框填离谱的数；把每个合计往两头推到最坏的组合（只带推它的藏品和机制，层数和手填都顶格）；敌人数上限的组合（见下）。
+- **扫了什么**：六个主题；全部接入的技能 × 三档难度 × 敌人和木桩；每件可选的藏品单独带、一次带很多件；主题机制单独选和全选；场景选项、干员特殊配置、敌人词条逐个取值；每个技能在精英 0 满级、精英 1 满级、精英 2 的 1 级和满级下，配最低、最高（精英 1 起再加 7 级）的技能等级和 1 潜、6 潜，没解锁的跳过；满练下逐个模组、逐级；各个输入框填离谱的数；把每个合计往两头推到最坏的组合（只带推它的藏品和机制，层数和手填都顶格）；敌人数上限的组合（见下）。
 - **敌人数上限的组合**：清单里每个有「同一格里有几个敌人」的技能，敌人数取它自己的上限，乘上手填攻速（0、+100、+600）、每秒技力回复（0、+5）和其余场景选项的每种搭配，打木桩、一个高防的、一个高法抗的。别的几组一次只改一个选项、或者手填时用默认场景，碰不到这几项乘在一起的情形。其中技力回复 +5 是唯一一处页面摆不出来的：没有手填框，全部藏品合起来不到 +2，故意多留了余量，直接写进输入。为什么要单扫这一组、结果怎么读，写在后端的说明里。
 - **`DATA_PATH`** 是解包仓库的根目录：离线数据包里的藏品是裁剪过的，全量的从解包读。没有就直接报错，不会悄悄少扫。
 - **关卡**只有 `engine-validation/backend-levels.json` 里的那些，每个主题摆一关，另外把有的敌人各打一遍。

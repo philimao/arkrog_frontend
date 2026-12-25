@@ -3,7 +3,6 @@ import type { BuffContext } from "~/modules/Tool/DamageCalculator/calculator";
 import type { EnemySpec, EnemySpecConfig } from "~/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector";
 import type { ITopicSpecItem } from "~/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector";
 import type {
-  AttributeKeyFrame,
   CharAttributeModifier,
   CalculatorOutput,
   CharData,
@@ -252,10 +251,8 @@ export interface CharInput {
   phaseLevel: number;
   /** 干员精英化阶段 */
   phase: CharPhase;
-  /** 干员等级 */
-  frameIndex: number;
-  /** 干员等级选项 */
-  keyFrames: AttributeKeyFrame[];
+  /** 干员等级，1 到当前阶段的满级。取白值用 `calcUtils/charUtils.ts` 的 `operatorAttributes` */
+  level: number;
   /** 潜能 */
   potential: number;
   /** 技能键名 */
@@ -268,8 +265,10 @@ export interface CharInput {
   skillLevel: number;
   /** 技能数据 */
   skill: SkillLevelData;
-  /** 模组ID */
+  /** 模组ID。练度不够、带不了的时候是「无模组」那一项 */
   uniEquipId: string;
+  /** 用户选的模组。当前练度带不了也记着，回到可用的练度再带上 */
+  wantedUniEquipId: string;
   /** 模组选项 */
   equips: UniEquipData[];
   /** 模组等级 */
@@ -319,8 +318,8 @@ export interface SlicedCalcCharActions {
   setCharsModifier: (charName: string, modifier: CharAttributeModifier) => void;
   /** 设置精英化等级 */
   setPhaseLevel: (phaseLevel: string) => void;
-  /** 设置干员等级 */
-  setFrameIndex: (frameIndex: string) => void;
+  /** 设置干员等级，超出当前阶段范围的夹住 */
+  setLevel: (level: number) => void;
   /** 设置潜能 */
   setPotential: (potential: string) => void;
   /** 设置技能键名 */

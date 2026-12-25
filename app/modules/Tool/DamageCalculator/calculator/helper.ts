@@ -1,3 +1,4 @@
+import { operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 import type {
   CalculatorInput,
   CalculatorOutput,
@@ -14,7 +15,7 @@ import type {
   RelicDataExt,
 } from "~/types/gameData";
 import type { CharInput, RogueInput } from "~/stores/damageCalculator/calcTypes";
-import { isRelicInBlacklist, allowedBlackboardKeyMap, parseDefinedData, isBuffForEnemy } from "../utils";
+import { isRelicInBlacklist, allowedBlackboardKeyMap, isBuffForEnemy } from "../utils";
 import { getCharImpl, getRelicBlackboard, isRelicBlackboard } from "./impls";
 import { BuffContext } from "./buff-context";
 import { BaseNode, ExpressionGroupNode, NumericLiteralNode } from "./ast";
@@ -73,7 +74,7 @@ export class CalculatorHelper {
   static calculateOutsidePanel(input: { charInput: CharInput; context: BuffContext }): CharAttributeExt {
     const { charInput: charInput, context } = input;
     // 获取精英化等级属性
-    const attribute = charInput.phase?.attributesKeyFrames[charInput.frameIndex].data; // TODO 去掉?
+    const attribute = operatorAttributes(charInput);
     const result = { ...attribute, damageScale: 1 } as CharAttributeExt;
 
     /** 覆盖自然技力回复-攻回技能不会自动回复技力 */

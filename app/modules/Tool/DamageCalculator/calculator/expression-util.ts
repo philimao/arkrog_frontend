@@ -3,11 +3,10 @@ import { BuffContext } from "./buff-context";
 import { ExpressionGroupNode, NumericLiteralNode } from "./ast";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
 import { allowedBlackboardKeyMap, snakeToCamel } from "../utils";
+import { operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 
 const common_out_game_expression = (input: { charInput: CharInput; context: BuffContext }, key: string) => {
-  const baseValue = (input.charInput.phase.attributesKeyFrames[input.charInput.frameIndex].data[
-    snakeToCamel(key) as never
-  ] ?? 0) as number;
+  const baseValue = (operatorAttributes(input.charInput)[snakeToCamel(key) as never] ?? 0) as number;
   let expression;
   if (input.context.relic_rune_add[key as keyof typeof input.context.relic_rune_add]) {
     expression = new ExpressionGroupNode("*", "局外" + allowedBlackboardKeyMap[key]).addChild(
@@ -173,8 +172,7 @@ export class ExpressionUtil {
 
   /** 最大生命值 - 局外 干员最大生命值 */
   static operator_out_game_max_hp(input: { charInput: CharInput; context: BuffContext }) {
-    // // 获取精英化等级属性
-    // const attribute = input.charInput.phase?.attributesKeyFrames[input.charInput.frameIndex].data; // TODO 去掉?
+    // const attribute = operatorAttributes(input.charInput);
     // const baseMaxHp = attribute?.maxHp ?? 0;
 
     // return new ExpressionGroupNode("*", "局外最大生命值")
@@ -271,7 +269,7 @@ export class ExpressionUtil {
 
   /** 每秒生命回复 - 局外 干员每秒生命回复 */
   static operator_out_game_hp_recovery_per_sec(input: { charInput: CharInput; context: BuffContext }) {
-    const attribute = input.charInput.phase?.attributesKeyFrames[input.charInput.frameIndex].data; // TODO 去掉?
+    const attribute = operatorAttributes(input.charInput);
     const baseHpRecoveryPerSec = attribute?.hpRecoveryPerSec ?? 0;
 
     return new ExpressionGroupNode("+", "每秒生命回复")
@@ -281,7 +279,7 @@ export class ExpressionUtil {
 
   /** 每秒技力回复 - 局外 干员每秒技力回复 */
   static operator_out_game_sp_recovery_per_sec(input: { charInput: CharInput; context: BuffContext }) {
-    const attribute = input.charInput.phase?.attributesKeyFrames[input.charInput.frameIndex].data; // TODO 去掉?
+    const attribute = operatorAttributes(input.charInput);
     const baseSpRecoveryPerSec = attribute?.spRecoveryPerSec ?? 0;
 
     return new ExpressionGroupNode("+", "每秒技力回复").addChild(

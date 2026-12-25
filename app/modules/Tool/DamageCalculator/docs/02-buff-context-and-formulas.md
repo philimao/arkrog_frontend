@@ -182,7 +182,7 @@ P_out(k) = (base_k + A[k]) × M[k]
 k ∈ atk, def, max_hp 时再乘 stage_rune_mul[k]（关卡词条的直接倍率，没有写入时为 1）
 ```
 
-`base_k` 取自 `charInput.phase.attributesKeyFrames[frameIndex].data` 的驼峰键（snake_case 键经 `utils.ts` 的 `snakeToCamel` 转换，缺失时取 0）。若 `relic_rune_add` / `relic_rune_mul` 中不存在键 `k`，对应段退化（不加 / 不乘）。
+`base_k` 取自 `operatorAttributes(charInput)`（当前阶段、等级的白值，见[模块 06 第 3.1 节](06-data-schema.md#31-练度怎么联动)）的驼峰键（snake_case 键经 `utils.ts` 的 `snakeToCamel` 转换，缺失时取 0）。若 `relic_rune_add` / `relic_rune_mul` 中不存在键 `k`，对应段退化（不加 / 不乘）。
 
 数值路径 `CalculatorHelper.calculateOutsidePanel` 与此同构，但对 `atk`、`def`、`maxHp`、`respawnTime` 在乘算之后做 `Math.round` 取整（全部倍率乘完后只取一次），并额外把 `in_game_buff_add.sp_recovery_per_sec` 加进局外面板的技力回复（攻击回复型技能 `spType === "INCREASE_WHEN_ATTACK"` 时技力回复强制为 0）。
 

@@ -8,6 +8,7 @@ import OperatorSelector from "~/modules/Tool/DamageCalculator/OperatorSection/Op
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import FooterPanel from "~/modules/Tool/DamageCalculator/RelicSection/FooterPanel";
 import { FormulaResult } from "~/modules/Tool/DamageCalculator/OperatorSection/FormulaResult";
+import { ScenarioOptions } from "~/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions";
 import { EngineResultDisplay } from "~/modules/Tool/DamageCalculator/OperatorSection/EngineResultDisplay";
 import EnemySelector from "~/modules/Tool/DamageCalculator/EnemySection/EnemySelector";
 import TopicSpecSelector from "./DamageCalculator/TopicSpecSection/TopicSpecSelector";
@@ -43,6 +44,7 @@ function ToolIndex() {
       {activeCharName && (
         <>
           <OperatorDisplay />
+          <ScenarioOptions />
           <EngineResultDisplay />
           <FormulaResult />
           <div className="text-xs mt-2 mb-4">

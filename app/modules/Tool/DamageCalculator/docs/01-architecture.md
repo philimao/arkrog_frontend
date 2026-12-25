@@ -284,7 +284,7 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `calculator/simulate-core.ts`、`calculator/simulate/` | 废弃的逐帧模拟残骸，勿在其上开发（[08](08-simulate-and-legacy.md)） |
 | `wasm.d.ts` | 从未接入的 WASM 类型残留（[08](08-simulate-and-legacy.md)） |
 | `topics/` | 每主题一份声明式配置与难度解释器（[11](11-topic-config.md)） |
-| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`EngineResultDisplay` 是主结果（逐帧引擎），`FormulaResult` 是收起来的公式结果，里面是 `ResultDisplay` |
+| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`ScenarioOptions` 是引擎的场景选项，`EngineResultDisplay` 是主结果（逐帧引擎），`FormulaResult` 是收起来的公式结果，里面是 `ResultDisplay` |
 | `EnemySection/` | 敌人区 UI：主题/关卡/敌人选择、敌人面板、`EnemySpecSelector` 特殊词条配置表（[05](05-topic-spec-and-enemy-spec.md)） |
 | `RelicSection/` | 藏品弹层、层数输入、底栏 `FooterPanel` 与 Buff 一览 `BuffPanel` |
 | `TopicSpecSection/` | 主题加成弹层：rogue_4～6 的专用面板，rogue_1～3 的通用面板（[05](05-topic-spec-and-enemy-spec.md)） |

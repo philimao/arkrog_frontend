@@ -2,7 +2,7 @@ import type { CalculatorInput, RelicDataExt, RelicWrapper } from "~/types/gameDa
 import { CalculatorHelper } from "../helper";
 import { getRelicBlackboard, isRelicBlackboard } from "../impls";
 import { commonCharRelicBlackboard, commonEnemyRelicBlackboard } from "../blackboard";
-import { isBuffForEnemy, isRelicInBlacklist } from "../../utils";
+import { isBuffForEnemy, isBuffInBlacklist, isRelicInBlacklist } from "../../utils";
 
 /**
  * 打印藏品信息 @deprecated applyAnyRelics无法判断藏品是否生效，可能存在多个buff同时生效的情况，仅能用于判断藏品是否实现黑板
@@ -27,6 +27,9 @@ export function applyAnyRelics(relics: (RelicDataExt & RelicWrapper)[]) {
       if (isRelicBlackboard(buff)) {
         const relicBlackboard = getRelicBlackboard(buff);
         relicBlackboard.apply({ context, relics, buff, relic });
+      } else if (isBuffInBlacklist(buff)) {
+        // 被 disallowedValueStrs 停掉的效果；和 applyRelic 一样，只对走通用黑板的 buff 起作用
+        context.invalidRelics.push(relic);
       } else if (isBuffForEnemy(buff)) {
         commonEnemyRelicBlackboard.apply({ context, relics: relics, buff: buff, relic: relic });
       } else {

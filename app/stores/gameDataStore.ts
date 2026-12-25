@@ -40,6 +40,8 @@ interface GameDataExt {
   skill_table: Record<string, SkillData>;
   /** 模组解包数据 */
   uniequip_table: Record<string, UniEquipData>;
+  /** 开放干员的召唤物（魂灵之影、黄金盟誓等）的解包数据，形状和干员相同。老版本的后端不下发这张表 */
+  token_table?: Record<string, CharData>;
   /** 关卡敌人数据 @deprecated */
   // stageEnemies?: Record<RogueKey, Record<string, EnemyInput[]>>;
 }
@@ -147,6 +149,7 @@ export const useGameDataStore = create<GameDataState & GameDataAction>()(
       character_table: undefined,
       skill_table: undefined,
       uniequip_table: undefined,
+      token_table: undefined,
       autochess: undefined,
       basicLoaded: false,
       basicError: null,

@@ -15,9 +15,15 @@ export const DamageCalculatorSettings: {
     维娜·维多利亚: {
       disabled_skills: ["skchr_siege2_1", "skchr_siege2_2"],
     },
-    // 维什戴尔: {
-    //   disabled_skills: ["skchr_wisdel_1", "skchr_wisdel_2", "skchr_wisdel_3"],
-    // },
+    // 脚本里一技能的分支是空的，而且没有 break，会落进二技能的分支、给出二技能的数；三技能的分支是空的
+    维什戴尔: {
+      disabled_skills: ["skchr_wisdel_1", "skchr_wisdel_3"],
+    },
+    // 脚本里一、二技能的分支是空的；三技能的分支是照搬新约能天使 3 的（50 发子弹、间隔 1.3 秒、轰炸），和莱伊 3 的机制对不上，
+    // 给出的数没有意义，也当没有实现。逐帧引擎三个技能都接了，界面上看引擎的结果
+    莱伊: {
+      disabled_skills: ["skchr_ray_1", "skchr_ray_2", "skchr_ray_3"],
+    },
     玛恩纳: {
       disabled_skills: ["skchr_mlynar_1", "skchr_mlynar_2"],
     },

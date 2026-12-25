@@ -71,7 +71,7 @@ function calculator(input: CalculatorInput): CalculatorOutput
 | 类型 | 内容 | 计算相关字段 |
 |---|---|---|
 | `RelicDataExt`（= `ItemData & RelicData`） | 藏品解包原始数据 | `id`、`name`（中文名，黑名单/局内名单按它匹配）、`buffs: RelicBuff[]` |
-| `RelicWrapper` | 用户态包装 | `userActive`（CalcCenter 已按它过滤）、`hasLayer`/`layer`（层数）、`disabled`（标记尚未实现效果） |
+| `RelicWrapper` | 用户态包装 | `userActive`（CalcCenter 已按它过滤）、`hasLayer`/`layer`（层数）、`conditionOn`（勾选项，没有登记条件的不带）、`hpState`（干员当前生命，没选过时不带）、`disabled`（标记尚未实现效果） |
 
 `RelicBuff` 为 `{ key: string; blackboard: BlackboardData[] }`，`BlackboardData` 为 `{ key: string; value: number; valueStr: string | null }`。独立黑板的注册键取 `blackboard` 中 `key === "key"` 词条的 `valueStr`（`calculator/impls.ts` 的 `getRelicBlackboard`；**该词条缺失时默认键为 `"char"`，未注册键静默返回 no-op**）。藏品 buff 的完整分发规则见 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。
 
@@ -153,7 +153,7 @@ function calculator(input: CalculatorInput): CalculatorOutput
 
 > ⚠️ **`dph` 不是稳定契约字段，禁止跨干员比较或做统一断言。** 类型上的 JSDoc（"面板攻击力"）与多数实现的实际写法不符，且各实现口径已分化。
 
-实测的代表性写法：
+数据里的代表性写法：
 
 | 实现 | `attack.dph` | `skill.dph` |
 |---|---|---|

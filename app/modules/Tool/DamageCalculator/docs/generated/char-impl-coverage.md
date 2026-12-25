@@ -22,8 +22,8 @@ sources:
 | 特种 | 麒麟R夜刀 | 3 | `skchr_yato2_1`，`skchr_yato2_2`，`skchr_yato2_3` | — |
 | 狙击 | 寒芒克洛丝 | 2 | `skchr_kroos2_1`，`skchr_kroos2_2` | — |
 | 狙击 | 空弦 | 3 | `skchr_archet_1`，`skchr_archet_2`，`skchr_archet_3` | — |
-| 狙击 | 维什戴尔 | 3 | `skchr_wisdel_1`，`skchr_wisdel_2`，`skchr_wisdel_3` | — |
-| 狙击 | 莱伊 | 3 | `skchr_ray_1`，`skchr_ray_2`，`skchr_ray_3` | — |
+| 狙击 | 维什戴尔 | 3 | `skchr_wisdel_1`，`skchr_wisdel_2`，`skchr_wisdel_3` | `skchr_wisdel_1`，`skchr_wisdel_3` |
+| 狙击 | 莱伊 | 3 | `skchr_ray_1`，`skchr_ray_2`，`skchr_ray_3` | `skchr_ray_1`，`skchr_ray_2`，`skchr_ray_3` |
 | 狙击 | 迷迭香 | 3 | `skchr_rosmon_1`，`skchr_rosmon_2`，`skchr_rosmon_3` | — |
 | 近卫 | 丰川祥子 | 3 | `skchr_oblvns_1`，`skchr_oblvns_2`，`skchr_oblvns_3` | — |
 | 近卫 | 司霆惊蛰 | 3 | `skchr_leizi2_1`，`skchr_leizi2_2`，`skchr_leizi2_3` | — |
@@ -44,15 +44,17 @@ sources:
 
 ## black-list.ts 禁用技能（disabled_skills）
 
-UI 层 `OperatorSection/OperatorDisplay.tsx` 按干员中文名读取 `DamageCalculatorSettings.operator[name].disabled_skills`，把对应技能选项置灰；行首被 `//` 注释掉的条目不计入。
+这张名单登记的是「公式路径没有实现」的技能。界面经 `skill-status.ts` 的 `skillStatus` 读它：逐帧引擎也没有接入的才在技能下拉里置灰，引擎能算的照样能选，公式结果上方会写明没有实现；行首被 `//` 注释掉的条目不计入。
 
 | 干员 | 禁用技能 | 有无对应实现文件 |
 |---|---|---|
 | 新约能天使 | `skchr_angel2_1` | 有 |
 | Mon3tr | `skchr_monstr_1`，`skchr_monstr_2` | 有 |
 | 维娜·维多利亚 | `skchr_siege2_1`，`skchr_siege2_2` | 有 |
+| 维什戴尔 | `skchr_wisdel_1`，`skchr_wisdel_3` | 有 |
+| 莱伊 | `skchr_ray_1`，`skchr_ray_2`，`skchr_ray_3` | 有 |
 | 玛恩纳 | `skchr_mlynar_1`，`skchr_mlynar_2` | 有 |
 | 逻各斯 | `skchr_logos_1`，`skchr_logos_2` | 有 |
 | 银灰 | `skchr_svrash_1`，`skchr_svrash_2` | 有 |
 
-共 6 名干员、11 个禁用技能。
+共 8 名干员、16 个禁用技能。

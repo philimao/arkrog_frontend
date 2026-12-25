@@ -4,6 +4,7 @@ export default function ToolSelect<T>({
   array,
   getKey = (item) => item as string,
   getValue = (item) => item as string,
+  getDescription,
   ...props
 }: {
   /** 选项数组 */
@@ -12,6 +13,8 @@ export default function ToolSelect<T>({
   getKey?: (item: T, index: number) => string;
   /** 获取选项的描述 */
   getValue?: (item: T, index: number) => string;
+  /** 获取选项的小字说明，没有就不显示 */
+  getDescription?: (item: T, index: number) => string | undefined;
 } & Partial<SelectProps>) {
   return (
     <Select
@@ -32,6 +35,7 @@ export default function ToolSelect<T>({
       {array.map((item, index) => (
         <SelectItem
           key={getKey(item, index)}
+          description={getDescription?.(item, index)}
           classNames={{
             base: "rounded-none data-[hover=true]:!bg-ak-deep-blue data-[focus-visible=true]:!outline-none",
           }}

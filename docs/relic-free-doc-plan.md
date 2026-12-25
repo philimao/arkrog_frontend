@@ -1,6 +1,6 @@
 # 无藏收录 doc-as-code 文档落地计划
 
-> 状态：已落地（2026-07-13 基于 11 智能体全模块调研产出，含线上部署实态核查与四处链路断裂的 tsx 实测确认；同日完成全部文档落地——正文/生成物/共享增补见 docs/README.md 收录，断裂已由 arkrog_backend@790afd6 修复，第六节遗留裁决项仍待维护者定夺）
+> 状态：已落地（2026-07-13 基于 11 智能体全模块调研产出，含线上部署实态核查与四处链路断裂的 tsx 运行确认；同日完成全部文档落地——正文/生成物/共享增补见 docs/README.md 收录，断裂已由 arkrog_backend@790afd6 修复，第六节遗留裁决项仍待维护者定夺）
 > 范围：`app/modules/RelicFree` + `app/modules/RecordDisplay` + `app/modules/IndexPage/IndexRelicFree` + `app/components/RecordCard` + `app/stores/relicFreeStore` + 跨仓库记录/数据链路（arkrog_backend 的 `routers/relic-free.js`、`routers/record.js`、`routers/user.js` favorite/feedback、`utils/appData/*`）
 > 范式：沿用 [damage-calculator-doc-plan.md](damage-calculator-doc-plan.md) 确立的约定——正文下沉模块内、顶层 docs/ 只放跨模块共享、清单类内容脚本生成、frontmatter `last-verified`+`sources`、引用代码用路径+符号名禁行号。
 
@@ -8,8 +8,8 @@
 
 1. **现有文档对无藏近乎零覆盖**：全仓库唯一提及是 `docs/data-pipeline.md` 中一句"服务于无藏记录关卡等展示场景"；glossary 无任何无藏术语、CONTRIBUTING 映射表无触发条目、模块内无 docs/、`test/` 零测试。另有一篇**负价值文档**：`app/docs/RouteGuard使用指南.md` 描述的 RouteGuard/routePermissions 整套子系统零生产引用（纯死代码）——无藏路由公开是因为根本没挂守卫，不是 `"/relic-free": {}` 配置生效。
 2. **权限有三层真相，且仓库内已有权威定义却无人引用**：①前端 level 门槛（提交 ≥3、删除 ≥4）全部是渲染层软守卫；②后端 `routers/record.js` 现行代码有 `router.use` L3 + delete 处理器内 L4 双守卫（本地 HEAD 含 6fe4525 安全修复，**线上部署 3b04de7 落后三周未含**）；③等级语义权威在 `arkrog_backend/docs/Permission.md`（0=VISITOR、1=USER、2=LINKED、3=CONTENT_ADMIN、4=ADMIN、5=SU、6=ROOT）——三个调研切面把它当悬而未决问题，实际仓库里有答案。level 阈值以魔数散落前后端 ≥5 处，且 `/admin` 要求 `>=4` 而 `/redis-admin` 要求 `>4`，一字之差。
-3. **数据写路径断裂实锤（已实测 + 线上 err 日志确认）**：fc2f75f（2025-11-14）删除 `dataCacheManager.get/set` 后三处调用点未迁移，`stagePreviewSingleUpdate`（提交/删除触发的增量重算）100% TypeError 且被 `.catch(console.error)` 吞掉、admin 全量重算必 500、`updateGameData.ts` 因 `stageEnemies.js` 引用已删除的 `processLevelData` 导出而**整体无法启动**；另有隐藏层断裂（`processLevelData` 已变 async 未 await、`camelToKebab[key]` 对函数做下标访问恒 undefined）。**`docs/data-pipeline.md`（last-verified 2026-06-11）把该链路描述为可用，属重大失实，必须勘误**。前端"提交后 2 秒强刷最少人数"的契约实际落空。
-4. **`/api/parse-redirect` 是幻影端点**：nginx 无此配置、后端全分支 git 历史从未有过、线上实测 404——b23 短链解析自上线以来一直是坏的，且 `URLValidation` 不校验 `res.ok` 会把 404 body 当解析结果。另线上两份 .env 均未配 `YoutubeToken`，YouTube 解析必走失败分支。
+3. **数据写路径断裂实锤（已复现 + 线上 err 日志确认）**：fc2f75f（2025-11-14）删除 `dataCacheManager.get/set` 后三处调用点未迁移，`stagePreviewSingleUpdate`（提交/删除触发的增量重算）100% TypeError 且被 `.catch(console.error)` 吞掉、admin 全量重算必 500、`updateGameData.ts` 因 `stageEnemies.js` 引用已删除的 `processLevelData` 导出而**整体无法启动**；另有隐藏层断裂（`processLevelData` 已变 async 未 await、`camelToKebab[key]` 对函数做下标访问恒 undefined）。**`docs/data-pipeline.md`（last-verified 2026-06-11）把该链路描述为可用，属重大失实，必须勘误**。前端"提交后 2 秒强刷最少人数"的契约实际落空。
+4. **`/api/parse-redirect` 是幻影端点**：nginx 无此配置、后端全分支 git 历史从未有过、线上请求 404——b23 短链解析自上线以来一直是坏的，且 `URLValidation` 不校验 `res.ok` 会把 404 body 当解析结果。另线上两份 .env 均未配 `YoutubeToken`，YouTube 解析必走失败分支。
 5. **举报是写入即黑洞**：ReportModal 发送的 `stageId` 被 `routers/user.js` POST /feedback 的 insertOne 字段清单静默丢弃，Feedback 集合全仓库零读取方，成功 toast 承诺的"个人中心回执"对应 `Home/Message` 静态 stub。
 6. **删除是硬删除且副作用矩阵不完整**：Records ✓删、stagePreview ✓刷新（当前断裂）、`Users.favorite` ✗、session ✗、`latestRecordIds` 永久缓存 ✗ → 悬挂收藏永久残留且无 UI 清理入口。Favorite 页有叠加缺陷组：分页控件因 `title==='record'` vs 实际 `'记录收藏'` 字符串比较永不渲染（收藏只能看前 60 条）、`mergeArray` 是从索引 0 起的按位覆盖、前 60 条全悬挂时无限 POST 循环、RecordCard 条件 Hook 违规（延迟引爆）。
 7. **stage id 命名约定是全模块的隐式基石**：`ro{n}_{b|n|e|sv|ev|t|duel|dv}_{idx}[_变体]` 的字符串解析支撑前端 `navOfZone` 七组筛选器、后端 `skipStage`/breadcrumb 生成、甚至计算器 blackboard。版本敏感硬编码横跨两仓库 10+ 处：前端 `numOfMinorBoss` ↔ 后端 `numOfZone3Boss` 同值双份必须人工同步；rogueKey 推导 5 文件 7 处两种写法（6 处 `"rogue_"+ro.slice(-1)` 在 ro10 时产出 rogue_0，仅 SubmitRecordForm 的 `replace("ro","rogue_")` 安全）；`topicMaxLevels`/`StageLevels`/EnemyAvatar preset/按主题命名的静态图素材，缺项全部静默失败。
@@ -92,7 +92,7 @@ arkrog_backend/docs/DataCache.md               # 跨仓库联动件（见 E 表�
 
 | 文档 | 优先级 | 要点 |
 |---|---|---|
-| `api-endpoints.md` | P0 | 端点-调用点对照表，全文 matchAll `_get/_post`（范围内 100% 静态字面量，已实测验证）；扫描范围：RelicFree、RecordDisplay、IndexRelicFree、RecordCard、relicFreeStore、appDataStore（Home/Favorite 是否纳入待裁决） |
+| `api-endpoints.md` | P0 | 端点-调用点对照表，全文 matchAll `_get/_post`（范围内 100% 静态字面量，已跑过验证）；扫描范围：RelicFree、RecordDisplay、IndexRelicFree、RecordCard、relicFreeStore、appDataStore（Home/Favorite 是否纳入待裁决） |
 | `stage-filter-rules.md` | P1 | navOfZone 的 id/名称/filter 源码摘录/语义对照表 + numOfMinorBoss/excludeIds 快照；语义列沿 LIST_PURPOSES 手工字典模式 |
 | `hardcode-snapshot.md` | P1 | 版本敏感字面量机器快照；rogueKey 推导点全仓正则枚举（防手写登记漏点）；"为何敏感"留给手写正文互链 |
 

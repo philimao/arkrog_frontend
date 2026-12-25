@@ -91,11 +91,10 @@ sources:
 | 写法 | 文件 | 源码摘录 |
 |---|---|---|
 | `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/components/RecordCard/RecordCard.tsx | `const ro = "rogue_" + record?.stageId.split("_")[0].slice(-1);` |
-| `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/components/RecordCard/RecordCard.tsx | `const topicId = "rogue_" + record.stageId.split("_")[0].slice(-1);` |
 | `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/modules/RecordDisplay/ReportModal.tsx | `const topicId = "rogue_" + activeRecord.stageId.split("_")[0].slice(-1);` |
 | `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/modules/RelicFree/Stage/StageDetail.tsx | `const rogueKey: RogueKey = ("rogue_" + ro.slice(-1)) as RogueKey;` |
 | `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/modules/RelicFree/Stage/index.tsx | `const rogueKey: RogueKey = ("rogue_" + ro.slice(-1)) as RogueKey;` |
 | `"rogue_" + ….slice(-1)`（ro10 击穿，见上方警示） | app/modules/RelicFree/Stage/index.tsx | `const rogueKey: RogueKey = ("rogue_" + ro.slice(-1)) as RogueKey;` |
 | `.replace("ro", "rogue_")`（对 ro10 安全） | app/modules/RelicFree/Stage/SubmitRecordForm.tsx | `const rogueKey = effectiveStageId.split("_")[0].replace("ro", "rogue_");` |
 
-**共 7 处（slice(-1) 写法 6 处，replace 写法 1 处）。**
+**共 6 处（slice(-1) 写法 5 处，replace 写法 1 处）。**

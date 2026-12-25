@@ -13,6 +13,7 @@ import RelicsContainer from "~/modules/Tool/DamageCalculator/RelicSection/Relics
 import type { RelicWrapper } from "~/types/gameData";
 import RelicItem from "~/modules/Tool/DamageCalculator/RelicSection/RelicItem";
 import BuffText from "~/modules/Tool/DamageCalculator/RelicSection/BuffText";
+import OperatorHpOption from "~/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption";
 import type { AdditionEntry } from "../calculator/helper";
 import { CalculatorHelper } from "../calculator/helper";
 import { useShallow } from "zustand/react/shallow";
@@ -339,6 +340,8 @@ export default function RelicSelector() {
           </StyledSelectedRelicsContainer>
           <StyledClearRelicsButton onClick={() => setSelectedIds([])}>清空</StyledClearRelicsButton>
         </StyledSelectedRelics>
+
+        <OperatorHpOption />
 
         <StyledBuffContainer>
           {Object.keys(typeMap).map((type) => (

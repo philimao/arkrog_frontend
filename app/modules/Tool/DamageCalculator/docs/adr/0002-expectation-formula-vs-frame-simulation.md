@@ -1,6 +1,6 @@
 ---
-status: 补记
-last-verified: 2026-06-11
+status: 已废弃
+last-verified: 2026-12-24
 sources:
   - app/modules/Tool/DamageCalculator/calculator/calculator.ts
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
@@ -16,6 +16,8 @@ sources:
 ---
 
 # ADR-0002：生产路径用期望公式，逐帧模拟仅为预留方向
+
+> ⚠️ 已由 [ADR-0008](0008-frame-engine-alongside-formula.md) 接替（2026-12-23）：新增了逐帧引擎，2026-12-24 起引擎在后端仓库，伤害以它为准，公式的伤害数字收起仅供对照；下面四条重启条件在 ADR-0008 里回应过。本文保留作历史记录，其中关于三代模拟残骸的盘点仍然属实，新引擎没有建在它们上面。
 
 | | |
 |---|---|

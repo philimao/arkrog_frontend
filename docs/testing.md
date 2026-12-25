@@ -1,17 +1,39 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-24
 sources:
   - package.json
   - vite.config.ts
   - tsconfig.json
   - README.md
   - test/DamageCalculator/index.test.ts
+  - test/DamageCalculator/topic-difficulty.test.ts
+  - test/DamageCalculator/topic-navigation.test.ts
+  - test/DamageCalculator/topic-mechanics.test.ts
+  - test/DamageCalculator/relic-routing.test.ts
+  - test/DamageCalculator/stage-rune.test.ts
+  - test/DamageCalculator/stage-level-file.test.ts
+  - test/DamageCalculator/enemy-attr.test.ts
+  - test/DamageCalculator/engine/adapter.test.ts
+  - test/DamageCalculator/engine/export-inputs.test.ts
+  - test/DamageCalculator/engine/sweep-inputs.test.ts
+  - test/DamageCalculator/manual-input.test.ts
+  - test/DamageCalculator/operator-modifier.test.ts
+  - test/DamageCalculator/use-draft-text.test.ts
+  - test/DamageCalculator/formula-result.test.ts
+  - test/DamageCalculator/operator-attributes.test.ts
+  - test/DamageCalculator/engine-client.test.ts
+  - test/DamageCalculator/engine-boundary.test.ts
+  - test/DamageCalculator/public-wording.test.ts
+  - test/DamageCalculator/relic-coverage.report.test.ts
+  - test/DamageCalculator/gen-topic-fixtures.mjs
+  - tools/ocr-eval/local-ocr.test.ts
+  - tools/ocr-eval/shadow-wiring.test.ts
   - app/modules/Tool/DamageCalculator/calculator/index.ts
 ---
 
 # 测试运行与工程环境
 
-本篇是仓库级工程事实的单一来源：怎么跑测试、vitest 的配置从哪来、包管理器与 CI 的真实现状。模块内部的测试设计（夹具结构、基线值从何而来、为什么现在全红）不在本篇展开，见 [09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
+本篇是仓库级工程事实的单一来源：怎么跑测试、vitest 的配置从哪来、包管理器与 CI 的真实现状。模块内部的测试设计（夹具结构、基线值从何而来、为什么干员金值测试全红）不在本篇展开，见 [09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
 
 ## 1. 命令速查
 
@@ -52,16 +74,82 @@ sources:
 
 包管理器的最终约定及其在 PR 流程中的检查项见 [CONTRIBUTING.md](../CONTRIBUTING.md)。
 
-## 4. 测试套件现状：唯一套件，4/4 全红
+## 4. 测试套件现状
 
-仓库目前**只有一个测试套件**：`test/DamageCalculator/index.test.ts`，含 4 个用例（赫德雷 / Mon3tr / 维娜·维多利亚 / 维什戴尔），每个用例从 `test/DamageCalculator/data/` 加载一份手工导出的 JSON 夹具，对 `calculator/calculator.ts` 的 `calculator` 完整输出做精确浮点 `toEqual` 断言。
+2026-12-24 `pnpm test` 的运行结果：30 个测试文件中 24 个通过、5 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 373 个用例通过、8 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
-> ⚠️ **当前 4/4 用例全部失败，这是已知状态，不是你改坏的。** 本文档写作当日（2026-06-11）实测 `pnpm test`，四个用例均抛 `TypeError: Cannot read properties of undefined (reading 'in_game_buff_add')`。根因是夹具仍是 2025-05 旧输入契约（缺 `buffContext` 等现行 `CalculatorInput` 必需字段），而测试里的 `as unknown as CalculatorInput` 双重强转让 TypeScript 完全无法提示这一点。根因分析与修复方案（为什么 `BuffContext` 不能 JSON 序列化、夹具应当怎么重建）见 [09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
+只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
-由此推出两条工程纪律：
+### 4.1 常规测试
 
-- **不要以"有测试保护"为前提做任何重构。** 计算器核心代码在测试创建后又演进了数月，这段时间内仓库实际处于零有效测试覆盖状态。
-- 在修复夹具之前，**测试跑红不构成 PR 阻塞依据，跑绿也不构成正确性证据**——但这绝不意味着可以放任，修复路线见上面链接的 09 篇。
+都在 `test/DamageCalculator/` 下，输入来自仓库内的夹具或自构造数据，不联网。
+
+| 文件 | 测什么 |
+|---|---|
+| `index.test.ts` | 4 名干员的完整输出与金值精确相等。**已知全部失败**，见 4.3 |
+| `topic-difficulty.test.ts` | 主题配置的难度部分：与旧实现逐槽对照、配置自检、锁定数值、与 tomimi.dev 读数对照、与解包一致 |
+| `topic-navigation.test.ts` | 区域分区与默认层：与旧实现对照、每个关卡都有分区收录、没有空分区、登记的 id 都存在 |
+| `topic-mechanics.test.ts` | 通用主题机制面板：每条 buff 真的写进了乘区、数值、分组上限、按难度和主题清理；子职业列表选择器 |
+| `relic-options.test.ts` | 藏品能不能选（国王套、被停掉效果的）、界面说明、勾选项、干员当前生命 |
+| `relic-assigned-buffs.test.ts` | 「给了当前这名干员」的 7 件：落在哪个乘区、对哪个职业生效；有本地解包（`DATA_PATH`）时与 `charBuffData` 对账 |
+| `relic-routing.test.ts` | 曾经「算得出但算错」或「该算而没算」的藏品，应当落在哪个乘区、对谁生效；两件探针看不出来但确实生效的藏品 |
+| `stage-rune.test.ts` | 关卡词条只改它该改的对象，先加后乘 |
+| `stage-level-file.test.ts` | 有替换文件的关卡取最后一项 |
+| `enemy-attr.test.ts` | 敌人面板的数值路径，以及它与面板公式的一致性 |
+| `copper-layer.test.ts` | 通宝层数按倍数放大增益 |
+| `rogue6-scraps.test.ts` | rogue_6 的零件清单与可选项 |
+| `navigation-race.test.ts` | 关卡加载期间切换导航，过期响应不覆盖新选择 |
+| `skill-status.test.ts` | 一个技能在公式路径、逐帧引擎上各是什么状态（实现了、不改变伤害、没有），下拉里哪些置灰、公式折叠区里写什么 |
+| `operator-attributes.test.ts` | 干员区「技能面板」：引擎有面板用引擎的，没有就用公式的并说明 |
+| `formula-result.test.ts` | 公式的估算默认收起；引擎给不出数而公式有数时自动展开；几个敌人时写明公式只算一个 |
+| `engine-client.test.ts` | 请求逐帧引擎的调用端：防抖、取消、缓存、重试，各种失败各说什么话 |
+| `public-wording.test.ts` | 会公开的文件里没有内部说法。词表只存哈希，加词的办法见文件头 |
+| `engine-boundary.test.ts` | 引擎源码没有回到前端：`engine/` 目录不存在，也没有文件 import 它 |
+| `manual-input.test.ts` | 手填的加成、层数夹在范围里；层数按每件自己的上限 |
+| `operator-modifier.test.ts` | 手填加成的四个框显示当前干员在 store 里的值 |
+| `use-draft-text.test.ts` | 层数框平时跟着 store 走，正在输入时留着输入的字 |
+| `engine/adapter.test.ts` | 适配层：从计算器状态生成引擎输入，藏品和词条怎么分类 |
+
+三个 `topic-*` 测试各自防什么、防不住什么，见[模块 11 第 6 节](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md#6-测试各防什么)。
+
+### 4.2 默认跳过的报告与评测
+
+设环境变量才运行，都需要仓库外的数据或目录。前三个会**写文件**，不是回归测试。
+
+| 文件 | 作用 | 怎么跑 |
+|---|---|---|
+| `test/DamageCalculator/engine/export-inputs.test.ts` | 照后端给的请求清单，用真实的 store 和适配层生成引擎输入，给后端的引擎测试用。用法见[模块 13 第 6 节](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md#6-测试) | 设 `ENGINE_INPUTS_DIR`，指向放着 `requests.jsonl` 的目录 |
+| `test/DamageCalculator/engine/sweep-inputs.test.ts` | 把真实页面拼得出的近三万种配置写成引擎请求体，交给后端扫一遍校验收不收。用法见[模块 13 第 6.3 节](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md#6-测试) | 设 `SWEEP_FILE`（输出文件，放在仓库外），`DATA_PATH` 指向解包仓库，约 2 分半 |
+| `test/DamageCalculator/relic-coverage.report.test.ts` | 扫描全部藏品、通宝，列出计算器能算和不能算的，写入 `reports/coverage-*.json`（不入库）。随后**查漏**：与分诊登记表 `data/relic-triage.json`、`data/relic-should-compute.json` 对账，有没登记的新藏品、过期的登记或两份清单对不上就失败并列出名字；通过后生成 `reports/relic-triage.md`（入库）。报错怎么处理见[模块 14](../app/modules/Tool/DamageCalculator/docs/14-relic-triage.md#3-数据更新后怎么查漏) | 设 `RELIC_COVERAGE=1`，`DATA_PATH` 指向解包仓库（登记表对应 80.2.0），加 `--pool=threads`，约 8 秒 |
+| `tools/ocr-eval/local-ocr.test.ts`、`shadow-wiring.test.ts` | 黑流地图识别的 OCR 评测 | 见文件头注释 |
+
+```bash
+RELIC_COVERAGE=1 DATA_PATH=<解包仓库> pnpm exec vitest run test/DamageCalculator/relic-coverage.report.test.ts --pool=threads
+ENGINE_INPUTS_DIR=<目录> pnpm exec vitest run test/DamageCalculator/engine/export-inputs.test.ts
+```
+
+### 4.3 已知失败的金值测试
+
+> ⚠️ `index.test.ts` 的 4 个用例（赫德雷 / Mon3tr / 维娜·维多利亚 / 维什戴尔）均抛 `TypeError: Cannot read properties of undefined (reading 'in_game_buff_add')`，不是你改坏的。根因是夹具仍是旧输入契约，缺 `buffContext`，而测试里的 `as unknown as CalculatorInput` 让 TypeScript 无法提示。修复方案见 [09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)。
+
+因此**干员脚本（`calculator/charImpl/`）没有回归保护**，改动后要手工核对。不要为了变绿去改金值基线或绕过断言。敌人侧、主题配置和藏品落点有上表的测试保护。
+
+### 4.4 夹具生成
+
+`test/DamageCalculator/gen-topic-fixtures.mjs` 从解包主题表生成 `data/topic-unpacked.json` 与 `data/topic-navigation.json`，游戏数据更新后重跑。命令、数据格式要求和之后的核对步骤见[模块 11 第 7 节](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md#7-游戏更新后怎么核对)。`data/` 下的其他夹具不由它生成；`legacy/` 是冻结的旧实现，不要修改。
+
+### 4.5 类型检查的存量错误
+
+2026-12-24 的运行结果是 12 个，改动前后数量不应增加：
+
+| 文件 | 个数 |
+|---|---|
+| `app/modules/Tool/DamageCalculator/calculator/simulate-core.ts` | 3 |
+| `app/modules/Tool/DamageCalculator/calculator/charImpl/Hoederer_beta.ts` | 2 |
+| `app/modules/Tool/DamageCalculator/calculator/simulate/char/近卫/赫德雷.ts` | 2 |
+| `app/modules/Tournament/components/TournamentForm/TournamentTeamsAccordionItem.tsx` | 3 |
+| `app/modules/Tool/Autochess/hooks/imageMatch/matcher.worker.ts` | 1 |
+| `app/modules/TopNav/UserAvatar.tsx` | 1 |
 
 ## 5. CI 现状：没有任何自动触发
 
@@ -73,7 +161,7 @@ sources:
 | git hooks（`.husky/` 等） | 不存在 |
 | 测试触发方式 | 仅人工在本地执行 `pnpm test` |
 
-也就是说"数据更新后自动验证"目前没有任何机械触发点：上游游戏数据更新、依赖升级、计算公式改动，都不会有任何东西自动跑一遍测试。接入 CI 是已规划方向，触发时机与验证流水线的设计随藏品 buff 量自动验证一起讨论，见 [10-relic-buff-verification.md](../app/modules/Tool/DamageCalculator/docs/10-relic-buff-verification.md)。在 CI 落地之前，请把"提交前本地 `pnpm test` + `pnpm typecheck`"当作自我约束（注意第 4 节：当前测试红是已知状态，看 typecheck 和你自己新增用例的结果）。
+也就是说"数据更新后自动验证"目前没有任何机械触发点：上游游戏数据更新、依赖升级、计算公式改动，都不会有任何东西自动跑一遍测试。接入 CI 是已规划方向，触发时机与验证流水线的设计随藏品 buff 量自动验证一起讨论，见 [10-relic-buff-verification.md](../app/modules/Tool/DamageCalculator/docs/10-relic-buff-verification.md)。在 CI 落地之前，请把"提交前本地 `pnpm test` + `pnpm typecheck`"当作自我约束（两者都有已知失败，基线见第 4 节，看有没有新增）。
 
 ## 6. 文档生成
 

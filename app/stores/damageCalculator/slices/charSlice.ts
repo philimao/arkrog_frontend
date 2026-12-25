@@ -17,6 +17,7 @@ import {
 } from "../calcUtils/charUtils";
 import { getCharImpl } from "~/modules/Tool/DamageCalculator/calculator/impls";
 import { calculatorStorage } from "../localStorage";
+import { keepScenario, scenarioOptionsOf } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
 
 export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharActions> = (set, get) => ({
   ...intialCalcCharState,
@@ -43,6 +44,9 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
     const { charList } = state;
     const charData = charList.find((charData) => charData?.name === charName);
     if (!charData) throw new Error(`${charName} Not Found`);
+
+    /** 重新选中同一名干员不算换干员 */
+    const sameChar = state.charData?.name === charName;
 
     // 获取干员初始状态
     const localState = calculatorStorage.read();
@@ -141,6 +145,8 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
           /** 干员特殊配置 */
           charSpec,
         };
+        // 换了干员，上一名干员选的场景选项一个都不带过来
+        state.engineScenario = sameChar ? keepScenario(scenarioOptionsOf(state.engineCatalog, skillKey), state.engineScenario) : {};
       },
       undefined,
       "setActiveCharName",
@@ -249,6 +255,7 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
           skillKey,
           charSpecConfigs: charSpecConfigs,
         });
+        state.engineScenario = keepScenario(scenarioOptionsOf(state.engineCatalog, skillKey), state.engineScenario);
       },
       undefined,
       "setSkillKey",

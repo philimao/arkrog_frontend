@@ -12,6 +12,12 @@ export interface IBuffContext {
     enemy_def: ExpressionGroupNode;
     /** 敌人最大生命值减少来源 */
     enemy_max_hp: ExpressionGroupNode;
+    /** 关卡 rune 对我方全体干员的攻击力倍率（直接倍率，如「险路勿近」的 ×0.5） */
+    atk: ExpressionGroupNode;
+    /** 关卡 rune 对我方全体干员的防御力倍率 */
+    def: ExpressionGroupNode;
+    /** 关卡 rune 对我方全体干员的生命上限倍率 */
+    max_hp: ExpressionGroupNode;
   };
   /** 干员养成、藏品rune 局外加算 */
   relic_rune_add: {
@@ -141,6 +147,9 @@ export class BuffContext implements IBuffContext {
     enemy_atk: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
     enemy_def: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
     enemy_max_hp: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
+    atk: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
+    def: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
+    max_hp: new ExpressionGroupNode("*", "关卡加成").addChild(new NumericLiteralNode(1, "基数")),
   };
   relic_rune_add: IBuffContext["relic_rune_add"] = {
     max_hp: new ExpressionGroupNode("+", "局外加算"),
@@ -224,6 +233,9 @@ export class BuffContext implements IBuffContext {
       enemy_atk: this.stage_rune_mul.enemy_atk.clone(),
       enemy_def: this.stage_rune_mul.enemy_def.clone(),
       enemy_max_hp: this.stage_rune_mul.enemy_max_hp.clone(),
+      atk: this.stage_rune_mul.atk.clone(),
+      def: this.stage_rune_mul.def.clone(),
+      max_hp: this.stage_rune_mul.max_hp.clone(),
     };
 
     // 深度克隆 relic_rune_add

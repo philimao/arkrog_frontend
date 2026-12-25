@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-24
 sources:
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
   - app/modules/Tool/DamageCalculator/calculator/index.ts
@@ -7,6 +7,7 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/black-list.ts
+  - app/modules/Tool/DamageCalculator/skill-status.ts
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
   - app/modules/Tool/DamageCalculator/EnemySection/EnemyDisplay.tsx
@@ -30,7 +31,7 @@ sources:
 
 ## 1. 新增一个干员：从建文件到出数
 
-1. **确认数据已上架**：干员能否出现在前端列表由后端 `ACTIVE_CHARS` 白名单控制，见[数据管线 Runbook](../../../../../docs/data-pipeline.md)。
+1. **确认数据已上架**：干员能否出现在前端列表由后端入库的名单控制（`utils/gamedata/calculatorOperators.js`，原环境变量 `ACTIVE_CHARS`），见[数据管线 Runbook](../../../../../docs/data-pipeline.md)。
 2. **建文件**：`calculator/charImpl/<职业中文名>/<干员名>.ts`。文件名必须严格等于解包数据中的 `charData.name`（命名铁律见 §2）。职业子目录名只是人为分类，对注册无影响，但**必须有这一层子目录**。
 3. **实现 `calculator`**（必选）：照 §3 模板填入该干员的基础攻击间隔、技能分支。保存后由 `calculator/index.ts` 自动注册，**不需要改任何注册代码**。
 4. **按需导出钩子**：`applyTalent`（天赋 / 模组增益进乘区，参与计算）、`applySkill`（仅技能面板展示）、`charSpecConfigs`（UI 开关 / 下拉），见 §4。
@@ -188,7 +189,7 @@ export const calculator: CalculatorImpl = (input: CalculatorInput): CalculatorOu
 | `applySkill` | 否 | `OperatorSection/OperatorAttributes.tsx` 的 `OperatorAttributes`（`mode === "skill"`） | 渲染"技能"页签的属性面板时 | **仅 UI 展示** |
 | `charSpecConfigs` | 否 | `app/stores/damageCalculator/slices/charSlice.ts` 的 `createCharSlice` | 选中干员 / 切技能 / 切模组时 | UI 配置项，其产物经 `charSpec` 进入计算 |
 
-> ⚠️ **`applySkill` 只影响面板展示，不参与 DPS 计算。** `OperatorAttributes` 在技能页签下先 `context.clone()` 再调用 `applySkill`，这个克隆上下文只用来生成展示用表达式，从不流回 `calculator()` 的输入。计算器内的技能加攻全部是 `calculator` 函数里的硬编码常量（如赫德雷.ts 各分支的 `skillBuffIn`），与 `applySkill` 读取的 `skill.blackboard` 是**两套数据源**——只改一处必然出现"面板属性与伤害数值对不上"。新增实现时，两处都要写，且数值要同源核对。
+> ⚠️ **`applySkill` 只影响面板展示，不参与 DPS 计算。** 引擎给了技能期面板时，攻击力、防御、生命、攻速四项显示引擎的数（[13 的 4.2 节](./13-engine-client.md#42-干员区的技能面板)），它只在引擎没有面板时起作用。 `OperatorAttributes` 在技能页签下先 `context.clone()` 再调用 `applySkill`，这个克隆上下文只用来生成展示用表达式，从不流回 `calculator()` 的输入。计算器内的技能加攻全部是 `calculator` 函数里的硬编码常量（如赫德雷.ts 各分支的 `skillBuffIn`），与 `applySkill` 读取的 `skill.blackboard` 是**两套数据源**——只改一处必然出现"面板属性与伤害数值对不上"。新增实现时，两处都要写，且数值要同源核对。
 
 各钩子写法要点：
 
@@ -248,11 +249,11 @@ Mon3tr: {
 },
 ```
 
-消费方是 `OperatorSection/OperatorDisplay.tsx` 的 `OperatorDisplay`：把 `DamageCalculatorSettings.operator[activeCharName]?.disabled_skills` 传给技能下拉的 `disabledKeys`，被禁用的技能在下拉中不可选。
+消费方是 `skill-status.ts` 的 `skillStatus`：它把「公式路径有没有实现」（干员有脚本、技能不在这张名单里）和「逐帧引擎有没有接入」合在一起。`OperatorSection/OperatorDisplay.tsx` 的技能下拉只把**两条路径都没有**的技能置灰（`isSkillSelectable`）；公式路径没有实现、引擎能算的技能照样能选，这时 `OperatorSection/ResultDisplay.tsx` 在公式的折叠区里写明「公式路径没有实现这个技能」（`formulaNotice`），免得把全 0 当成真的没有伤害。所以这张名单现在的意思是「公式路径没有实现」，不等于「界面上选不了」。名单里的技能，`calculator/CalcCenter.tsx` 不调用公式脚本，直接给全 0 的结果。
 
-只实现了部分技能的干员，**实现文件里的空分支与黑名单条目必须成对出现**：黑名单挡住用户选择，空分支兜底防御。补全某个技能的实现后，记得同步从黑名单移除。
+只实现了部分技能的干员，**实现文件里的空分支与黑名单条目必须成对出现**：黑名单让界面知道这个技能公式没有实现，空分支兜底防御。补全某个技能的实现后，记得同步从黑名单移除。
 
-> ⚠️ 黑名单只作用于下拉交互层。`app/stores/damageCalculator/slices/charSlice.ts` 的 `setActiveCharName` 在恢复 localStorage 里保存的 `skillKey` 时**不经过黑名单过滤**——用户上次选中的技能后来被加入黑名单时，仍会以该技能进入计算（命中空分支则显示全 0）。
+> ⚠️ `app/stores/damageCalculator/slices/charSlice.ts` 的 `setActiveCharName` 在恢复 localStorage 里保存的 `skillKey` 时**不经过黑名单过滤**——用户上次选中的技能后来被加入黑名单时，仍会选中它。这时 `calculator/CalcCenter.tsx` 不跑公式脚本（给全 0，上方有提示），引擎接入了的照常给引擎结果。直接调用 `calculator()` 的地方（测试、脚本）不经过这层判断，所以实现文件里的空分支仍然要留着兜底。
 
 ## 8. 上线 Checklist
 

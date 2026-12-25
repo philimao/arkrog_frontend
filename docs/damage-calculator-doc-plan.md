@@ -6,7 +6,7 @@
 ## 一、影响文档设计的关键调研结论
 
 1. **计算 100% 为纯 TypeScript**，WASM 从未接入（`wasm.d.ts`/`wasmStore.ts` 为零调用残留）。而仓库唯一现存文档 `docs/DamageCalculatorDataSchema.md` 描述的恰是不存在的 WASM 接口（输出字段 `auto`/`atk` vs 现行 `attack`/`dph`）——**负价值文档，新人首读即被误导**。
-2. **测试套件 4/4 全红**（实测）：fixture 为旧 schema、缺 `buffContext`；且 `BuffContext` 是带方法的类实例树，JSON fixture 根本无法承载，必须在测试内用 `CalculatorHelper.analyzeChar→analyzeRelics→...` 真实管线 headless 重建。这是"数据更新→自动验证"目标的第一个阻塞。
+2. **测试套件 4/4 全红**（跑过）：fixture 为旧 schema、缺 `buffContext`；且 `BuffContext` 是带方法的类实例树，JSON fixture 根本无法承载，必须在测试内用 `CalculatorHelper.analyzeChar→analyzeRelics→...` 真实管线 headless 重建。这是"数据更新→自动验证"目标的第一个阻塞。
 3. **独立黑板注册机制**：`calculator/blackboard.ts` 顶层约 40 处 `registerRelicBlackboard(key, {isActive, apply})`，key 取 buff 黑板中 `key=='key'` 词条的 `valueStr`。**未注册 key 静默返回 no-op（告警被注释）**——新藏品"看似生效实际无效果"是最危险的静默失败模式。
 4. **通用黑板的隐式约定极多**：`utils.ts` 七八个手工中文名单（白名单/黑名单/局内名单/层数同步组）、数值正负双语义（`sign(v)==1 ? v : 1+v`）、"乘算"乘区组内实为加算、层数双轨、`tooltip` 字符串当事实标识符。全部只存在于代码细节中。
 5. **数据管线跨仓库**：ArknightsGameData 解包仓库 → `arkrog_backend/util-scripts/updateGameData.ts`（buildGameData→Mongo+Redis）→ `/gamedata/bundle`、`/gamedata/bundle-ext` API → 前端 `gameDataStore`。前端有 24h（bundle）/1 年（level，ETag=levelId）HTTP 强缓存且无失效机制、无版本可观测端点；新干员上架由后端 `.env` 的 `ACTIVE_CHARS` 中文名白名单控制。

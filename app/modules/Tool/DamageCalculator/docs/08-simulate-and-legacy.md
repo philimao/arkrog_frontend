@@ -38,7 +38,7 @@ sources:
 - `calculator/calculator.ts` 的 `calculator_beta`（模拟路径预留入口）全仓库零调用方；
 - `calculator/charImpl/Hoederer_beta.ts` 从未被模块加载（原因见下表）。
 
-"为什么选期望公式而非帧模拟"的决策背景与推翻条件见 [adr/0002-expectation-formula-vs-frame-simulation.md](adr/0002-expectation-formula-vs-frame-simulation.md)。
+"为什么选期望公式而非帧模拟"的决策背景见 [adr/0002-expectation-formula-vs-frame-simulation.md](adr/0002-expectation-formula-vs-frame-simulation.md)，它已被 [adr/0008-frame-engine-alongside-formula.md](adr/0008-frame-engine-alongside-formula.md) 接替。
 
 > ⚠️ **不要在残骸上继续开发。** 新人最常见的误判是认为某份 simulate 代码在生产中起作用，进而去"维护"它，或在一代 demo（被调用即抛 ReferenceError，见 §2）上叠加功能。改 DPS 数值结果只有一个去处：charImpl 期望公式实现。
 
@@ -136,6 +136,8 @@ flowchart TB
 配套工具：`testRandomness` 对给定 `(probability, testCount, seed)` 输出经验频率与期望概率的偏差，用于评估某个种子下的采样质量；`debugRandomValues` 打印连续判定的中间随机值，用于排查序列问题。两者都向 console 输出，仅限开发期使用。
 
 ## 6. 重启模拟路线：前置条件与一代资产备忘
+
+> **逐帧引擎已经决定重做**，见 [ADR-0008](adr/0008-frame-engine-alongside-formula.md)；引擎在后端仓库，前端留下的部分见 [13-engine-client.md](13-engine-client.md)。下面的清单是当时的设想，只作历史记录，新引擎没有按它做。
 
 ### 6.1 前置条件清单
 

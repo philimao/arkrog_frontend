@@ -1,29 +1,32 @@
 import { styled } from "styled-components";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import { formulaNotice } from "../skill-status";
 
-const StyledResultDisplay = styled.div`
+export const StyledResultDisplay = styled.div`
   background: var(--black-gray);
   padding: 1rem;
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 0 2rem;
 `;
 
-const StyledTableContainer = styled.div`
-  width: 50%;
+/** 两栏并排；窄屏放不下时上下排，各自可以横向滚动 */
+export const StyledTableContainer = styled.div`
+  flex: 1 1 22rem;
   min-width: 0;
-  flex-shrink: 1;
+  overflow-x: auto;
 `;
 
-const StyledTable = styled.table`
+export const StyledTable = styled.table`
   width: max-content;
   border-collapse: separate;
   border-spacing: 0 1rem;
   font-family: "NovecentoWide", sans-serif;
 `;
 
-const StyledTableRow = styled.tr``;
+export const StyledTableRow = styled.tr``;
 
-const StyledTableCell = styled.td`
+export const StyledTableCell = styled.td`
   text-align: left;
   vertical-align: middle;
   padding: 0 0.25rem;
@@ -59,7 +62,7 @@ const StyledNumberContainer = styled.div`
   }
 `;
 
-const StyledNumberTotal = styled(StyledNumberContainer)`
+export const StyledNumberTotal = styled(StyledNumberContainer)`
   & > label {
     color: var(--light-gray);
   }
@@ -68,14 +71,14 @@ const StyledNumberTotal = styled(StyledNumberContainer)`
   }
 `;
 
-const StyledOperator = styled.div`
+export const StyledOperator = styled.div`
   padding: 0 0.5rem;
   line-height: 4rem;
   font-size: 2rem;
   color: var(--light-mid-gray);
 `;
 
-const StyledNumberPart = styled(StyledNumberContainer)<{ $type: string }>`
+export const StyledNumberPart = styled(StyledNumberContainer)<{ $type: string }>`
   & > label {
     color: ${(props) =>
       props.$type === "phy"
@@ -92,8 +95,14 @@ const StyledNumberPart = styled(StyledNumberContainer)<{ $type: string }>`
   }
 `;
 
+/** 期望公式的伤害。放在折叠区里（`FormulaResult.tsx`），主结果是引擎的 */
 export function ResultDisplay() {
   const calcOutput = useDamageCalculatorStore((state) => state.calcOutput);
+  const activeCharName = useDamageCalculatorStore((state) => state.activeCharName);
+  const skillKey = useDamageCalculatorStore((state) => state.charInput?.skillKey);
+  const engineCatalog = useDamageCalculatorStore((state) => state.engineCatalog);
+  // 公式路径没有实现这个技能时结果全是 0，和「伤害就是 0」分不出来，所以写明
+  const notice = activeCharName && skillKey ? formulaNotice(activeCharName, skillKey, engineCatalog) : undefined;
 
   // 定义所有可能的伤害类型顺序
   const damageTypeOrder = ["phy", "mag", "pure", "ep"];
@@ -174,6 +183,7 @@ export function ResultDisplay() {
 
   return (
     <StyledResultDisplay>
+      {notice && <div className="text-sm mb-2 w-full">{notice}</div>}
       {/* DPS 表格 */}
       <StyledTableContainer>
         <StyledTable>

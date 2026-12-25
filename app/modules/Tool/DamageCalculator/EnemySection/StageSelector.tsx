@@ -7,6 +7,7 @@ import { styled } from "styled-components";
 import EnemyDisplay from "~/modules/Tool/DamageCalculator/EnemySection/EnemyDisplay";
 import { GridContainer } from "~/modules/Tool/components/Shared";
 import { getNavOfZone } from "./enemyUtils";
+import { getLayerOptions } from "../topics";
 import { parseBlackboardEntry } from "../utils";
 import { cosHost } from "~/utils/tools";
 import type { StageData } from "~/types/gameData";
@@ -155,7 +156,7 @@ export default function StageSelector() {
   );
 
   // 用于渲染区域选择器
-  const zoneList = getNavOfZone(rogueInput.topic, zones);
+  const zoneList = getNavOfZone(rogueInput.topic, zones, stages[rogueInput.topic]);
 
   const enhancedBoss = getRogue6BossVariant(stageId, false) !== stageId;
   const bossVariant = getRogue6BossVariant(stageId, !enhancedBoss);
@@ -214,15 +215,7 @@ export default function StageSelector() {
         <ToolSelect
           disallowEmptySelection={true}
           label="选择层数"
-          array={[
-            { id: "layer_1", name: "第一层" },
-            { id: "layer_2", name: "第二层" },
-            { id: "layer_3", name: "第三层" },
-            { id: "layer_4", name: "第四层" },
-            { id: "layer_5", name: "第五层" },
-            { id: "layer_6", name: "第六层" },
-            { id: "layer_7", name: "第七层" },
-          ]}
+          array={getLayerOptions(rogueInput.topic)}
           getKey={(layer) => layer.id}
           getValue={(layer) => layer.name}
           selectedKeys={[rogueInput[rogueInput.topic].layer]}
@@ -238,8 +231,13 @@ export default function StageSelector() {
               <div className="absolute top-0 left-0 flex flex-col justify-center bg-dark-gray h-12 px-2">
                 <div>{stageData.eliteDesc}</div>
                 <div>
+                  {/* 展示本关通用的敌方倍率：rogue_1 用的键是 ebuff_attribute；带 enemy 目标的是个别敌人专属，不在这里展示 */}
                   {levelData.runes
-                    .find((rune) => rune.key === "enemy_attribute_mul")
+                    .find(
+                      (rune) =>
+                        (rune.key === "enemy_attribute_mul" || rune.key === "ebuff_attribute") &&
+                        !rune.blackboard.some((bb) => bb.key === "enemy"),
+                    )
                     ?.blackboard.map((bb) => parseBlackboardEntry(bb, true))
                     .join(", ")}
                 </div>

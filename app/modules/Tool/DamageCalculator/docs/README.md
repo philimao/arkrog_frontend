@@ -1,16 +1,18 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-24
 sources:
   - app/modules/Tool/DamageCalculator/calculator/index.ts
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/utils.ts
+  - app/modules/Tool/DamageCalculator/topics/index.ts
+  - app/modules/Tool/DamageCalculator/engine-client/client.ts
 ---
 
 # 伤害计算器模块文档索引
 
 本目录是伤害计算器模块的正文文档（doc-as-code，单一正文源）。跨模块共享的术语表与数据管线在顶层 `docs/`，见底部链接。全仓库文档索引见 [../../../../../docs/README.md](../../../../../docs/README.md)。
 
-## 阅读顺序（01~10）
+## 阅读顺序（01~14）
 
 新人按编号顺序读即可，前序文档为后序铺设术语与背景：
 
@@ -21,16 +23,20 @@ sources:
 5. [05-topic-spec-and-enemy-spec.md](05-topic-spec-and-enemy-spec.md) —— 主题/敌人特殊词条伪黑板语义表。
 6. [06-data-schema.md](06-data-schema.md) —— 现行计算器输入输出契约（替换旧 WASM 文档）。
 7. [07-debugging.md](07-debugging.md) —— 调试与排查手册（已吸收旧 `docs/debuger.md`）。
-8. [08-simulate-and-legacy.md](08-simulate-and-legacy.md) —— 模拟器现状盘点与三代遗留代码清单。
+8. [08-simulate-and-legacy.md](08-simulate-and-legacy.md) —— 旧模拟代码盘点与遗留代码清单（不是现行逐帧引擎，引擎见 13）。
 9. [09-fixtures-and-baselines.md](09-fixtures-and-baselines.md) —— 夹具生成与金值基线管理。
 10. [10-relic-buff-verification.md](10-relic-buff-verification.md) —— 新增藏品 buff 量自动验证设计。
+11. [11-topic-config.md](11-topic-config.md) —— 主题配置：难度、局外成长、关卡导航、主题机制的字段与解释规则，各主题的数值来源与证据等级，更新后怎么核对。
+12. （12 号空缺。）
+13. [13-engine-client.md](13-engine-client.md) —— 逐帧引擎留在前端的部分：适配层、接口、调用端、结果区的布局、清单、测试。引擎本体在后端仓库。
+14. [14-relic-triage.md](14-relic-triage.md) —— 算不出数的藏品、通宝逐件归类：类别含义、各主题的数字、数据更新后怎么查漏和补登记。
 
 ## 专题与参考
 
-- [known-issues.md](known-issues.md) —— 已确认笔误与缺陷登记簿（自动化对账前提）。排查异常数值时先查这里。
-- [version-sensitive-hardcode.md](version-sensitive-hardcode.md) —— 十余处版本敏感硬编码逐项清单 + 触发更新的上游变更类型。上游平衡性调整后核对这里。
-- [new-topic-checklist.md](new-topic-checklist.md) —— 新增肉鸽主题的散点改动清单。
-- [adr/](adr/) —— 架构决策记录（ADR）。`template.md` 是模板，`0001`~`0006` 是已发生决策的补记，`0007` 是藏品适配范围与"最佳情况"建模口径，各注明「推翻条件」。理解「为什么是现在这样」时看这里。
+- [known-issues.md](known-issues.md) —— 已知笔误、缺陷与待核口径登记簿（自动化对账前提）。排查异常数值时先查这里。
+- [version-sensitive-hardcode.md](version-sensitive-hardcode.md) —— 版本敏感硬编码逐项清单：依据、触发更新的上游变更、有没有测试报警。上游平衡性调整后核对这里。
+- [new-topic-checklist.md](new-topic-checklist.md) —— 新增肉鸽主题的步骤：写一份主题配置，以及配置之外仍要改的地方。
+- [adr/](adr/) —— 架构决策记录（ADR）。`template.md` 是模板，`0001`~`0006` 是已发生决策的补记，`0007` 是藏品适配范围与"最佳情况"建模口径，`0008` 是自建逐帧引擎，伤害以引擎为准、公式的伤害数字收起来仅供对照，引擎放在后端（接替 `0002`；`0001` 不走 WASM 的决定继续有效），各注明「推翻条件」。理解「为什么是现在这样」时看这里。
 
 ## generated/ —— 脚本生成物，勿手改
 

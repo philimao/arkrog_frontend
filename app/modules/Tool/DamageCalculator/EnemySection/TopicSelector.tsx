@@ -3,6 +3,7 @@ import { useGameDataStore } from "~/stores/gameDataStore";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
 import { ALL_TOPIC_TECHTREE_BUFF } from "~/modules/Tool/DamageCalculator/utils";
+import { getDifficultyOptions, getTopicConfig } from "~/modules/Tool/DamageCalculator/topics";
 import { styled } from "styled-components";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 
@@ -16,20 +17,8 @@ export default function TopicSelector() {
 
   const rogueKey = rogueInput.topic;
 
-  // 难度选择
-  const difficulties = (() => {
-    let array;
-    if (rogueKey === "rogue_4" || rogueKey === "rogue_2")
-      // 水月有N18了
-      array = Array(19)
-        .fill(0)
-        .map((_, i) => ({ label: "N" + i, value: i }));
-    else
-      array = Array(rogueKey === "rogue_6" ? 17 : 16)
-        .fill(0)
-        .map((_, i) => ({ label: "N" + i, value: i }));
-    return array;
-  })();
+  // 难度选择：档数来自主题配置（topics/<主题>.ts 的 difficulty.max）
+  const difficulties = getDifficultyOptions(rogueKey);
 
   return (
     <StyledTopicSelector>
@@ -38,7 +27,8 @@ export default function TopicSelector() {
         <ToolSelect<{ id: string; name: string }>
           disallowEmptySelection={true}
           label="肉鸽主题"
-          array={Object.values(topics!).slice(3, 6)}
+          // 只列登记了主题配置（topics/<主题>.ts）的主题，新主题没接入前不会出现在这里
+          array={Object.values(topics!).filter((item) => !!getTopicConfig(item.id))}
           getKey={(item) => item.id}
           getValue={(item) => item.name}
           selectedKeys={[rogueKey]}
@@ -57,7 +47,7 @@ export default function TopicSelector() {
           disallowEmptySelection={true}
           label="科技树加成"
           array={ALL_TOPIC_TECHTREE_BUFF[rogueKey]}
-          getValue={(item) => item.label}
+          getValue={(item) => item.name ?? item.label}
           getKey={(item) => item.label}
           selectedKeys={[rogueInput[rogueKey].tech]}
           onChange={(evt) => setRougeTech(evt.target.value)}

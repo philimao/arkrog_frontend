@@ -9,6 +9,7 @@ import {
   StyledRelicCountInner,
 } from "~/modules/Tool/DamageCalculator/RelicSection/Shared";
 import { useShallow } from "zustand/react/shallow";
+import OperatorHpOption from "~/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption";
 import RelicItem from "~/modules/Tool/DamageCalculator/RelicSection/RelicItem";
 import TopicSpecTrigger from "../TopicSpecSection/TopicSpecTrigger";
 
@@ -92,6 +93,10 @@ export default function FooterPanel() {
         </>
       ) : (
         <>
+          {/* 「干员当前生命」：贴在底栏上沿，不挤占藏品图标的位置；没带相关藏品时它自己不显示 */}
+          <div className="absolute left-0 bottom-full max-w-full bg-black-gray">
+            <OperatorHpOption />
+          </div>
           <StyledRelicCount onClick={toggleShowRelics}>
             <Badge
               content="待选择藏品"

@@ -23,7 +23,7 @@ sources:
 **非目标**（都是有意不做，理由见第 7 节）：
 
 - 不解决前端缓存延迟——用户仍最多等 24 小时；
-- 不自动上架干员——`ACTIVE_CHARS` 白名单与 charImpl 实现保持人工；
+- 不自动上架干员——干员名单（后端提交 `7b966af` 起入库，原环境变量 `ACTIVE_CHARS`）与干员的实现保持人工；
 - **不自动上架新肉鸽主题**——新主题的数据不入库，但**同批上游更新里的其余内容（新干员、既有主题的新藏品与关卡改动）照常入库**（第 4.3 节）。
 
 ## 2. 现状（核实于 2026-08-11）
@@ -32,7 +32,7 @@ sources:
 
 后果是数据滞后没有下限：2026-08-11 检查时，线上解包数据停在 2026-07-18 拉取的 `Data:26-07-16`，滞后三周有余。
 
-实测一次完整更新的成本（2026-08-11，服务器 2 核 1.7GB）：
+一次完整更新的成本（2026-08-11，服务器 2 核 1.7GB）：
 
 | 环节 | 耗时 |
 |---|---|
@@ -102,7 +102,7 @@ cron（arkrog 用户，每日一次）
 | `Data.stage-enemies` / `Data.stage-preview` | 自动跟随：这两步遍历的是刚写好的 `stages`，新主题不在其中 |
 | 既有主题的新藏品 / 关卡改动 / 敌人数值 | 照常入库 |
 
-**白名单放版本控制，不放 `.env`**：建议作为常量放后端 `utils/gamedata/shared.js`（命名如 `SUPPORTED_ROGUE_TOPICS`）。`ACTIVE_CHARS` 放 env 是因为干员上架只依赖后端裁剪；而新主题上架依赖**前端**十余处散点改动，把开关放进版本控制，才能让"翻开关"与"适配代码"落在同一次提交里。
+**白名单放版本控制，不放 `.env`**：建议作为常量放后端 `utils/gamedata/shared.js`（命名如 `SUPPORTED_ROGUE_TOPICS`）。干员白名单当时放在 env（`ACTIVE_CHARS`，后端提交 `7b966af` 起也改成了入库的名单），是因为干员上架只依赖后端裁剪；而新主题上架依赖**前端**十余处散点改动，把开关放进版本控制，才能让"翻开关"与"适配代码"落在同一次提交里。
 
 > ⚠️ **该常量是 load-bearing 的**：六份文档整体 `$set` 写入，从白名单里删掉一个已上线主题 = 下次跑管线时该主题**直接从生产库消失**。只增不减。
 
@@ -159,7 +159,7 @@ prod 与 dev 共用同一个 Mongo `arkrog` 库（机制见[部署与环境矩�
 ## 7. 本设计解决不了的
 
 1. **用户侧仍最多等 24 小时**。`bundle` / `bundle-ext` 是 24 小时强缓存、`level/:levelId` 是一年强缓存，前端 `_get` 无 cache-busting（[数据管线](data-pipeline.md) 第 5 节）。自动化只是让服务端更勤快，反而会让"服务端已新、用户看到旧"的窗口更频繁出现。真正闭环需要数据版本端点 + 前端感知，那是独立议题（该缺口已在[数据管线](data-pipeline.md) 第 5 节登记）。
-2. **新干员不会自动进伤害计算器**。`ACTIVE_CHARS` 白名单与 charImpl 实现都是人工，这是有意的设计（[干员实现 Cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)）。自动同步只会让新干员出现在无藏侧（`character-basic` 无白名单）。
+2. **新干员不会自动进伤害计算器**。干员名单（原 `ACTIVE_CHARS`）与干员的实现都是人工，这是有意的设计（[干员实现 Cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)）。自动同步只会让新干员出现在无藏侧（`character-basic` 无白名单）。
 3. **岁时/年代/灵感等硬编码数值不走管线**。上游平衡性调整跑再多遍也不会变，仍需人工对照解包数据修改（[数据管线](data-pipeline.md) 第 6 节）。
 4. **上游关卡数值变更依然无法触达老用户**。受一年强缓存影响，与本设计无关。
 
@@ -169,6 +169,6 @@ prod 与 dev 共用同一个 Mongo `arkrog` 库（机制见[部署与环境矩�
 - [ ] 写 `arkrog_backend/util-scripts/gamedata-sync.sh`（含 `--force` / `--dry-run`）
 - [ ] 部署到 `/arkrog/bin/`，初始化状态文件为当前 `HEAD`
 - [ ] 装 `arkrog` 用户 crontab 与 logrotate
-- [ ] 实测四条分支：NOOP（连跑两次）、OK（回退状态文件后重跑）、NEWTOPIC（临时从白名单里摘掉 `rogue_6` 验证：六份文档不含 ro6、`character-basic` 人数不变、日志有 NEWTOPIC；**验完立即恢复并重跑**）、FAIL（临时断开 Mongo，验证重试一次后记 FAIL 且水位未前进）
+- [ ] 跑通四条分支：NOOP（连跑两次）、OK（回退状态文件后重跑）、NEWTOPIC（临时从白名单里摘掉 `rogue_6` 验证：六份文档不含 ro6、`character-basic` 人数不变、日志有 NEWTOPIC；**验完立即恢复并重跑**）、FAIL（临时断开 Mongo，验证重试一次后记 FAIL 且水位未前进）
 - [ ] 把运维口径并入[数据管线](data-pipeline.md) 第 3 节，并改写其第 6 节「新增肉鸽主题」一行（届时后端动作不再是"自动入库 topics"，而是"翻白名单常量"），本文改标"已实施"并只保留设计取舍
 - [ ] 在 [CONTRIBUTING](../CONTRIBUTING.md) 映射表登记"改同步脚本 → 同步本文"

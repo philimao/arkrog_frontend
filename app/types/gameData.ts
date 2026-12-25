@@ -55,6 +55,8 @@ export interface StageData {
   stageName: string;
   mainEnemy: string;
   levelId: string; // Obt/Roguelike/RO3/level_rogue3_b-5-b
+  /** 内容拓展后替换用的关卡文件，按拓展先后排列；不为空时游戏实际使用最后一项 */
+  levelReplaceIds: string[];
   description: string;
   eliteDesc: string;
   difficulty: string;
@@ -369,6 +371,9 @@ export interface RelicData {
   name: string;
 }
 
+/** 干员当前生命：满血 / 30%。只对「加成随干员生命变化」的藏品有意义 */
+export type OperatorHp = "full" | "low";
+
 export interface RelicWrapper {
   /** 藏品ID */
   id: string;
@@ -386,6 +391,10 @@ export interface RelicWrapper {
   hasLayer: boolean;
   /** 藏品层数 */
   layer: number;
+  /** 右下角的勾选项：条件成不成立。没有登记条件的藏品不带这个字段（登记表见 relics/conditions.ts） */
+  conditionOn?: boolean;
+  /** 干员当前生命，用户没选过时不带（见 relics/operator-hp.ts） */
+  hpState?: OperatorHp;
   /** 拼音 */
   pinyin: string;
   /** 首字母 */

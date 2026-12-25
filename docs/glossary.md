@@ -1,8 +1,10 @@
 ---
-last-verified: 2026-07-13
+last-verified: 2026-12-23
 sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/calculator/buff-context.ts
+  - app/modules/Tool/DamageCalculator/calculator/stage-rune.ts
+  - app/modules/Tool/DamageCalculator/topics/types.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
   - app/types/gameData.ts
   - app/types/recordType.ts
@@ -33,9 +35,11 @@ sources:
 | 年代 | disaster | — | 萨卡兹(rogue_4)的难度环境词条 | `TopicSpecSection/components/Rogue4Selector.tsx` |
 | 灵感 | fragment | — | 萨卡兹的可选增益碎片 | `TopicSpecSection/components/Rogue4Selector.tsx` |
 | 思绪负荷 | thoughtLoad | — | 萨卡兹的负荷机制 | `app/stores/damageCalculator/calcTypes.ts` `RogueInput` |
-| 科技树 | tech | — | 主题内的全局养成加成，按档位给 atk/def/max_hp 倍率 | `utils.ts` `ALL_TOPIC_TECHTREE_BUFF` |
+| 科技树 / 局外成长 | tech / `techTree` | `developments[].buffDisplayInfo` | 主题的全局养成加成，按档位给 atk/def/max_hp 倍率。各主题在游戏内另有名字（幕后筹备、认知塑造等） | `topics/rogue_N.ts` 的 `techTree` |
+| 逐层增幅 | `perLayer` | `difficulties[].addDesc` | 每进入新的一层，敌人攻击力和生命值再乘一次的倍率，百分比由难度决定 | `topics/difficulty.ts` `applyTopicDifficulty` |
+| 主题机制 | `mechanics` / `topicSpecItems` | 各主题不同 | 幻觉、回响、坍缩范式等由用户按当局情况勾选的效果 | [模块 11](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md) |
 | 层数 | layer | buff.key 前缀 `layer_` / 词条含 `stack` | 可叠加藏品的当前叠层数 | `relicUtils.ts` `relicHasLayer` |
-| 关卡 rune | rune | `levelData.runes` | 关卡自带的环境修正，被包装成伪藏品「关卡加成」 | `calculator/helper.ts` `analyzeEnemySpec` |
+| 关卡 rune / 关卡词条 | rune | `levelData.runes` | 关卡自带的修正。改敌我属性的几类由专用解释器直接写乘区，其余包装成伪藏品「关卡加成」走藏品分发 | `calculator/stage-rune.ts` `applyStageAttributeRune`、`calculator/helper.ts` `analyzeEnemySpec` |
 | 化境地块 | dygmnyTile | `relic.usage` 含「化境地块」 | 界园的特殊地块，影响其上干员 | `calculator/blackboard.ts` `commonCharRelicBlackboard` |
 | 伺烛客 | candleHolder / candle holder | 词条含 `candle_holder` | 界园中被指定的干员身份，触发专属藏品 | `calculator/blackboard.ts` |
 | 木桩 | dummy | `enemy_000_dummy`，名为「木桩」 | 测试用假想敌，跳过属性表达式、面板可手填 | `calculator/CalcCenter.tsx` |
@@ -72,6 +76,7 @@ sources:
 | 金值基线 (golden value) | 测试里硬编码的精确期望 DPS，作为回归门禁 | `test/DamageCalculator/index.test.ts` |
 | fixture（夹具） | 测试输入数据 | [模块 09](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md) |
 | charImpl | 干员特化计算实现，一个干员一份文件，文件名=注册键 | [模块 04](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md) |
+| 主题配置 | 一个肉鸽主题在计算器里需要手工维护的数据：难度、局外成长、关卡导航、主题机制，每主题一份 `TopicConfig` | [模块 11](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md) |
 | TopicSpec / EnemySpec | 主题特殊机制 / 敌人特殊词条的 UI 配置 | [模块 05](../app/modules/Tool/DamageCalculator/docs/05-topic-spec-and-enemy-spec.md) |
 | 伪黑板 | TopicSpec/EnemySpec 配置里直接写 BuffContext 槽位路径（如 `in_game_buff_final_mul.enemy_max_hp`）的手写"黑板"，与上游解包黑板不是同一套语义 | [模块 05](../app/modules/Tool/DamageCalculator/docs/05-topic-spec-and-enemy-spec.md) |
 

@@ -6,18 +6,19 @@ import { cosHost } from "~/utils/tools";
 import { memo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import type { ITopicSpecItem } from "./TopicSpecSelector";
+import { getTopicConfig } from "../topics";
 
 const triggerConfigs: Record<RogueTopic, { text: string; background: string }> = {
   [RogueTopic.ROGUE_1]: {
-    text: "剧目",
+    text: "幻觉&剧目",
     background: "",
   },
   [RogueTopic.ROGUE_2]: {
-    text: "灯火",
+    text: "回响&排异",
     background: "",
   },
   [RogueTopic.ROGUE_3]: {
-    text: "",
+    text: "密文板&坍缩",
     background: "",
   },
   [RogueTopic.ROGUE_4]: {
@@ -52,7 +53,8 @@ const StyledSpecTrigger = styled.div`
 `;
 
 const StyledTopicSpecTriggerInfo = styled.div<{ $background: string }>`
-  background: #333333 url("${({ $background }) => cosHost + $background}") no-repeat center center / contain;
+  background: #333333 ${({ $background }) => ($background ? `url("${cosHost + $background}")` : "none")} no-repeat center
+    center / contain;
   aspect-ratio: 4/3;
   font-family: "NovecentoWide", sans-serif;
 `;
@@ -102,6 +104,8 @@ export default memo(function TopicSpecTrigger() {
     setRogue6UtopiaSpecItems,
     rogue6_scrap_spec_items,
     setRogue6ScrapSpecItems,
+    topicSpecItems,
+    setTopicSpecItems,
   } = useDamageCalculatorStore(
     useShallow((state) => ({
       rogueInput: state.rogueInput,
@@ -118,9 +122,13 @@ export default memo(function TopicSpecTrigger() {
       rogue6_scrap_spec_items: state.rogue6_scrap_spec_items,
       setRogue6ScrapSpecItems: state.setRogue6ScrapSpecItems,
       toggleShowTopicSpec: state.toggleShowTopicSpec,
+      topicSpecItems: state.topicSpecItems,
+      setTopicSpecItems: state.setTopicSpecItems,
     })),
   );
 
+  // 用通用面板的主题（配置里写了 mechanics）
+  const isGenericTopic = !!getTopicConfig(rogueInput.topic)?.mechanics;
   const allowedRogueKeys = [RogueTopic.ROGUE_4, RogueTopic.ROGUE_5, RogueTopic.ROGUE_6];
 
   /** 主题切换激活状态 */
@@ -137,7 +145,7 @@ export default memo(function TopicSpecTrigger() {
     });
   }
 
-  if (allowedRogueKeys.includes(rogueInput.topic)) {
+  if (isGenericTopic || allowedRogueKeys.includes(rogueInput.topic)) {
     return (
       <StyledTopicSpecContainer>
         <StyledSpecTrigger onClick={toggleShowTopicSpec}>
@@ -146,6 +154,13 @@ export default memo(function TopicSpecTrigger() {
           </StyledTopicSpecTriggerInfo>
         </StyledSpecTrigger>
         <StyledTopicSpecNodeWrapper>
+          {/* 通用面板选中的主题机制 */}
+          {isGenericTopic && (
+            <TopicSpecTriggerNode
+              items={topicSpecItems}
+              onClick={(item) => toggleTopicSpecUserActive(item, setTopicSpecItems)}
+            />
+          )}
           {/* 灵感 */}
           {rogueInput.topic === RogueTopic.ROGUE_4 && (
             <TopicSpecTriggerNode
@@ -223,7 +238,7 @@ export function TopicSpecTriggerNode({
             $userActive={item.userActive}
             $rows={item.rows}
           >
-            {item.url === "#" && <div className="text-tiny font-bold">{item.name}</div>}
+            {item.url === "#" && <div className="text-tiny font-bold text-center leading-tight">{item.name}</div>}
           </StyledTopicSpecNode>
         </Tooltip>
       ))}

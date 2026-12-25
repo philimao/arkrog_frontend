@@ -115,6 +115,9 @@ const ExpressionStructure: React.FC<ExpressionStructureProps> = ({ node, default
   );
 };
 
+/** 数字的样式。没有算式可以展开、直接显示一个数的地方也用它，和旁边的对齐 */
+export const EXPRESSION_CLASS = "bg-black-gray px-3 leading-8 h-8 font-bold text-xl";
+
 // 表达式显示组件
 export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expression, className = "" }) => {
   if (!expression) {
@@ -122,7 +125,7 @@ export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expr
   }
 
   return (
-    <div className={mergeClassNameSafe("bg-black-gray px-3 leading-8 h-8 font-bold text-xl", className)}>
+    <div className={mergeClassNameSafe(EXPRESSION_CLASS, className)}>
       <Popover placement="top">
         <PopoverTrigger>
           <span className="cursor-pointer">

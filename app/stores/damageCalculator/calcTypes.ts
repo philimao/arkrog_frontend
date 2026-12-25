@@ -26,6 +26,7 @@ import type {
 } from "~/types/gameData";
 import type { GameDataState } from "../gameDataStore";
 import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
+import type { EngineCatalog, EnginePublicResult, ScenarioValue } from "~/modules/Tool/DamageCalculator/engine-api/types";
 
 export type SliceCreator<T> = StateCreator<
   DCalculatorState & DCalculatorActions,
@@ -151,7 +152,7 @@ export interface SlicedCalcGameDataState {
   rogue6_utopia_spec_items: ITopicSpecItem[];
   /** 黑流树海零件 */
   rogue6_scrap_spec_items: ITopicSpecItem[];
-  /** 肉鸽主题特殊效果列表 @deprecated 解耦后不再使用 */
+  /** 通用主题机制面板里选中的条目（rogue_1 / 2 / 3）；rogue_4 / 5 / 6 用上面各自的列表 */
   topicSpecItems: ITopicSpecItem[];
   /** 技能解包数据 */
   skill_table: Record<string, SkillData>;
@@ -393,6 +394,29 @@ export interface SlicedCalculatorState {
   relicAnalysisResult: BuffContext;
   /** 计算结果 */
   calcOutput: CalculatorOutput;
+  /** 逐帧引擎的状态（ADR-0008）。与公式结果并排展示，互不影响 */
+  engineState: EngineState;
+  /** 逐帧引擎的场景选项，**只记用户改过的**：键 → 值，换干员时清空。没改过的跟着清单的默认值走，完整的一份用 `resolveScenario` 算 */
+  engineScenario: Record<string, ScenarioValue>;
+  /** 逐帧引擎的清单：接了哪些技能、各有哪些场景选项。还没取到时是 null */
+  engineCatalog: EngineCatalog | null;
+}
+
+/** 逐帧引擎的状态 */
+export interface EngineState {
+  /**
+   * - waiting：还不能算。清单还没取到，或者干员、关卡的数据还没到
+   * - catalogError：清单取不到，原因在 `error`。改回 waiting 就会重新取
+   * - unsupported：这名干员的这个技能还没有接入
+   * - computing：正在算。`result`、`error` 留着上一次的，等得久了界面才换掉
+   * - ok：有结果
+   * - error：这一次没有算出来，原因在 `error`
+   * - outdated：页面版本和服务器不一致。进了这个状态就不再变，直到页面刷新
+   */
+  status: "waiting" | "catalogError" | "unsupported" | "computing" | "ok" | "error" | "outdated";
+  result: EnginePublicResult | null;
+  /** 给用户看的原因 */
+  error: string | null;
 }
 
 export interface SlicedCalculatorActions {
@@ -400,6 +424,9 @@ export interface SlicedCalculatorActions {
   setGlobalAnalysisResult: (context: BuffContext) => void;
   setRelicAnalysisResult: (relicAnalysisResult: BuffContext) => void;
   setCalcOutput: (output: CalculatorOutput) => void;
+  setEngineState: (engineState: EngineState) => void;
+  setEngineScenario: (scenario: Record<string, ScenarioValue>) => void;
+  setEngineCatalog: (catalog: EngineCatalog) => void;
   /** 更新全局加成上下文 */
   updateGlobalAnalysisResult: (input: {
     charInput: CharInput;

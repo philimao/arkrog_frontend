@@ -1,7 +1,9 @@
-import React, { type Dispatch, type SetStateAction } from "react";
+import React from "react";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { Input, type InputProps } from "@heroui/react";
 import { styled } from "styled-components";
+import type { CharInput } from "~/stores/damageCalculator/calcTypes";
+import { MANUAL_LIMITS, manualRangeText, parseCharModifier, type ManualLimit } from "../manual-input";
 
 function MyInput({
   value,
@@ -11,7 +13,7 @@ function MyInput({
   ...props
 }: {
   value: string;
-  setValue: Dispatch<SetStateAction<string>>;
+  setValue: (value: string) => void;
   label: string | React.ReactNode;
   onBlur: () => void;
 } & InputProps) {
@@ -47,41 +49,56 @@ const StyledOperatorModifier = styled.div`
   background: rgba(24, 24, 24, 0.7);
 `;
 
+type Modifier = CharInput["attributeModifier"];
+
+const FIELDS: { key: keyof Modifier; label: string; limit: ManualLimit; unit?: string }[] = [
+  { key: "atkOutPercent", label: "攻击力变化百分比（局外藏品）", limit: MANUAL_LIMITS.atkPercent, unit: "%" },
+  { key: "atkInPercent", label: "攻击力变化百分比（局内血怒）", limit: MANUAL_LIMITS.atkPercent, unit: "%" },
+  { key: "atkFinal", label: "攻击力变化最终值（局内鼓舞）", limit: MANUAL_LIMITS.atkFinal },
+  { key: "atkSpd", label: "攻击速度变化值", limit: MANUAL_LIMITS.attackSpeed },
+];
+
+/** 四个框显示的是 store 里当前干员的值，也就是实际参与计算的值。只有正在输入、还没提交的字留在组件里 */
 export default function OperatorModifier() {
-  const { setCharsModifier, activeCharName } = useDamageCalculatorStore();
-  const [atkBase, setAtkBase] = React.useState<string>("0");
-  const [atkPercent, setAtkPercent] = React.useState<string>("0");
-  const [atkFinal, setAtkFinal] = React.useState<string>("0");
-  const [atkSpd, setAtkSpd] = React.useState<string>("0");
+  const setCharsModifier = useDamageCalculatorStore((state) => state.setCharsModifier);
+  const activeCharName = useDamageCalculatorStore((state) => state.activeCharName);
+  const modifier = useDamageCalculatorStore((state) => state.charInput?.attributeModifier);
+  /** 记着是给谁填的：换了干员就作废 */
+  const [draft, setDraft] = React.useState<{ charName: string; text: Partial<Record<keyof Modifier, string>> }>({
+    charName: "",
+    text: {},
+  });
+  const typed = draft.charName === activeCharName ? draft.text : {};
+  const textOf = (key: keyof Modifier) => typed[key] ?? String(modifier?.[key] ?? 0);
 
   const handleBlur = () => {
-    const charModifier = {
-      atkOutPercent: parseFloat(atkBase) || 0,
-      atkInPercent: parseFloat(atkPercent) || 0,
-      atkFinal: parseFloat(atkFinal) || 0,
-      atkSpd: parseInt(atkSpd) || 0,
-    };
-    setCharsModifier(activeCharName, charModifier);
+    if (Object.keys(typed).length === 0) return;
+    // 超出范围的会夹住。草稿清掉之后框里显示的就是夹过的数，让人看见实际按多少算
+    setCharsModifier(
+      activeCharName,
+      parseCharModifier({
+        atkOutPercent: textOf("atkOutPercent"),
+        atkInPercent: textOf("atkInPercent"),
+        atkFinal: textOf("atkFinal"),
+        atkSpd: textOf("atkSpd"),
+      }),
+    );
+    setDraft({ charName: "", text: {} });
   };
 
   return (
     <StyledOperatorModifier>
-      <MyInput
-        value={atkBase}
-        setValue={setAtkBase}
-        label="攻击力变化百分比（局外藏品）"
-        onBlur={handleBlur}
-        endContent={<span>%</span>}
-      />
-      <MyInput
-        value={atkPercent}
-        setValue={setAtkPercent}
-        label="攻击力变化百分比（局内血怒）"
-        onBlur={handleBlur}
-        endContent={<span>%</span>}
-      />
-      <MyInput value={atkFinal} setValue={setAtkFinal} label="攻击力变化最终值（局内鼓舞）" onBlur={handleBlur} />
-      <MyInput value={atkSpd} setValue={setAtkSpd} label="攻击速度变化值" onBlur={handleBlur} />
+      {FIELDS.map(({ key, label, limit, unit }) => (
+        <MyInput
+          key={key}
+          value={textOf(key)}
+          setValue={(value) => setDraft({ charName: activeCharName, text: { ...typed, [key]: value } })}
+          label={label}
+          title={manualRangeText(limit)}
+          onBlur={handleBlur}
+          endContent={unit && <span>{unit}</span>}
+        />
+      ))}
     </StyledOperatorModifier>
   );
 }

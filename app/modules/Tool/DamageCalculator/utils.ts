@@ -9,6 +9,7 @@ import type {
   RelicBuff,
 } from "~/types/gameData";
 import { RogueTopic } from "~/types/gameData";
+import { TOPIC_CONFIGS, type TechTreeTier } from "./topics";
 
 /**
  * 注册的key与中文翻译
@@ -139,6 +140,9 @@ export const layerValueStrs = [
   "rogue_5_character_atk_up[extend_by_candle]", // 岁厉 攻击提升时间层数
   "rogue_5_character_in_candle_holder_buff[battle_god]", // 契心聆铃
   "rogue_2_atk_up_in_range", // 支柱-援护
+  "rogue_6_char_invisible_aura", // 犬植浆：层数填攻击范围能罩住该干员的其他干员数
+  "rogue_6_relic_inventory_value", // 树海贵宾套餐：层数填「零件仓库估值 ÷ 5」，上限 50
+  "rogue_6_medic_book_2", // 医者-地缘策略：层数填攻击范围能罩住该干员的医疗干员数
 ];
 
 /**
@@ -214,6 +218,9 @@ export const disallowedRelicNames = [
   "073号安全试剂",
   "三尺万象", // 干员开启弹药类技能时，攻击速度+100，持续15秒
   "传芳雕版", // 干员开启弹药类技能后，每次造成伤害时，攻击力+2%（最多叠加30层）
+  "“噤声”", // 技能未开启时 60 秒内攻击力逐渐提升至最高 +60%；与黑色郁金香是同一个 buff，同样不计
+  "“撕咬的渴望”", // 击倒敌人时攻击速度 +100，只持续 2 秒
+  "河谷祭祈", // 改的是元素损伤爆发时给敌人的效果（攻击、法抗、防御都是敌人的），爆发本身没有建模
 ];
 
 /**
@@ -222,6 +229,13 @@ export const disallowedRelicNames = [
 export const disallowedValueStrs = [
   "rogue_4_recover_hp[life_point]", // 国王的延伸回血
   "atk_up_on_skill_start", // 罐头、叙拉古
+  "tokenatkup[support]", // 支柱-次要战场：加的是召唤物的攻击力，不是辅助干员本体
+  "rogue_3_blackfog[random_tile]", // 范式中和仪：【国度】中的敌方单位攻速 -30，不是我方攻速
+  "rogue_6_enemy_prob_max_hp", // 猎犬咖啡：敌人出现时 3% 概率生命 +100%，不是我方生命；我方的生命、攻击 +30% 照算
+  // 以下三件是时间窗口型（ADR-0007 第 2 条：暂缓），走通用黑板会被当成常驻加成
+  "rogue_6_tank_book", // 坚御之手：部署时和技能结束后攻击、生命 +100%，60 秒内递减
+  "rogue_6_sniper_book", // 慑空之手：开启技能时攻击力 +150%，只持续 5 秒
+  "rogue_6_caster_book", // 波纹之手（rogue_6）：要有断杖-同调，造成伤害后 3 秒内攻击力 +20%（最高 +100%）
 ];
 
 /**
@@ -291,37 +305,42 @@ export function isBlackboardActiveForChar(buff: RelicBuff, charData?: CharData):
   // }
   if (!charData) return true;
 
-  let bbSelector = buff.blackboard.find((bb) => bb.key === "selector.profession");
+  // rogue_6 的一部分藏品把职业和站位写成大写（WARRIOR|SNIPER|…、MELEE），统一转成小写再比
+  const professionSelector = buff.blackboard.find((bb) => bb.key === "selector.profession");
+  const professions = professionSelector?.valueStr?.toLowerCase();
+  let bbSelector;
 
   // 对于陷阱类，默认干员部署在陷阱地块上 TODO
-  if (bbSelector?.valueStr === "trap") {
+  if (professions === "trap") {
     return true;
   }
 
-  // 迷迭香逻辑
-  if (charData.name === "迷迭香" && bbSelector) {
-    if (bbSelector.valueStr?.includes("caster") || bbSelector.valueStr?.includes(charData.profession.toLowerCase())) {
-      return true;
+  // 迷迭香逻辑：术师的藏品她也吃。职业对上之后不再看子职业，但站位照样要看——
+  // 只给地面干员的（羽蛇翁）她在高台上吃不到
+  if (charData.name === "迷迭香" && professionSelector) {
+    if (professions?.includes("caster") || professions?.includes(charData.profession.toLowerCase())) {
+      const buildable = buff.blackboard.find((bb) => bb.key === "selector.buildable")?.valueStr?.toLowerCase();
+      return !buildable || charData.position.toLowerCase() === buildable;
     }
   }
 
   // 职业选择 warrior | pioneer | tank | support | caster | special | medic | sniper
-  if (bbSelector) {
+  if (professionSelector) {
     // 职业筛选为token且拥有召唤物，或职业筛选通过 空羽兽
     if (
-      bbSelector.valueStr === "token"
+      professions === "token"
         ? !charData.displayTokenDict
-        : !bbSelector.valueStr?.includes(charData.profession.toLowerCase())
+        : !professions?.includes(charData.profession.toLowerCase())
     )
       return false;
   }
-  // 子职业选择
+  // 子职业选择：解包里可以用竖线列出多个子职业（如「极速之手」的 fastshot|closerange|…）
   if ((bbSelector = buff.blackboard.find((bb) => bb.key === "selector.sub_profession"))) {
-    if (charData.subProfessionId !== bbSelector.valueStr) return false;
+    if (!bbSelector.valueStr?.split("|").includes(charData.subProfessionId)) return false;
   }
   // 部署位置选择 melee | ranged
   if ((bbSelector = buff.blackboard.find((bb) => bb.key === "selector.buildable"))) {
-    if (charData.position.toLowerCase() !== bbSelector.valueStr) return false;
+    if (charData.position.toLowerCase() !== bbSelector.valueStr?.toLowerCase()) return false;
   }
   // 是否有key在白名单中
   return !buff.blackboard.every((bb) => !allowedBlackboardKeyMap[bb.key]);
@@ -474,34 +493,19 @@ export function applyAttrModifiers(mod: AttributeModifier, result: CharAttribute
 }
 
 /** 所有肉鸽主题的科技树加成列表 */
-export const ALL_TOPIC_TECHTREE_BUFF: Record<
-  RogueTopic,
-  Array<{ label: string; buff: { def: number; atk: number; max_hp: number } }>
-> = {
-  [RogueTopic.ROGUE_1]: [{ label: "1", buff: { def: 1, atk: 1, max_hp: 1 } }],
-  [RogueTopic.ROGUE_2]: [
-    { label: "1", buff: { def: 1, atk: 1, max_hp: 1 } },
-    { label: "1.2", buff: { def: 1.2, atk: 1.2, max_hp: 1.2 } },
-  ],
-  [RogueTopic.ROGUE_3]: [
-    { label: "1", buff: { def: 1, atk: 1, max_hp: 1 } },
-    { label: "1.23", buff: { def: 1.23, atk: 1.23, max_hp: 1.23 } },
-  ],
-  [RogueTopic.ROGUE_4]: [
-    { label: "1", buff: { def: 1, atk: 1, max_hp: 1 } },
-    { label: "1.2", buff: { def: 1.2, atk: 1.2, max_hp: 1.2 } },
-    { label: "1.3", buff: { def: 1.3, atk: 1.3, max_hp: 1.3 } },
-  ],
-  [RogueTopic.ROGUE_5]: [
-    { label: "1", buff: { def: 1, atk: 1, max_hp: 1 } },
-    { label: "1.2", buff: { def: 1.2, atk: 1.2, max_hp: 1.24 } },
-  ],
-  [RogueTopic.ROGUE_6]: [
-    { label: "1", buff: { def: 1, atk: 1, max_hp: 1 } },
-    // label 仅是展示文案与查表键，def/atk/max_hp 三项各自独立取值——
-    // ro6 生命加成实为 1.25（同类先例：rogue_5 的 max_hp 是 1.24 而 atk/def 为 1.2）
-    { label: "1.2", buff: { def: 1.2, atk: 1.2, max_hp: 1.25 } },
-  ],
+/**
+ * 各主题局外成长（科技树类）对我方面板的加成档位。
+ *
+ * 数据在 `topics/<主题>.ts` 的 `techTree` 里，这里只是按主题汇总的只读视图，供下拉使用。
+ * 要改数值或加档位，改主题配置。
+ */
+export const ALL_TOPIC_TECHTREE_BUFF: Record<RogueTopic, TechTreeTier[]> = {
+  [RogueTopic.ROGUE_1]: TOPIC_CONFIGS[RogueTopic.ROGUE_1].techTree,
+  [RogueTopic.ROGUE_2]: TOPIC_CONFIGS[RogueTopic.ROGUE_2].techTree,
+  [RogueTopic.ROGUE_3]: TOPIC_CONFIGS[RogueTopic.ROGUE_3].techTree,
+  [RogueTopic.ROGUE_4]: TOPIC_CONFIGS[RogueTopic.ROGUE_4].techTree,
+  [RogueTopic.ROGUE_5]: TOPIC_CONFIGS[RogueTopic.ROGUE_5].techTree,
+  [RogueTopic.ROGUE_6]: TOPIC_CONFIGS[RogueTopic.ROGUE_6].techTree,
 };
 
 export const professions = [

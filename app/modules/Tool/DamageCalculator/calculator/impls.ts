@@ -71,6 +71,11 @@ export function registerCalculatorImpl(name: string, impl: CharImpl) {
   implMap.set(name, impl);
 }
 
+/** 这名干员有没有公式脚本（`charImpl/<职业>/<干员名>.ts`）。没有的话 `getCalculatorImpl` 返回全 0 的空实现 */
+export function hasCalculatorImpl(name: string): boolean {
+  return !!implMap.get(name)?.calculator;
+}
+
 export function getCharImpl(name: string): CharImpl {
   const impl = implMap.get(name);
   if (!impl) {

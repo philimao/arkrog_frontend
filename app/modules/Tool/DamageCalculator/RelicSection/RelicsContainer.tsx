@@ -6,9 +6,15 @@ import { assetsHost } from "~/utils/tools";
 import { StyledModeOption, StyledModeSelector, StyledTitle } from "~/modules/Tool/components/Shared";
 import ToolInput from "~/modules/Tool/components/ToolInput";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import type { RelicWrapper } from "~/types/gameData";
+import type { RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { CalculatorHelper } from "../calculator";
 import { useShallow } from "zustand/react/shallow";
+import { manualRangeText } from "../manual-input";
+import { relicLayerLimit } from "../relics/layer-limit";
+import { useDraftText } from "../use-draft-text";
+import { getRelicNotes } from "../relics/notes";
+import RelicConditionCheckbox from "./RelicConditionCheckbox";
+import { useSelectedRelics } from "./use-selected-relics";
 
 const StyledRelicsContainer = styled.div`
   margin-top: 1rem;
@@ -31,6 +37,7 @@ export default function RelicsContainer({
 }) {
   const [showAll, setShowAll] = useState(true);
   const [mode, setMode] = useState("列表模式");
+  const selectedRelics = useSelectedRelics();
 
   return (
     <StyledRelicsContainer>
@@ -54,7 +61,7 @@ export default function RelicsContainer({
             return aDisabled ? 1 : -1;
           })
           .map((relicWrapper) => (
-            <RelicBlock key={relicWrapper.id} relicWrapper={relicWrapper} />
+            <RelicBlock key={relicWrapper.id} relicWrapper={relicWrapper} selectedRelics={selectedRelics} />
           ))}
       </StyledRelicsInner>
     </StyledRelicsContainer>
@@ -92,6 +99,7 @@ const StyledRelicBlock = styled.div<{ $selected: boolean; $disabled: boolean }>`
 `;
 
 const StyledImageWrapper = styled.div`
+  position: relative;
   width: 4rem;
   height: 4rem;
   flex-shrink: 0;
@@ -120,18 +128,26 @@ const StyledLayerWrapper = styled.div`
 /** 在藏品下方显示对当前干员、关卡、敌人的生效情况，此时不要打开藏品生效过程的debugRelic */
 const debugRelic = false;
 
-function RelicBlock({ relicWrapper }: { relicWrapper: RelicWrapper }) {
+function RelicBlock({
+  relicWrapper,
+  selectedRelics,
+}: {
+  relicWrapper: RelicWrapper;
+  selectedRelics: (RelicDataExt & RelicWrapper)[];
+}) {
   const { charData, charInput, enemyData, stageData, setRelicLayer, toggleRelicSelection } = useDamageCalculatorStore();
   const relicMap = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic]);
   const selectedIds = useDamageCalculatorStore(useShallow((state) => state.rogueInput[state.rogueInput.topic].relics));
-  const [layer, setLayer] = useState<string>(relicWrapper.layer.toString());
+  const layer = useDraftText(relicWrapper.layer, (text) => setRelicLayer(relicWrapper.id, text));
 
   function updateRelicLayer(evt: FormEvent) {
     evt.preventDefault();
-    setLayer(setRelicLayer(relicWrapper.id, layer));
+    layer.commit();
   }
 
   const selected = selectedIds.includes(relicWrapper.id);
+  const relic = { ...relicMap[relicWrapper.id], ...relicWrapper };
+  const notes = getRelicNotes(relic, selectedRelics);
 
   const buffStrs = useMemo(() => {
     if (!debugRelic) return [];
@@ -161,6 +177,7 @@ function RelicBlock({ relicWrapper }: { relicWrapper: RelicWrapper }) {
     >
       <StyledImageWrapper>
         <LazyImage src={assetsHost + `roguelike_topic_itempic/${relicAlterToBasic(relicWrapper.id)}.png`} />
+        <RelicConditionCheckbox relic={relic} />
       </StyledImageWrapper>
       {relicWrapper.hasLayer && (
         <StyledLayerWrapper>
@@ -168,8 +185,9 @@ function RelicBlock({ relicWrapper }: { relicWrapper: RelicWrapper }) {
           <ToolInput
             className="h-5 bg-[#333333] text-center"
             style={{ padding: "0" }}
-            value={layer}
-            setValue={setLayer}
+            title={manualRangeText(relicLayerLimit(relic))}
+            value={layer.text}
+            setValue={layer.setText}
             onClick={(evt) => evt.stopPropagation()}
             onEnter={updateRelicLayer}
             onBlur={updateRelicLayer}
@@ -180,6 +198,11 @@ function RelicBlock({ relicWrapper }: { relicWrapper: RelicWrapper }) {
       <div>
         <div className="font-bold mb-1">{relicWrapper.name}</div>
         <div className="text-xs font-light">{relicWrapper.usage}</div>
+        {notes.map((note) => (
+          <div key={note} className="text-xs mt-1 text-ak-blue">
+            {note}
+          </div>
+        ))}
         {buffStrs.length > 0 && (
           <div className="text-tiny mt-2 pt-2 whitespace-pre-wrap" style={{ borderTop: "1px solid var(--ak-blue)" }}>
             {buffStrs.join("\n")}

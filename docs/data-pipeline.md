@@ -91,7 +91,7 @@ flowchart LR
 | `items` | 物品表 | bundle-ext |
 | `character-basic` | 干员基本信息 + 模组展示信息 | 非计算器场景 |
 
-注意 `character-raw-bundle`（计算器用的 `character_table`/`skill_table`/`uniequip_table`）**不入 Mongo**：它由 `arkrog_backend/utils/gamedata/buildCharacterRawBundle.js` 的 `buildCharacterRawBundle` 在缓存未命中时即时构建，结果只存 Redis（键 `gamedata:characterRawBundle`），并按 `ACTIVE_CHARS` 白名单裁剪（第 4 节）。
+注意 `character-raw-bundle`（计算器用的 `character_table`/`skill_table`/`uniequip_table`）**不入 Mongo**：它由 `arkrog_backend/utils/gamedata/buildCharacterRawBundle.js` 的 `buildCharacterRawBundle` 在缓存未命中时即时构建，结果只存 Redis（键 `gamedata:characterRawBundle`），并按后端入库的干员名单裁剪（第 4 节）。
 
 另外两类产物由脚本的第 5、6 步写入 `Data` 集合：`stage-enemies`（关卡敌人预览）与 `stage-preview`（关卡预览，依赖用户记录，可 `--skip-preview` 跳过），服务于无藏收录等展示场景——生产/存储/下发的正文在无藏模块内，本文只做路由（见第 2.5 节）。
 
@@ -181,7 +181,7 @@ npx tsx util-scripts/updateGameData.ts --skip-preview  # 跳过 stage-preview �
 | `MONGO_URI` | `NODE_ENV=development` 时必填 |
 | `MONGO_URI_PROD` | `NODE_ENV=production` 时必填 |
 | `REDIS_URI` / `REDIS_PORT` / `REDIS_DB` / `REDIS_PASSWORD` / `REDIS_PREFIX` | Redis 连接（默认 localhost:6379 db0 / 前缀 `arkrog`，前缀需与主服务一致）。**在 dev 目录执行时见下方警示块** |
-| `ACTIVE_CHARS` | 计算器干员白名单（见第 4 节，更新脚本本身不读它，但其 `warmUpCache` 触发的 `buildCharacterRawBundle` 会读） |
+| `ACTIVE_CHARS` | （过渡期）旧的计算器干员白名单。新版本以入库的名单为准，这个变量还设着时取两边的并集并在启动日志里提醒，见第 4 节 |
 
 ### 3.4 执行步骤与顺序约束
 
@@ -218,17 +218,19 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 
 ## 4. 新干员上架
 
-干员能否出现在伤害计算器里由**后端白名单**控制：`arkrog_backend/utils/gamedata/buildCharacterRawBundle.js` 的 `cutCharacterRawBundle` 读取环境变量 `ACTIVE_CHARS`（以 `|` 分隔的干员**中文名**），只把名字命中且 `profession !== "TOKEN"` 的干员及其技能表、模组表放进 character-raw-bundle。
+干员能否出现在伤害计算器里由**后端的一份入库名单**控制：`arkrog_backend/utils/gamedata/calculatorOperators.js` 的 `CALCULATOR_OPERATOR_IDS`（干员 id，行尾注释写中文名）。`arkrog_backend/utils/gamedata/cutCharacterRawBundle.js` 的 `cutCharacterRawBundle` 只把名单里的干员及其技能表、模组表、召唤物表放进 character-raw-bundle。
 
-前端侧不再做名单过滤：calculatorSlice 的 `initStore` 中按 charImpl 文件名过滤的旧逻辑已被注释，现行 `allowCharNames` 恒等于后端发来的全量名单，只额外剔除 TOKEN/TRAP——**看前端代码容易误以为干员上架由前端控制，实际开关在后端 `.env`**。
+> 这是后端提交 `7b966af`（2026-12-24）起的做法，**写这段话时还没有部署**。在它上线之前，名单是环境变量 `ACTIVE_CHARS`（以 `|` 分隔的干员**中文名**）。新版本在过渡期里两边都认：环境变量还设着时取「名单 ∪ 环境变量点名的干员」，名单之外的名字会在启动日志里提醒一次；日志里不再有提醒之后，就可以从服务器的环境文件里删掉这个变量。
+
+前端侧不再做名单过滤：calculatorSlice 的 `initStore` 中按 charImpl 文件名过滤的旧逻辑已被注释，现行 `allowCharNames` 恒等于后端发来的全量名单，只额外剔除 TOKEN/TRAP——**看前端代码容易误以为干员上架由前端控制，实际开关在后端的名单文件**。
 
 上架步骤：
 
-1. 编辑后端 `.env` 中的 `ACTIVE_CHARS`，追加干员中文名（名字必须与 `character_table` 中 `name` 字段完全一致）。
-2. 让旧的 character-raw-bundle 缓存失效。推荐直接重跑 `yarn update-data`：脚本进程会加载新 `.env`，第 4 步清掉 `gamedata:` 缓存，第 7 步 `warmUpCache` 用新白名单重建 bundle 写入共享 Redis，主服务无需重启。
-3. 前端为该干员编写 charImpl 实现并注册，详见 [04-char-impl-cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)。
+1. 在后端 `utils/gamedata/calculatorOperators.js` 里加一行 `"char_xxx", // 中文名`（id 和名字以解包的 `character_table` 为准）。逐帧引擎里要有这名干员的行为定义，否则后端锁住「名单 = 引擎清单」的那条测试会红。
+2. 部署后端，并让旧的 character-raw-bundle 缓存失效。推荐直接重跑 `yarn update-data`：第 4 步清掉 `gamedata:` 缓存，第 7 步 `warmUpCache` 用新名单重建 bundle 写入共享 Redis。
+3. 伤害由后端的逐帧引擎算，前端这边见 [13-engine-client](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md)。公式路径的干员脚本（charImpl）不再跟着新干员补：没有脚本的技能，公式面板显示 0 并提示看逐帧引擎的结果；仍想补的话见 [04-char-impl-cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)。
 
-> ⚠️ **只改 `.env` 然后重启主服务是不够的**：`gamedata:characterRawBundle` 是 Redis 永久缓存，重启后服务依然从 Redis 读到按旧白名单裁剪的 bundle。必须清掉该 Redis 键（重跑 `yarn update-data` 即可，它的第 4 步会清 `gamedata:*`）。反过来，只重跑脚本而不重启主服务是可以的——主服务每次请求都查 Redis，没有进程内缓存挡在前面（Redis 可用时）。
+> ⚠️ **只改名单然后重启主服务是不够的**：`gamedata:characterRawBundle` 是 Redis 永久缓存，重启后服务依然从 Redis 读到按旧名单裁剪的 bundle。必须清掉该 Redis 键（重跑 `yarn update-data` 即可，它的第 4 步会清 `gamedata:*`）。反过来，只重跑脚本而不重启主服务是可以的——主服务每次请求都查 Redis，没有进程内缓存挡在前面（Redis 可用时）。
 
 ## 5. 前端感知与缓存陷阱
 
@@ -245,7 +247,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 2. 在 DevTools Network 中找到 `bundle-ext` 响应，在响应体里搜索新藏品/新干员的 id 或名字，确认后端已返回。
 3. 页面检查点：
    - **新藏品**：打开藏品选择器，新藏品**出现但置灰** = 数据已到、独立黑板尚未注册（`initStore` 会把 buff 未在表达式树留下节点的藏品标记 `disabled`，适配方法见 [03-relic-adaptation-guide](../app/modules/Tool/DamageCalculator/docs/03-relic-adaptation-guide.md)）；**完全不出现** = 数据未到（缓存）或后端构建失败。
-   - **新干员**：干员选择器中应能搜到；搜不到优先排查 `ACTIVE_CHARS` 拼写与 Redis 旧缓存（第 4 节警示块），其次才是浏览器缓存。
+   - **新干员**：干员选择器中应能搜到；搜不到优先排查后端的干员名单（第 4 节；旧版本是 `ACTIVE_CHARS` 的拼写）与 Redis 旧缓存（第 4 节警示块），其次才是浏览器缓存。
 4. 关卡敌人数值类变更无页面级感知手段，只能在无痕窗口选中对应关卡，对照解包数据核对敌人面板。
 
 ## 6. 模块适配：上游变更类型 → 动作
@@ -255,7 +257,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 | 上游变更 | 后端动作 | 前端动作 | 正文 |
 |---|---|---|---|
 | 新增藏品/通宝 | `yarn update-data`（relics/items 自动入库） | 决定走通用黑板或注册独立黑板；维护各手工名单；未注册前自动置灰 | [03-relic-adaptation-guide](../app/modules/Tool/DamageCalculator/docs/03-relic-adaptation-guide.md) |
-| 新增干员 | `ACTIVE_CHARS` 加名 + `yarn update-data` | 新建 charImpl 实现并注册 | [04-char-impl-cookbook](../app/modules/Tool/DamageCalculator/docs/04-char-impl-cookbook.md)，后端段见本文第 4 节 |
+| 新增干员 | 干员名单加一行、引擎加行为定义 + `yarn update-data` | 不需要逐干员适配（伤害由后端的逐帧引擎算） | 本文第 4 节，[13-engine-client](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md) |
 | 新增肉鸽主题 | `yarn update-data` 自动入库 topics；`buildGameData` 内 `names_en` 等硬编码数组需手工补一项 | 计算器侧与无藏侧各有 10+ 文件散点改动 | 计算器侧 [new-topic-checklist](../app/modules/Tool/DamageCalculator/docs/new-topic-checklist.md)；无藏侧 [new-topic-checklist](../app/modules/RelicFree/docs/new-topic-checklist.md) |
 | 岁时/天象、年代、灵感数值调整 | 无（这些数值不走数据管线） | 手改前端硬编码（WRATH_CONFIG、disasters/fragments 等） | [05-topic-spec-and-enemy-spec](../app/modules/Tool/DamageCalculator/docs/05-topic-spec-and-enemy-spec.md) |
 | 关卡增删、关卡命名模式变化、敌人数值调整 | `yarn update-data` | 核对关卡相关硬编码（无效关卡过滤、带船关、合并特例等） | [version-sensitive-hardcode](../app/modules/Tool/DamageCalculator/docs/version-sensitive-hardcode.md) |
@@ -264,7 +266,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 
 ## 7. 验证
 
-数据更新与适配完成后的验证手段（现状：自动验证尚未建成，现有测试套件全红，原因与重建方案见下列文档）：
+数据更新与适配完成后的验证手段（现状：干员金值测试的 4 个用例仍然失败，原因与重建方案见下列文档；主题配置、关卡导航、藏品路由已有自动测试，游戏更新后的核对步骤见[主题配置](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md)第 7 节）：
 
 - 夹具生成与金值基线：[09-fixtures-and-baselines](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md)
 - 新增藏品 buff 量自动验证设计：[10-relic-buff-verification](../app/modules/Tool/DamageCalculator/docs/10-relic-buff-verification.md)
@@ -278,7 +280,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 
 - [ ] 1. 更新解包仓库：在 `DATA_PATH` 目录 `git pull`（或下一步加 `--pull`）。
 - [ ] 2. 确认环境：Mongo 与 Redis 在线；依赖含 devDependencies（`tiny-pinyin`）；`DATA_PATH` 结构通过脚本预检。
-- [ ] 3. 若涉及新干员：编辑 `.env` 的 `ACTIVE_CHARS`（`|` 分隔中文名，须与 `character_table` 的 `name` 完全一致）。
+- [ ] 3. 若涉及新干员：在后端的干员名单里加一行并部署（第 4 节；还没有部署新版本的话，仍是编辑 `.env` 的 `ACTIVE_CHARS`，`|` 分隔中文名，须与 `character_table` 的 `name` 完全一致）。
 - [ ] 4. 执行 `yarn update-data`（生产：`yarn update-data:prod --yes`）。
 - [ ] 5. 确认 7 步日志全部 `done`、无 `[ERROR]`；改过 `.env` 的话确认第 7 步已重建 characterRawBundle（脚本会打印"伤害计算器可用干员"名单）。
 

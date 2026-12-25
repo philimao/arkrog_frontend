@@ -1,0 +1,380 @@
+{
+ "_comment": "从解包关卡 JSON 截取的 runes 原文（数据版本 80.2.0，Kengxxiao/ArknightsGameData@c9e02612f），只保留属性类 rune 用到的字段。供 stage-rune.test.ts 使用，勿手改数值。",
+ "levels": {
+  "level_rogue1_1-1": {
+   "desc": "ro1_e_1_1 普通紧急关：通用 enemy_attribute_mul",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.9,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue1_1-2": {
+   "desc": "ro1_e_1_2：rogue_1 特有的 ebuff_attribute",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "ebuff_attribute",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.4,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.7,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue1_2-1": {
+   "desc": "ro1_e_2_1：ebuff_attribute + 针对单个敌人的条目",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "ebuff_attribute",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.3,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.6,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "ebuff_attribute",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "enemy",
+       "value": 0,
+       "valueStr": "enemy_1008_ghost|enemy_1026_aghost"
+      },
+      {
+       "key": "max_hp",
+       "value": 2,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue2_b-10": {
+   "desc": "ro2_b_10 险路勿近：不带选择器的 char_attribute_mul（我方攻防减半）",
+   "runes": [
+    {
+     "difficultyMask": "NORMAL",
+     "key": "char_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue3_1-1": {
+   "desc": "ro3_e_1_1：针对单个敌人的全 1 倍率（含 magic_resistance=1）",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 1.7,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "enemy",
+       "value": 0,
+       "valueStr": "enemy_1000_gopro"
+      },
+      {
+       "key": "max_hp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "magic_resistance",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "mass_level",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue3_5-8": {
+   "desc": "ro3_e_5_8：enemy_attribute_add 法抗 +30",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.7,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_add",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "magic_resistance",
+       "value": 30,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue4_6-1": {
+   "desc": "ro4_e_6_1：enemy_attribute_add 防御 +400（带目标）",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_add",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "enemy",
+       "value": 0,
+       "valueStr": "enemy_1428_lrsoul"
+      },
+      {
+       "key": "def",
+       "value": 400,
+       "valueStr": null
+      },
+      {
+       "key": "move_speed",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue5_5-5": {
+   "desc": "ro5_e_5_5：char_attribute_mul 指向雕伥",
+   "runes": [
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 1.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "difficultyMask": "FOUR_STAR",
+     "key": "char_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "char",
+       "value": 0,
+       "valueStr": "trap_222_rgdysm"
+      }
+     ]
+    }
+   ]
+  },
+  "level_rogue5_b-9-a": {
+   "desc": "ro5_b_9_a：两条生命 ×1.5 分别指向不同敌人",
+   "runes": [
+    {
+     "difficultyMask": "ALL",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "enemy",
+       "value": 0,
+       "valueStr": "enemy_2130_dyswrd"
+      }
+     ]
+    },
+    {
+     "difficultyMask": "ALL",
+     "key": "enemy_attribute_mul",
+     "professionMask": 1023,
+     "buildableMask": "ALL",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "enemy",
+       "value": 0,
+       "valueStr": "enemy_2131_dyfire"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

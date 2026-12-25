@@ -5,7 +5,7 @@ import OperatorAvatar from "~/components/Character/Operator/OperatorAvatar";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
 import OperatorModifier from "~/modules/Tool/DamageCalculator/OperatorSection/OperatorModifier";
-import { DamageCalculatorSettings } from "../black-list";
+import { isSkillSelectable } from "../skill-status";
 import { allowedBlackboardKeyMap, parseBlackboardDescription } from "../utils";
 import CustomIcon from "~/components/Character/CustomIcon";
 import ToolButton from "../../components/ToolButton";
@@ -103,6 +103,7 @@ export default function OperatorDisplay() {
     setCharSpec,
     setCandleHolder,
     setDygmnyTile,
+    engineCatalog,
   } = useDamageCalculatorStore();
 
   const {
@@ -181,7 +182,8 @@ export default function OperatorDisplay() {
                 getValue={(skillItem, i) => `${i + 1}-${skillItem.levels[0].name}`}
                 selectedKeys={[skillKey]}
                 onChange={(evt) => setSkillKey(evt.target.value)}
-                disabledKeys={DamageCalculatorSettings.operator[activeCharName]?.disabled_skills}
+                // 公式路径没实现、逐帧引擎也没接入的才置灰；只有引擎能算的照样能选
+                disabledKeys={skills.map((skillItem) => skillItem.skillId).filter((id) => !isSkillSelectable(activeCharName, id, engineCatalog))}
               />
               <ToolSelect
                 disallowEmptySelection={true}

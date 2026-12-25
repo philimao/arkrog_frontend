@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-24
 sources:
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/calculator/calculator.ts
@@ -8,8 +8,15 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/buff-context.ts
   - app/modules/Tool/DamageCalculator/calculator/expression-util.ts
+  - app/modules/Tool/DamageCalculator/calculator/stage-rune.ts
+  - app/modules/Tool/DamageCalculator/topics/index.ts
+  - app/modules/Tool/DamageCalculator/topics/difficulty.ts
+  - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/black-list.ts
+  - app/modules/Tool/DamageCalculator/skill-status.ts
+  - app/modules/Tool/DamageCalculator/engine-client/client.ts
   - app/modules/Tool/index.tsx
   - app/stores/damageCalculatorStore.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
@@ -78,7 +85,7 @@ graph TB
 
 | 边界 | 位置 | 职责 | 关键约束 |
 |---|---|---|---|
-| 后端 API | arkrog_backend 仓库 | 提供解包数据 bundle 与按关卡懒加载的 LevelData | 有 HTTP 强缓存陷阱与 ACTIVE_CHARS 白名单，见 [数据管线 Runbook](../../../../../docs/data-pipeline.md) |
+| 后端 API | arkrog_backend 仓库 | 提供解包数据 bundle 与按关卡懒加载的 LevelData | 有 HTTP 强缓存陷阱与入库的干员名单（原环境变量 ACTIVE_CHARS），见 [数据管线 Runbook](../../../../../docs/data-pipeline.md) |
 | gameDataStore | `app/stores/gameDataStore.ts` | 拉取并缓存原始数据，防重复请求 | 只读缓存，不含交互状态 |
 | damageCalculatorStore | `app/stores/damageCalculatorStore.ts` | 计算器全部交互状态与计算结果，zustand + immer + devtools | UI 与计算核心之间的唯一通道；state 被 immer 冻结，slice 内修改需深拷贝 |
 | UI Sections | 模块根各目录 | 渲染与采集用户输入 | **只调 store action，从不直接调 `calculator`** |
@@ -89,16 +96,16 @@ store 的 6 个 slice 分工（组合于 `app/stores/damageCalculatorStore.ts` �
 
 | slice | 文件（`app/stores/damageCalculator/slices/`） | 职责 |
 |---|---|---|
-| gameDataSlice | `gameDataSlice.ts` | `rogueInput`（主题/难度/层数/科技树/已选藏品等，按主题分维度）与关卡区域切换；`setRogueKey`/`setRogueZone`/`setRogueStageId` 为 async（需懒加载 LevelData） |
+| gameDataSlice | `gameDataSlice.ts` | `rogueInput`（主题/难度/层数/科技树/已选藏品等，按主题分维度）与关卡区域切换；`setRogueKey`/`setRogueZone`/`setRogueStageId` 为 async（需懒加载 LevelData）。`setRogueKey` 把目标主题的输入重置为默认值，并清空 `topicSpecItems` |
 | charSlice | `charSlice.ts` | 干员列表、`charInput`（养成状态）、`charSpecConfigs` 装配；`setActiveCharName` 会从 localStorage 恢复养成 |
 | enemySlice | `enemySlice.ts` | `enemyData` → `enemyBase` 解析、敌人特殊词条 `enemySpec` 装配（含年代印痕强制规则） |
-| relicSlice | `relicSlice.ts` | 藏品选中/层数；`setRelicLayer` 按 `utils.ts` 的 `*_layer_sync` 数组做系列层数联动 |
-| calculatorSlice | `calculatorSlice.ts` | `initStore` 一次性预处理（含藏品 disabled 标记）、两份 BuffContext 与 `calcOutput` 的存取、`resetStore` |
+| relicSlice | `relicSlice.ts` | 藏品选中/层数；`setRelicLayer` 按 `utils.ts` 的 `*_layer_sync` 数组做系列层数联动；勾选项、干员当前生命也存在 `relicWrapperMap` 上，用 `updateRelic(s)` 写，不进本地存储 |
+| calculatorSlice | `calculatorSlice.ts` | `initStore` 一次性预处理（含藏品 disabled 标记，判据在 `relics/availability.ts`）、两份 BuffContext 与 `calcOutput` 的存取、`resetStore` |
 | uiSlice | `uiSlice.ts` | 藏品弹层与主题加成弹层的互斥开关 |
 
 ## 2. 五段 analyze 管线
 
-管线编排者是 `calculator/CalcCenter.tsx`（默认导出 `CalcCenter`）——一个返回 `null` 的无渲染组件，挂载于 `app/modules/Tool/index.tsx` 的 `ToolIndex` 顶部。它是**全模块唯一调用 `calculator()` 的地方**。
+管线编排者是 `calculator/CalcCenter.tsx`（默认导出 `CalcCenter`）——一个返回 `null` 的无渲染组件，挂载于 `app/modules/Tool/index.tsx` 的 `ToolIndex` 顶部。它是**全模块唯一调用 `calculator()` 的地方**；公式路径没有实现的技能（`skill-status.ts` 的 `skillStatus`）它不调用，直接给全 0 的结果。
 
 五段分析器都是 `calculator/helper.ts` 的 `CalculatorHelper` 静态方法，链式调用产出一份 `BuffContext`（`calculator/buff-context.ts`，即通用黑板本体，乘区语义见 [02-buff-context-and-formulas.md](02-buff-context-and-formulas.md)）：
 
@@ -106,7 +113,7 @@ store 的 6 个 slice 分工（组合于 `app/stores/damageCalculatorStore.ts` �
 flowchart TD
   A["① analyzeChar<br/>干员养成"] -->|"返回新 context"| B["② analyzeRelics<br/>藏品"]
   B -->|"clone 后返回新对象"| C["③ analyzeRogueDifficulty<br/>科技树/难度词条/层数"]
-  C -->|"原地修改同一对象"| D["④ analyzeTopicSpec<br/>年代/灵感/天象/通宝"]
+  C -->|"原地修改同一对象"| D["④ analyzeTopicSpec<br/>各主题的机制效果"]
   D -->|"原地修改同一对象"| E["⑤ analyzeEnemySpec<br/>关卡 rune + 敌人特殊词条"]
   E --> F["BuffContext<br/>（globalAnalysisResult）"]
   F --> G["calculateOutsidePanel<br/>干员局外面板数值化"]
@@ -120,16 +127,16 @@ flowchart TD
 |---|---|---|---|---|
 | ① | `analyzeChar` | `charInput`、`charData` | 信赖/潜能/模组 `attributeBlackboard` → `relic_rune_add.*`；干员实现的 `applyTalent` → 任意乘区；干员特殊配置 → `in_game_buff_final_mul.atk_scale`（目前仅支持 `atk_scale` 一个 key） | 传入 context 时先 `clone()` 再写；未传则新建。CalcCenter 中作为第一段不传 |
 | ② | `analyzeRelics` | `relics`（数据+wrapper）、`charInput.attributeModifier`、`enemyData`、`stageData` | 用户修正属性 → `relic_rune_mul.atk` / `in_game_buff_mul.atk` / `in_game_buff_final_add.atk` / `in_game_buff_add.attack_speed`；每个藏品经 `applyRelic` 三级分发（黑名单拦截 → 独立黑板 → 按 `isBuffForEnemy` 分流到敌人/干员通用黑板，见 [03](03-relic-adaptation-guide.md)）写局外/局内乘区；末尾把 `in_game_buff_final_mul.enemy_damage_scale_phy/mag/pure` 挂入 `global_buff_stack.damage_scale_*` | 同 ①：传入则 `clone()` 返回新对象 |
-| ③ | `analyzeRogueDifficulty` | `rogueInput`、`enemyData` | 科技树 → `relic_rune_mul.atk/def/max_hp`；rogue_4/rogue_5 难度词条（全部硬编码在函数体内）→ `in_game_buff_final_mul.enemy_*`、`relic_rune_mul.enemy_*`；rogue_4 思绪混乱 → `relic_rune_mul.atk`、`relic_rune_add.cost`；每层敌人属性指数加成 → `in_game_buff_final_mul.enemy_atk/enemy_max_hp` | **原地修改并返回同一对象**，context 必传 |
-| ④ | `analyzeTopicSpec` | `topicSpecItems`（年代/灵感/天象/通宝，由 CalcCenter 按主题组装） | 每项被当作伪藏品复用 `applyRelic` 三级分发，写入乘区由各项黑板决定（数据来源与档位映射见 [05](05-topic-spec-and-enemy-spec.md)） | 原地修改 |
-| ⑤ | `analyzeEnemySpec` | `enemySpec`、`enemyData`、`stageData`、`levelData` | 关卡 rune 按难度筛选后包装成名为「关卡加成」的伪藏品走 `applyRelic`；`enemySpec` 伪黑板按 `bbKey` 直写槽位：`enemy_damage_resistance` / `in_game_buff_final_add.enemy_def` / `in_game_buff_final_mul.enemy_atk` / `in_game_buff_final_mul.enemy_max_hp`（见 [05](05-topic-spec-and-enemy-spec.md)） | 原地修改 |
+| ③ | `analyzeRogueDifficulty` | `rogueInput`、`enemyData` | 按 `getTopicConfig` 取主题配置，交给 `topics/difficulty.ts` 的 `applyTopicDifficulty`：科技树 → `relic_rune_mul.atk/def/max_hp`；逐层增幅与难度词条 → `in_game_buff_final_mul.enemy_*`、`relic_rune_mul.enemy_*`、`in_game_buff_add.enemy_*`（槽位与填法见 [11](11-topic-config.md)）。函数里只留 rogue_4 思绪混乱 → `relic_rune_mul.atk`、`relic_rune_add.cost` | **原地修改并返回同一对象**，context 必传 |
+| ④ | `analyzeTopicSpec` | `topicSpecItems`（由 CalcCenter 按主题组装：rogue_4～6 从各自的 spec items 按选中 id 取，rogue_1～3 直接用 store 的 `topicSpecItems`） | 每项被当作伪藏品复用 `applyRelic` 三级分发，写入乘区由各项黑板决定（数据来源与档位映射见 [05](05-topic-spec-and-enemy-spec.md)） | 原地修改 |
+| ⑤ | `analyzeEnemySpec` | `enemySpec`、`enemyData`、`stageData`、`levelData` | 关卡 rune 按难度筛选后分两路：改敌我属性的由 `calculator/stage-rune.ts` 的 `applyStageAttributeRune` 直写乘区（含我方全体的 `stage_rune_mul`），其余包装成名为「关卡加成」的伪藏品走 `applyRelic`；`enemySpec` 伪黑板按 `bbKey` 直写槽位：`enemy_damage_resistance` / `in_game_buff_final_add.enemy_def` / `in_game_buff_final_mul.enemy_atk` / `in_game_buff_final_mul.enemy_max_hp`（见 [05](05-topic-spec-and-enemy-spec.md)） | 原地修改 |
 
 > ⚠️ **副作用差异是这条管线最大的隐蔽约定**：①② 对传入 context 做 `clone()` 后写入（无副作用，返回新对象），③④⑤ 直接修改传入对象。链式一遍调用是安全的，但若把同一份 context 重复喂给 ③④⑤（例如在测试里复用 fixture context），加成会**重复叠加**。新增分析步骤时请显式选择并文档化自己的副作用模式。
 
 管线产物 `BuffContext` 仍是表达式树，最终由两个函数数值化：
 
-- `calculator/helper.ts` 的 `calculateOutsidePanel`：从 `charInput.phase` 的属性关键帧出发，应用局外加算/乘算（乘算处 `Math.round` 取整）得到局外面板；攻回类技能（`spType === "INCREASE_WHEN_ATTACK"`）强制 `spRecoveryPerSec = 0`。结果作为 `CalculatorInput.charInput.attribute`。
-- `calculator/helper.ts` 的 `calculateEnemyAttr`：合成敌人 atk/def/maxHp 与减伤。敌人减伤为 `1 - (1 - 局内 union) * (1 - 局外 max)` 双乘区合成（公式细节与 `stage_rune_mul` 幽灵乘区的说明见 [02](02-buff-context-and-formulas.md)）。
+- `calculator/helper.ts` 的 `calculateOutsidePanel`：从 `charInput.phase` 的属性关键帧出发，应用局外加算/乘算与关卡词条的 `stage_rune_mul`（全部乘完后 `Math.round` 取整一次）得到局外面板；攻回类技能（`spType === "INCREASE_WHEN_ATTACK"`）强制 `spRecoveryPerSec = 0`。结果作为 `CalculatorInput.charInput.attribute`。
+- `calculator/helper.ts` 的 `calculateEnemyAttr`：合成敌人 atk/def/maxHp/法抗/移速与减伤。敌人减伤为 `1 - (1 - 局内 union) * (1 - 局外 max)` 双乘区合成（公式细节见 [02](02-buff-context-and-formulas.md)；`stage_rune_mul` 的敌方三键没有写入者，登记在 [known-issues.md](known-issues.md)）。
 
 ## 3. 双 BuffContext：globalAnalysisResult 与 relicAnalysisResult
 
@@ -166,7 +173,7 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 | 单元 | 触发依赖（节选） | 产出 |
 |---|---|---|
 | useMemo `selectedRelics` | `rogueInput[topic].relics`、`relicWrapperMap`、`relicDataMap` | 选中且 `userActive` 的藏品（数据+wrapper 合并） |
-| useMemo `topicSpecItems` | `rogueInput`、四组 `rogue4_*/rogue5_*_spec_items` | 当前主题生效的年代/灵感/天象/通宝列表 |
+| useMemo `topicSpecItems` | `rogueInput`、六组 `rogue4_*/rogue5_*/rogue6_*_spec_items`、`topicSpecItems` | 当前主题生效的机制效果列表 |
 | useEffect ① | charInput / charData / enemyData / enemySpec / levelData / rogueInput / selectedRelics / stageData / topicSpecItems | `setGlobalAnalysisResult` |
 | useEffect ② | 同上但不含 levelData | `setRelicAnalysisResult` |
 | useEffect ③ | enemyBase、globalAnalysisResult | `setEnemyExpression`（敌人属性表达式树，供面板悬浮公式） |
@@ -177,11 +184,25 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 
 计算入口 `calculator/calculator.ts` 的 `calculator` 只做一件事：按 `input.charData.name` 从注册表取干员实现并调用。结果消费方：
 
-- `OperatorSection/ResultDisplay.tsx` ← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），其中 `logs` 字段被显式过滤不渲染；
+- `OperatorSection/ResultDisplay.tsx`（在 `FormulaResult.tsx` 的折叠区里，默认收起）← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），其中 `logs` 字段被显式过滤不渲染；
 - `EnemySection/EnemyDisplay.tsx`、`EnemySection/EnemyMiniPreview.tsx` ← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
 - `RelicSection/BuffPanel.tsx`、`RelicSection/RelicSelector.tsx` ← `relicAnalysisResult`。
 
 判断"改了 X 为什么没重算"时，按此链路检查：X 是否进了 store → 是否出现在 CalcCenter 对应 useEffect 的依赖数组 → 对应 analyze 段是否消费了它。三处缺一即静默不重算。
+
+### 主题相关的选项从哪里来
+
+主题、难度、层数、科技树、区域这几个下拉都读主题配置（`topics/rogue_N.ts`），组件里没有按主题写死的数字：
+
+| 下拉 | 组件 | 数据 |
+|---|---|---|
+| 主题 | `EnemySection/TopicSelector.tsx` | 后端 `topics` 中 `getTopicConfig` 查得到的主题 |
+| 难度 | 同上 | `getDifficultyOptions` |
+| 科技树 | 同上 | `ALL_TOPIC_TECHTREE_BUFF`，即各主题的 `techTree` |
+| 层数 | `EnemySection/StageSelector.tsx` | `getLayerOptions` |
+| 区域 | 同上 | `getNavOfZone`，去掉没有关卡的分区 |
+
+选中区域或关卡时，层数会按配置自动切换。规则见 [11-topic-config.md](11-topic-config.md) 第 3 节。
 
 ## 5. 干员实现自动注册机制
 
@@ -214,6 +235,10 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 敌人名为 `木桩` 时走完全不同的分支：CalcCenter 的 useEffect ③ 直接 `setEnemyExpression({})`（不构建任何表达式）；`calculateEnemyAttr` 开头直接返回 `enemyBase` 原值，不应用任何乘区。木桩属性由用户在 `EnemySection/EnemyDisplay.tsx` 中手动编辑，作为"自定义靶子"使用。验证藏品对敌人侧的效果时不要选木桩——所有敌人侧乘区都不会生效。
 
+### 关卡数据按最终关卡文件加载
+
+`handleUpdateStageId` 不直接用 `stageData.levelId`，而是经 `getStageFinalLevelId`：`levelReplaceIds` 不为空时取最后一项。游戏里用的就是这一份，rogue_4、rogue_5 有大量关卡在内容拓展后换了文件，新文件里多出拓展加入的敌人。排查「少了某个敌人」时，先看请求的是哪个关卡文件。
+
 ### 带船关/异格关自动注入藏品
 
 `app/stores/damageCalculator/calcUtils/gameDataUtils.ts` 的 `handleUpdateStageId` 在切换关卡时按 stageId 硬编码名单自动追加藏品：
@@ -232,6 +257,8 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 - `calculator/CalcCenter.tsx` 顶部的 `localStateInited` 是**模块级变量**（不是 state/ref）：首个 CalcCenter 实例完成 localStorage 恢复后置 true，此后组件即使卸载重挂（路由往返、HMR）也**不再恢复**本地状态；保存 effect 则以它为闸门，置 true 前不写 localStorage。
 - `app/stores/damageCalculator/slices/calculatorSlice.ts` 的 `resetStore` 是**空操作**——重置逻辑被注释掉了，只剩 console.log。`app/modules/Tool/index.tsx` 的 `ToolIndexWrapper` 在卸载时仍会调用它，但 store 实际不重置。
 
+首次恢复只包括主题和干员：`setRogueKey` 会把区域、关卡、难度等重置成默认值，见 [known-issues.md](known-issues.md)。
+
 两者叠加的净效果：同一页面会话内，离开 /tool 再回来，zustand store 里的干员/藏品/主题选择全部原样保留（靠"没重置"而非"恢复"实现）；重新进入时 `initStore` 会重新灌入解包数据并重置关卡/敌人/藏品映射，但不会动 `charInput`、`rogueInput.topic` 等交互状态。
 
 > ⚠️ 这是"现状"而非"设计"：若未来有人恢复 `resetStore` 的实现，而 `localStateInited` 仍为 true 跳过恢复，二次进入会得到一个既没重置干净又没恢复的混合状态。改动任一处前先读 [known-issues.md](known-issues.md) 中的登记项。
@@ -249,19 +276,23 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `calculator/helper.ts` | `CalculatorHelper`：五段分析器、面板数值化、`print`/`printAdditionContext` 调试输出 |
 | `calculator/buff-context.ts` | `BuffContext`：乘区分桶容器与手写 `clone()`（[02](02-buff-context-and-formulas.md)） |
 | `calculator/expression-util.ts` | `ExpressionUtil`：干员/敌人属性合成公式（[02](02-buff-context-and-formulas.md)） |
+| `calculator/stage-rune.ts` | 关卡词条中敌我属性类的专用解释器（[05](05-topic-spec-and-enemy-spec.md) 第 3.4 节） |
 | `calculator/blackboard.ts` | 全部 `registerRelicBlackboard` 独立黑板注册（数十处）+ 干员/敌人两个通用黑板（[03](03-relic-adaptation-guide.md)） |
 | `calculator/ast/` | 表达式树节点（`NumericLiteralNode`/`ExpressionGroupNode`）：求值、UI 公式渲染、tooltip 溯源三职合一 |
 | `calculator/charImpl/` | 干员实现脚本，按职业分子目录，文件名=干员中文名（[04](04-char-impl-cookbook.md)） |
 | `calculator/debug/` | `applyAnyRelics`/`printRelicsInfo`——名义调试代码，实际 `applyAnyRelics` 是 `initStore` 藏品置灰与通宝有效性判定的生产关键路径 |
 | `calculator/simulate-core.ts`、`calculator/simulate/` | 废弃的逐帧模拟残骸，勿在其上开发（[08](08-simulate-and-legacy.md)） |
 | `wasm.d.ts` | 从未接入的 WASM 类型残留（[08](08-simulate-and-legacy.md)） |
-| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示、`ResultDisplay` 结果表 |
+| `topics/` | 每主题一份声明式配置与难度解释器（[11](11-topic-config.md)） |
+| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`EngineResultDisplay` 是主结果（逐帧引擎），`FormulaResult` 是收起来的公式结果，里面是 `ResultDisplay` |
 | `EnemySection/` | 敌人区 UI：主题/关卡/敌人选择、敌人面板、`EnemySpecSelector` 特殊词条配置表（[05](05-topic-spec-and-enemy-spec.md)） |
 | `RelicSection/` | 藏品弹层、层数输入、底栏 `FooterPanel` 与 Buff 一览 `BuffPanel` |
-| `TopicSpecSection/` | 主题加成弹层：rogue_4 年代/灵感、rogue_5 天象/通宝（[05](05-topic-spec-and-enemy-spec.md)） |
+| `TopicSpecSection/` | 主题加成弹层：rogue_4～6 的专用面板，rogue_1～3 的通用面板（[05](05-topic-spec-and-enemy-spec.md)） |
 | `DebugInfo/` | 仅 DEV 挂载的调试面板（[07](07-debugging.md)） |
 | `utils.ts` | 通用黑板的全部名单与选择器：key 白名单、黑名单、局内名单、层数同步组等（[03](03-relic-adaptation-guide.md)） |
-| `black-list.ts` | `DamageCalculatorSettings`：按干员禁用尚未适配的技能 |
+| `black-list.ts` | `DamageCalculatorSettings`：按干员登记公式路径没有实现的技能 |
+| `skill-status.ts` | `skillStatus`、`isSkillSelectable`、`formulaNotice`：一个技能在公式路径、逐帧引擎上各是什么状态；技能下拉置不置灰、公式折叠区里要不要写「没有实现」都看它 |
+| `engine-api/`、`engine-client/` | 逐帧引擎留在前端的部分：公开的输入输出类型、适配层、请求后端的调用端（[13](13-engine-client.md)）。引擎本体在后端 |
 | `docs/` | 本文档目录（[阅读顺序](README.md)） |
 
 模块外的紧密协作方：
@@ -271,7 +302,7 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `app/stores/damageCalculatorStore.ts` + `app/stores/damageCalculator/` | 状态层：slices、`calcTypes.ts`（类型契约）、`calcConstants.ts`（初始值）、`calcUtils/`（关卡/藏品/干员预处理）、`localStorage.ts`（版本化持久化） |
 | `app/stores/gameDataStore.ts` | 解包数据拉取与缓存（上游链路见 [数据管线 Runbook](../../../../../docs/data-pipeline.md)） |
 | `app/types/gameData.ts` | `CalculatorInput`/`CalculatorOutput` 等契约（[06](06-data-schema.md)） |
-| `test/DamageCalculator/` | 金值测试（现状全红，见 [09-fixtures-and-baselines.md](09-fixtures-and-baselines.md)） |
+| `test/DamageCalculator/` | 干员金值测试（`index.test.ts`，现状全红，见 [09-fixtures-and-baselines.md](09-fixtures-and-baselines.md)）；主题配置、关卡词条、藏品落点等回归测试（见 [11](11-topic-config.md) 第 6 节）；逐帧引擎的适配层和调用端（见 [13](13-engine-client.md) 第 6 节） |
 
 ## 深入阅读
 
@@ -279,4 +310,5 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 - 藏品/通宝接入与三级分发判定：[03-relic-adaptation-guide.md](03-relic-adaptation-guide.md)
 - 干员实现写法与命名铁律：[04-char-impl-cookbook.md](04-char-impl-cookbook.md)
 - 主题/敌人伪黑板语义：[05-topic-spec-and-enemy-spec.md](05-topic-spec-and-enemy-spec.md)
+- 主题配置与数值来源：[11-topic-config.md](11-topic-config.md)
 - 输入输出契约：[06-data-schema.md](06-data-schema.md)；术语对照：[术语表](../../../../../docs/glossary.md)

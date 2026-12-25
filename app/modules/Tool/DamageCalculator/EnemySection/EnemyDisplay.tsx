@@ -12,6 +12,7 @@ import type { EnemyInput } from "~/types/gameData";
 import EnemySpecSelector from "./EnemySpecSelector";
 import { Tooltip } from "@heroui/react";
 import { enemyTagMap, levelTypeMap } from "./enemyUtils";
+import { clampManual, MANUAL_LIMITS } from "../manual-input";
 import ExpressionDisplay from "../../components/ExpressionDisplay";
 
 const StyledEnemyDisplayWrapper = styled.div`
@@ -126,13 +127,9 @@ export const displayAttrKeys: Record<
   atk: {
     min: 0,
   },
-  def: {
-    min: 0,
-  },
+  def: MANUAL_LIMITS.enemyDef,
   moveSpeed: { min: 0 },
-  magicResistance: {
-    min: 0,
-  },
+  magicResistance: MANUAL_LIMITS.enemyMagicResistance,
   // attackSpeed: {
   //   min: 0,
   //   max: 600,
@@ -309,13 +306,11 @@ export default function EnemyDisplay() {
                     setEnemyCache(updated);
                   }}
                   onBlur={() => {
-                    // 解析浮点数，失败则设置为0
-                    let number =
-                      parseFloat(enemyCache.attributes[key as never]) || 0;
-                    const { min, max } = displayAttrKeys[key as never];
-                    // 应用数据边界
-                    if (min !== undefined && number < min) number = min;
-                    if (max !== undefined && number > max) number = max;
+                    // 解析浮点数，失败则设置为0，再应用数据边界
+                    const number = clampManual(
+                      parseFloat(enemyCache.attributes[key as never]),
+                      displayAttrKeys[key],
+                    );
                     const updated = {
                       ...enemyCache,
                       attributes: {

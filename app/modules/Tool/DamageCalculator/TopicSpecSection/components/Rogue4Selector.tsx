@@ -1,5 +1,6 @@
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import { getRogue4DisasterLevel } from "~/modules/Tool/DamageCalculator/topics/rogue_4";
 import { getPath, imageHost } from "~/utils/tools";
 import {
   StyledGridItemIcon,
@@ -39,55 +40,18 @@ export default function Rogue4Selector() {
   /** 难度 */
   const difficulty = rogueInput[rogueInput.topic].difficulty;
   /** 年代等级 */
-  const disasterLevel = difficulty < 6 ? 0 : difficulty < 13 ? 1 : 2;
+  const disasterLevel = getRogue4DisasterLevel(difficulty);
   /** 年代等级字符串 */
   const levelStr = levels[disasterLevel];
 
   /** 灵感板子 */
   useEffect(() => {
-    setRogue4InspirationSpecItems(() => {
-      const specItems: ITopicSpecItem[] = Object.values(fragments).map((fragment) => {
-        const url = imageHost + getPath(`思绪_${fragment.name}.png`);
-        const description = fragment.functionDesc({} as never);
-        return {
-          ...fragment,
-          buffs: fragment.values[0],
-          description,
-          layer: 1,
-          url,
-          invert: 0,
-          userActive: true,
-          rows: 2,
-        };
-      });
-      return specItems;
-    });
+    setRogue4InspirationSpecItems(getRogue4Inspirations);
   }, [setRogue4InspirationSpecItems]);
 
   /** 年代 */
   useEffect(() => {
-    /** 难度 */
-    const difficulty = rogueInput.rogue_4.difficulty;
-    /** 年代等级 */
-    const disasterLevel = difficulty < 6 ? 0 : difficulty < 13 ? 1 : 2;
-    const specItems: ITopicSpecItem[] = Object.values(disasters).map((disaster) => {
-      const buffs = disaster.values?.[disasterLevel] ?? [];
-      const flatBuffs = buffs.map((buff) => buff.blackboard).flat();
-      const disasterIndex = Array.from(disaster.id).pop();
-      const url = imageHost + getPath(`集成战略_5_年代_${disasterIndex}.png`);
-      const description = disaster.functionDesc(flatBuffs);
-      return {
-        ...disaster,
-        description,
-        buffs,
-        layer: 1,
-        url,
-        invert: 1,
-        userActive: true,
-        rows: 2,
-      };
-    });
-    setRogue4DisasterSpecItems(() => specItems);
+    setRogue4DisasterSpecItems(() => getRogue4Disasters(rogueInput.rogue_4.difficulty));
   }, [setRogue4DisasterSpecItems, rogueInput.rogue_4.difficulty]);
 
   return (
@@ -494,3 +458,35 @@ const fragments: Record<string, ITopicSpecConfig> = {
     ],
   },
 };
+
+/** 全部灵感 */
+export function getRogue4Inspirations(): ITopicSpecItem[] {
+  return Object.values(fragments).map((fragment) => ({
+    ...fragment,
+    buffs: fragment.values[0],
+    description: fragment.functionDesc({} as never),
+    layer: 1,
+    url: imageHost + getPath(`思绪_${fragment.name}.png`),
+    invert: 0,
+    userActive: true,
+    rows: 2,
+  }));
+}
+
+/** 全部年代，数值按这个难度的年代等级取 */
+export function getRogue4Disasters(difficulty: number): ITopicSpecItem[] {
+  const disasterLevel = getRogue4DisasterLevel(difficulty);
+  return Object.values(disasters).map((disaster) => {
+    const buffs = disaster.values?.[disasterLevel] ?? [];
+    return {
+      ...disaster,
+      description: disaster.functionDesc(buffs.map((buff) => buff.blackboard).flat()),
+      buffs,
+      layer: 1,
+      url: imageHost + getPath(`集成战略_5_年代_${Array.from(disaster.id).pop()}.png`),
+      invert: 1,
+      userActive: true,
+      rows: 2,
+    };
+  });
+}

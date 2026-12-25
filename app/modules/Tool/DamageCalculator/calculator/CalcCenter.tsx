@@ -6,13 +6,26 @@ import { calculator } from "./calculator";
 import { CalculatorHelper } from "./helper";
 import { ExpressionUtil } from "./expression-util";
 import { calculatorStorage, createBaseState } from "~/stores/damageCalculator/localStorage";
+import type { EngineState } from "~/stores/damageCalculator/calcTypes";
 import { useShallow } from "zustand/react/shallow";
 import { useGameDataStore } from "~/stores/gameDataStore";
 import type { ITopicSpecItem } from "../TopicSpecSection/TopicSpecSelector";
+import { getTopicConfig } from "../topics";
+import { hasFormula } from "../skill-status";
+import { buildEngineInput, findCharId } from "../engine-client/adapter";
+import { cancelEngineRun, EngineRequestError, loadEngineCatalog, runEngineLatest } from "../engine-client/client";
+import { resolveScenario, scenarioOptionsOf } from "../engine-client/scenario";
 let localStateInited = false;
 
+/** 引擎出错时放进 `engineState` 的内容 */
+function engineFailure(error: unknown, status: "error" | "catalogError"): EngineState {
+  const message = error instanceof Error ? error.message : String(error);
+  const outdated = error instanceof EngineRequestError && error.isVersionMismatch;
+  return { status: outdated ? "outdated" : status, result: null, error: message };
+}
+
 export default function CalcCenter() {
-  const { skill_table, uniequip_table } = useGameDataStore();
+  const { skill_table, uniequip_table, character_table, token_table } = useGameDataStore();
   const {
     stageId,
     charData,
@@ -23,6 +36,7 @@ export default function CalcCenter() {
     rogue5_copper_spec_items,
     rogue6_utopia_spec_items,
     rogue6_scrap_spec_items,
+    topicSpecItems: genericTopicSpecItems,
     stageData,
     rogueInput,
     enemyBase,
@@ -30,6 +44,10 @@ export default function CalcCenter() {
     levelData,
     enemySpec,
     globalAnalysisResult,
+    engineScenario,
+    engineCatalog,
+    setEngineCatalog,
+    setEngineState,
     setRogueKey,
     setRelicAnalysisResult,
     setCalcOutput,
@@ -71,8 +89,13 @@ export default function CalcCenter() {
       const scraps = rogueInput.rogue_6.scraps.map((id) => rogue6_scrap_spec_items.find((item) => item.id === id)!);
       return [...utopias, ...scraps].filter((item) => item?.userActive) as ITopicSpecItem[];
     }
+    // 其余主题用通用面板：选中的条目直接存在 topicSpecItems 里
+    if (getTopicConfig(rogueInput.topic)?.mechanics) {
+      return genericTopicSpecItems.filter((item) => item.userActive);
+    }
     return [];
   }, [
+    genericTopicSpecItems,
     rogue4_disaster_spec_items,
     rogue4_inspiration_spec_items,
     rogue5_copper_spec_items,
@@ -208,7 +231,9 @@ export default function CalcCenter() {
       rogueInput,
       buffContext,
     };
-    const calcResult = calculator(input);
+    // 公式路径没有实现的技能（`black-list.ts`）不跑脚本，给全 0：脚本里这些分支有的是空的，有的会落进别的技能的分支（维什戴尔 1），
+    // 有的是照搬别的干员的（莱伊 3），算出来的数没有意义。公式折叠区里的提示写的也是「下面的数字都是 0」
+    const calcResult = hasFormula(charData.name, charInput.skillKey) ? calculator(input) : CalculatorHelper.createCalculatorOutput();
     // 标准打印
     CalculatorHelper.print(input, calcResult);
     // printRelicsInfo({
@@ -227,6 +252,108 @@ export default function CalcCenter() {
     // 计算结果
     setCalcOutput(calcResult);
   }, [charData, charInput, enemyData, enemyInput, globalAnalysisResult, rogueInput, selectedRelics, setCalcOutput]);
+
+  /** 取引擎的清单：接了哪些技能、各有哪些场景选项。取过就不再取；失败后不自动再取，界面上的「重试」把状态改回 waiting */
+  const needCatalog = useDamageCalculatorStore((state) => !state.engineCatalog && state.engineState.status === "waiting");
+  useEffect(() => {
+    if (!needCatalog) return;
+    let stale = false;
+    loadEngineCatalog().then(
+      (catalog) => {
+        if (!stale) setEngineCatalog(catalog);
+      },
+      (error: unknown) => {
+        if (stale) return;
+        console.error("取不到逐帧引擎的清单", error);
+        setEngineState(engineFailure(error, "catalogError"));
+      },
+    );
+    return () => {
+      stale = true;
+    };
+  }, [needCatalog, setEngineCatalog, setEngineState]);
+
+  /**
+   * 逐帧引擎：页面上的主结果；公式的伤害收在下面的折叠区里（ADR-0008）。两边各算各的。
+   * 没有接入的干员、适配或计算出错，都只影响引擎那一栏，不能连累公式计算：这时要靠它给个估算。
+   */
+  useEffect(() => {
+    // 清单还没到，不知道接没接入，等到了再判断；版本不符的，刷新页面之前不用再算
+    if (!engineCatalog || useDamageCalculatorStore.getState().engineState.status === "outdated") return;
+    // 干员数据还没到，说不上接没接入
+    if (!charInput || !charData) {
+      setEngineState({ status: "waiting", result: null, error: null });
+      return;
+    }
+    const charId = findCharId(character_table, charData);
+    // 先判断这个技能接没接入，再取数：适配层只在接入的干员上验证过
+    // 敌人是木桩时 enemyData 为空，公式路径也是这样传的
+    const engineOperator = engineCatalog.operators.find(({ id }) => id === charId);
+    if (!charId || !engineOperator?.skills.some(({ id }) => id === charInput.skillKey)) {
+      setEngineState({ status: "unsupported", result: null, error: null });
+      return;
+    }
+    if (!stageData || !levelData) {
+      setEngineState({ status: "waiting", result: null, error: null });
+      return;
+    }
+    // 输入变了或组件卸载后，还在路上的结果作废，不能把旧数盖回来
+    let stale = false;
+    const fail = (error: unknown) => {
+      if (stale) return;
+      console.error("逐帧引擎出错", error);
+      setEngineState(engineFailure(error, "error"));
+    };
+    try {
+      const input = buildEngineInput({
+        charId,
+        charInput,
+        charData,
+        enemyData,
+        enemyBase,
+        stageData,
+        levelData,
+        rogueInput,
+        enemySpec,
+        relics: selectedRelics,
+        topicSpecItems,
+        dataVersion: "",
+        tokenTable: token_table,
+        skillTable: skill_table,
+        tokenIds: engineOperator.tokenIds,
+        scenario: resolveScenario(scenarioOptionsOf(engineCatalog, charInput.skillKey), engineScenario, charData.position),
+      });
+      // 先留着上一次的结果或原因，免得每改一次输入就闪一下
+      const { result, error } = useDamageCalculatorStore.getState().engineState;
+      setEngineState({ status: "computing", result, error });
+      runEngineLatest(input).then((result) => {
+        if (!stale && result) setEngineState({ status: "ok", result, error: null });
+      }, fail);
+    } catch (error) {
+      fail(error);
+    }
+    return () => {
+      stale = true;
+      cancelEngineRun();
+    };
+  }, [
+    character_table,
+    charData,
+    charInput,
+    enemyBase,
+    enemyData,
+    enemySpec,
+    engineCatalog,
+    engineScenario,
+    levelData,
+    rogueInput,
+    selectedRelics,
+    setEngineState,
+    skill_table,
+    stageData,
+    token_table,
+    topicSpecItems,
+  ]);
 
   /** 保存状态到本地 */
   useEffect(() => {
@@ -278,6 +405,22 @@ export default function CalcCenter() {
         relics: selectedIds,
         wraths: rogueInput[localState.topic].wraths,
         coppers: rogueInput[localState.topic].coppers,
+        layer: rogueInput[localState.topic].layer,
+      };
+    }
+    // 保存傀影 / 水月 / 萨米主题状态（没有主题专属字段）
+    if (
+      localState.topic === RogueTopic.ROGUE_1 ||
+      localState.topic === RogueTopic.ROGUE_2 ||
+      localState.topic === RogueTopic.ROGUE_3
+    ) {
+      localState.rougeTopic[localState.topic] = {
+        tech: rogueInput[localState.topic].tech,
+        difficulty: rogueInput[localState.topic].difficulty,
+        zone: rogueInput[localState.topic].zone,
+        stage: stageId,
+        enemyName: enemyBase.id,
+        relics: selectedIds,
         layer: rogueInput[localState.topic].layer,
       };
     }

@@ -1,0 +1,980 @@
+{
+ "schemaVersion": 13,
+ "operators": [
+  {
+   "id": "char_172_svrash",
+   "name": "银灰",
+   "skills": [
+    {
+     "id": "skchr_svrash_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_svrash_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_svrash_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4088_hodrer",
+   "name": "赫德雷",
+   "skills": [
+    {
+     "id": "skchr_hodrer_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyControlled",
+       "kind": "boolean",
+       "label": "敌人一直被晕眩或束缚",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_hodrer_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyControlled",
+       "kind": "boolean",
+       "label": "敌人一直被晕眩或束缚",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_hodrer_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyControlled",
+       "kind": "boolean",
+       "label": "敌人一直被晕眩或束缚",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_332_archet",
+   "name": "空弦",
+   "skills": [
+    {
+     "id": "skchr_archet_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_archet_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_archet_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4064_mlynar",
+   "name": "玛恩纳",
+   "skills": [
+    {
+     "id": "skchr_mlynar_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mlynar_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mlynar_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      },
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧挨着他",
+       "description": "在他周围一圈里。敌人够多时，他的天赋倍率更高。干员阻挡着敌人时，敌人就在他那一格，一定算紧挨着，这一项不起作用",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1019_siege2",
+   "name": "维娜·维多利亚",
+   "skills": [
+    {
+     "id": "skchr_siege2_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_siege2_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_siege2_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_391_rosmon",
+   "name": "迷迭香",
+   "skills": [
+    {
+     "id": "skchr_rosmon_1",
+     "scenarioOptions": [
+      {
+       "key": "moduleShield",
+       "kind": "boolean",
+       "label": "特限模组的战术装备罩得到敌人",
+       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_rosmon_2",
+     "scenarioOptions": [
+      {
+       "key": "moduleShield",
+       "kind": "boolean",
+       "label": "特限模组的战术装备罩得到敌人",
+       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_rosmon_3",
+     "scenarioOptions": [
+      {
+       "key": "moduleShield",
+       "kind": "boolean",
+       "label": "特限模组的战术装备罩得到敌人",
+       "description": "带 3 级特限模组时才有用：部署时召出的强化战术装备让周围的敌人防御 −400、法抗 −20。不带这个模组时，这一项不起作用",
+       "default": true
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1021_kroos2",
+   "name": "寒芒克洛丝",
+   "skills": [
+    {
+     "id": "skchr_kroos2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_kroos2_2",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4179_monstr",
+   "name": "Mon3tr",
+   "skills": [
+    {
+     "id": "skchr_monstr_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4123_ela",
+   "name": "艾拉",
+   "skills": [
+    {
+     "id": "skchr_ela_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_ela_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_ela_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1041_angel2",
+   "name": "新约能天使",
+   "skills": [
+    {
+     "id": "skchr_angel2_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_angel2_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_angel2_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4133_logos",
+   "name": "逻各斯",
+   "skills": [
+    {
+     "id": "skchr_logos_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_logos_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_logos_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1029_yato2",
+   "name": "麒麟R夜刀",
+   "skills": [
+    {
+     "id": "skchr_yato2_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_yato2_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_yato2_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1043_leizi2",
+   "name": "司霆惊蛰",
+   "skills": [
+    {
+     "id": "skchr_leizi2_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "chargePolicy",
+       "kind": "choice",
+       "label": "一技能怎么放",
+       "choices": [
+        {
+         "value": "asap",
+         "label": "够一次就放"
+        },
+        {
+         "value": "burst",
+         "label": "攒满再连着放完"
+        },
+        {
+         "value": "keep",
+         "label": "一直留着充能",
+         "description": "先攒满，之后每回满就放 1 次"
+        }
+       ],
+       "default": "keep"
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_leizi2_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_leizi2_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4182_oblvns",
+   "name": "丰川祥子",
+   "skills": [
+    {
+     "id": "skchr_oblvns_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_oblvns_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_oblvns_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "干员阻挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1045_svash2",
+   "name": "凛御银灰",
+   "skills": [
+    {
+     "id": "skchr_svash2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_svash2_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_svash2_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4117_ray",
+   "name": "莱伊",
+   "skills": [
+    {
+     "id": "skchr_ray_1",
+     "scenarioOptions": [
+      {
+       "key": "scoutZone",
+       "kind": "boolean",
+       "label": "敌人在沙地兽的侦察区域里",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_ray_2",
+     "scenarioOptions": [
+      {
+       "key": "scoutZone",
+       "kind": "boolean",
+       "label": "敌人在沙地兽的侦察区域里",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_ray_3",
+     "scenarioOptions": [
+      {
+       "key": "scoutZone",
+       "kind": "boolean",
+       "label": "敌人在沙地兽的侦察区域里",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1035_wisdel",
+   "name": "维什戴尔",
+   "skills": [
+    {
+     "id": "skchr_wisdel_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_wisdel_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_wisdel_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyCount",
+       "kind": "count",
+       "label": "同一格里有几个敌人",
+       "description": "都是一样的敌人，伤害是几个合计",
+       "min": 1,
+       "max": 6,
+       "default": 1
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10035_wisdel_wward"
+   ]
+  },
+  {
+   "id": "char_4195_radian",
+   "name": "电弧",
+   "skills": [
+    {
+     "id": "skchr_radian_1",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "几只召唤物打得到敌人",
+       "description": "场上摆满 3 只；戴乌只打自己脚下一格，敌人只有一个时最多 1 只打得到",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      }
+     ]
+    },
+    {
+     "id": "skchr_radian_2",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "几只召唤物打得到敌人",
+       "description": "场上摆满 3 只，够不着敌人的不算伤害",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      }
+     ]
+    },
+    {
+     "id": "skchr_radian_3",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "几只召唤物打得到敌人",
+       "description": "场上摆满 3 只，够不着敌人的不算伤害",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10051_radian_tower1",
+    "token_10052_radian_tower2",
+    "token_10053_radian_tower3"
+   ]
+  }
+ ],
+ "noDamageSkills": {
+  "skchr_monstr_1": "Mon3tr 的攻击是治疗，这个技能强化的也是治疗，不造成伤害。要看伤害请选三技能",
+  "skchr_monstr_2": "Mon3tr 的攻击是治疗，这个技能强化的也是治疗，不造成伤害。要看伤害请选三技能"
+ }
+}

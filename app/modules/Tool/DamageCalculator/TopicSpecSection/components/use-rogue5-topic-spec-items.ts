@@ -4,6 +4,7 @@ import { getPath, imageHost } from "~/utils/tools";
 import { wrapRelicData } from "~/stores/damageCalculator/calcUtils/relicUtils";
 import { applyAnyRelics } from "../../calculator/debug/print-relics-info";
 import type { ExpressionGroupNode } from "../../calculator/ast";
+import { getRogue5WrathLevel } from "../../topics/rogue_5";
 
 /** 岁时天象 */
 export const WRATH_LEVELS = ["朦胧", "真切", "入髓"];
@@ -291,7 +292,7 @@ export const WRATH_CONFIG: Record<string, ITopicSpecConfig> = {
 /** 获取界园天象 */
 export function getRogue5Wraths(difficulty: number): ITopicSpecItem[] {
   /** 岁时天象等级 */
-  const level = difficulty < 6 ? 0 : difficulty < 13 ? 1 : 2;
+  const level = getRogue5WrathLevel(difficulty);
   return Object.values(WRATH_CONFIG)
     .sort((a, b) => WRATH_ORDER.indexOf(a.name) - WRATH_ORDER.indexOf(b.name))
     .map((wr) => {

@@ -3,6 +3,8 @@ import type { SlicedCalcRelicActions, SlicedCalcRelicState } from "../calcTypes"
 import { initialRelicState } from "../calcConstants";
 import type { SliceCreator } from "../calcTypes";
 import type { RelicWrapper } from "~/types/gameData";
+import { parseRelicLayer } from "~/modules/Tool/DamageCalculator/manual-input";
+import { relicLayerLimit } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 
 import {
   assertions_layer_sync,
@@ -41,46 +43,54 @@ export const createRelicSlice: SliceCreator<SlicedCalcRelicState & SlicedCalcRel
       "updateRelics",
     ),
   setRelicLayer: (id: string, layer: string) => {
-    const layerNumber = parseInt(layer) || 0;
+    const relicData = get().relicDataMap[get().rogueInput.topic];
+    // 同步的几件上限可以不一样（“岁花”15、飞驮客运 10），各按各的夹
+    const layerOf = (relicId: string) => parseRelicLayer(layer, relicLayerLimit(relicData?.[relicId]));
     set(
       (state) => {
         const rogueKey = state.rogueInput.topic;
         const relicWrappers = state.relicWrapperMap[rogueKey];
-        function updateRelics(ids: string[], key: string, value: number) {
+        function updateLayers(ids: string[]) {
           Object.values(relicWrappers)
             .filter((relicWrapper) => ids.includes(relicWrapper.id))
             .forEach((relicWrapper) => {
-              relicWrapper[key as keyof RelicWrapper] = value as never;
+              relicWrapper.layer = layerOf(relicWrapper.id);
             });
         }
         if (gin_layer_sync.includes(id)) {
-          updateRelics(gin_layer_sync, "layer", layerNumber);
+          updateLayers(gin_layer_sync);
         } else if (thought_layer_sync.includes(id)) {
-          updateRelics(thought_layer_sync, "layer", layerNumber);
+          updateLayers(thought_layer_sync);
         } else if (assertions_layer_sync.includes(id)) {
-          updateRelics(assertions_layer_sync, "layer", layerNumber);
+          updateLayers(assertions_layer_sync);
         } else if (tujixieyi_layer_sync.includes(id)) {
-          updateRelics(tujixieyi_layer_sync, "layer", layerNumber);
+          updateLayers(tujixieyi_layer_sync);
         } else if (baoleixieyi_layer_sync.includes(id)) {
-          updateRelics(baoleixieyi_layer_sync, "layer", layerNumber);
+          updateLayers(baoleixieyi_layer_sync);
         } else if (yuanchengxieyi_layer_sync.includes(id)) {
-          updateRelics(yuanchengxieyi_layer_sync, "layer", layerNumber);
+          updateLayers(yuanchengxieyi_layer_sync);
         } else if (pohuaixieyi_layer_sync.includes(id)) {
-          updateRelics(pohuaixieyi_layer_sync, "layer", layerNumber);
+          updateLayers(pohuaixieyi_layer_sync);
         } else if (sizhuke_layer_sync.includes(id)) {
-          updateRelics(sizhuke_layer_sync, "layer", layerNumber);
+          updateLayers(sizhuke_layer_sync);
         } else {
-          state.relicWrapperMap[rogueKey][id].layer = layerNumber;
+          state.relicWrapperMap[rogueKey][id].layer = layerOf(id);
         }
       },
       undefined,
       "setRelicLayer",
     );
-    return layerNumber.toString();
+    return layerOf(id).toString();
   },
   setSelectedIds: async (ids) => {
     set((state) => {
       state.rogueInput[state.rogueInput.topic].relics = [...ids];
+      // 「干员当前生命」只在带了相关藏品时才显示；最后一件取消时忘掉选过的值，免得下次带上时按一个看不见的旧值算
+      const relicWrappers = state.relicWrapperMap[state.rogueInput.topic] ?? {};
+      if (!ids.some((id) => relicWrappers[id]?.hpState))
+        Object.values(relicWrappers).forEach((relicWrapper) => {
+          if (relicWrapper.hpState) relicWrapper.hpState = undefined;
+        });
     }, undefined, "setSelectedIds");
     const state = get();
     if (state.rogueInput.topic === "rogue_6") {

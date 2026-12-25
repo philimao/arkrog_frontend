@@ -1,11 +1,25 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-24
 sources:
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/debug/print-relics-info.ts
   - app/modules/Tool/DamageCalculator/utils.ts
+  - app/modules/Tool/DamageCalculator/manual-input.ts
+  - app/modules/Tool/DamageCalculator/relics/layer-limit.ts
+  - app/modules/Tool/DamageCalculator/topics/shared.ts
+  - app/modules/Tool/DamageCalculator/relics/assigned-buffs.ts
+  - app/modules/Tool/DamageCalculator/relics/availability.ts
+  - app/modules/Tool/DamageCalculator/relics/conditions.ts
+  - app/modules/Tool/DamageCalculator/relics/notes.ts
+  - app/modules/Tool/DamageCalculator/relics/operator-hp.ts
+  - scripts/docs-gen/lib.mjs
+  - scripts/docs-gen/damage-calculator.mjs
+  - test/DamageCalculator/relic-routing.test.ts
+  - test/DamageCalculator/relic-options.test.ts
+  - test/DamageCalculator/relic-assigned-buffs.test.ts
+  - test/DamageCalculator/relic-coverage.report.test.ts
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items.ts
@@ -33,7 +47,7 @@ sources:
 ```mermaid
 flowchart TD
   A[新藏品的每个 buff] --> B{relic.name 在 disallowedRelicNames<br/>或 buff 命中 disallowedValueStrs?}
-  B -- 是 --> Z[拉黑：不计算，UI 仍展示]
+  B -- 是 --> Z[拉黑：不计算；整件都没有别的效果时置灰]
   B -- 否 --> C{buff 的 blackboard 里存在<br/>key=='key' 的词条，且其 valueStr<br/>已在 blackboard.ts 注册?}
   C -- 是 --> D[独立黑板：isActive→apply]
   C -- 否 --> E{isBuffForEnemy buff?}
@@ -49,12 +63,16 @@ flowchart TD
 1. **先假设走通用黑板**。打开浏览器、开启 `debugRelic` 日志（见 [07-debugging.md](07-debugging.md)），选上这个藏品，看 console 里它走了哪条分支、有没有进 `invalidRelics`。
 2. 如果 buff 的所有数值 key 都在 `allowedBlackboardKeyMap`（`utils.ts`）里、且选择器（职业/子职业/部署位/敌人/标签/关卡类型）能被通用黑板的 `isActive` 覆盖 → **通用黑板已经算对了，无需写代码**，至多补几个名单（见第 5 节）。
 3. 如果效果有特殊条件或特殊数值语义（例如"编队中每有一名伺烛客则…"、"存在某藏品时才生效"、"按层数指数叠加"）通用黑板表达不了 → **注册独立黑板**（第 4 节）。
-4. 如果效果当前无法计算或价值过低 → **拉黑**（`disallowedRelicNames`）。
+4. 如果效果当前无法计算或价值过低 → **拉黑**。整件都不算用 `disallowedRelicNames`，只停掉其中一条 buff 用 `disallowedValueStrs`，区别见 5.1 节。
+5. **算得出数值不等于算对了。** 通用黑板只看有没有认识的 key，会把敌方减益减到干员自己身上、把召唤物的加成加给本体、把限时效果当常驻。这类藏品界面上不置灰，看起来已经适配。对照藏品说明，核对它落在哪个乘区、对谁生效。
 
 > **建模口径与暂缓范围（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md)）**：
 > - **条件型增伤/易伤**（闪避后、敌人浮空时、对被阻挡目标等）按"**最佳情况恒生效**"建模——把 `damage_scale` 倍率原样写入 `global_buff_stack.damage_scale_phy/mag`（与文学/见厉同口径）。计算器是"理论上限"语义。
-> - **限制触发次数 / 极短时间窗口型**（技能后 1 秒内 +X% 等）：**暂缓**（最佳情况会高估稳态、缺触发频率模型）。
+> - **限制触发次数 / 极短时间窗口型**（技能后 1 秒内 +X% 等）：**暂缓**（最佳情况会高估稳态、缺触发频率模型）。通用黑板能吃下它的数值时，必须主动登记进 `disallowedValueStrs`，做法见 5.1 节。
 > - **额外伤害类**（藏品自身造成的独立伤害，`atk_scale`/`extra_aoe_damage` 等）：**暂缓**至计算器演进为模拟引擎驱动版本。
+> - **条件可以交给用户勾**：登记了勾选项的藏品（5.2 节），没勾就不算；没登记的照旧恒生效。
+> - 逐帧引擎不跟「恒生效」：带条件的藏品只收登记过的几种，见 5.5 节。
+> - **按生命比例取值的加成**（古乔治营养原浆、紧急活性剂、热辣可可）：由界面上的「干员当前生命」决定吃哪一头，只带一类时默认就是它的满加成，见 5.3 节。
 > - 多 buff 藏品只接其中可建模的 buff（按 key 分别注册），其余 buff 自然落入 `invalidRelics`。
 
 ## 3. 通用黑板机制详解
@@ -76,7 +94,12 @@ buff 作用于敌人，当且仅当：`buff.key` 以 `enemy` 开头，**或** �
 
 - **数值 key 白名单**：`allowedBlackboardKeyMap`（`utils.ts`）既是 key→中文翻译表，又是白名单。`isBlackboardActiveForChar` 的最后一关要求 buff **至少有一个 key 在表内**，否则判不生效。**新藏品"没效果"，最常见原因就是它带了一个没登记的 key。**
 - **干员选择器**（`isBlackboardActiveForChar`）支持：`selector.profession`（职业）、`selector.sub_profession`（子职业）、`selector.buildable`（近战/远程部署位）。
-- **敌人选择器**（`commonEnemyRelicBlackboard.isActive`）支持：`selector.enemy`、`selector.char`（trap 类 ID）、`selector.enemy_level_type`、`tag`、`validator.roguelike_event_type`（`BATTLE_BOSS`/`DUEL`）、`validator.roguelike_sky_zone_event_type`（界园岁兽残识）。
+  - `selector.sub_profession` 的值可以是**竖线分隔的列表**（如 `executor|stalker|dollkeeper`），按 `|` 拆开后整项匹配。
+  - 职业和站位的比较不分大小写（rogue_6 有一批藏品写成大写）。独立黑板里只看职业时用 `calculator/blackboard.ts` 的 `matchProfession`，规则相同。
+  - 没选干员时一律视为生效。独立黑板不会自动经过 `isBlackboardActiveForChar`，要在 `isActive` 里自己判断；只看子职业时可用 `calculator/blackboard.ts` 的 `matchSubProfession`，规则相同。
+- **敌人选择器**（`commonEnemyRelicBlackboard.isActive`）支持：`selector.enemy`、`selector.char`（trap 类 ID）、`selector.enemy_level_type`（可以是竖线列表，如南武盛景的 `NORMAL|ELITE|BOSS`；主题机制的 `topic_enemy_damage_resistance` 仍只认一个级别）、`selector.boss_option`、`tag`、`validator.roguelike_event_type`（`BATTLE_BOSS`/`DUEL`）、`validator.roguelike_sky_zone_event_type`（界园岁兽残识）。
+  - `selector.boss_option`：值为 `boss` 时只对领袖生效。维多利亚王冠用它给领袖额外加成。
+  - `buff.key` 为 `global_buff_with_condition` 且带 `profession` 条件时，丢弃 `compare` 为 `GE` 的那组。维多利亚王冠（重铸）按编队职业数二选一，计算器不知道编队，按「未满 8 种」计。别的条件不受影响，两组会同时生效，新藏品用到这个键时要重新判断。
 
 ### 3.3 局内 / 局外判定（干员黑板）
 
@@ -88,6 +111,7 @@ inGame = inGameRelicNames.includes(relic.name)
 ```
 
 - **局外**（`relic_rune_*`）：常态。属性百分比写进 `relic_rune_mul`，攻速一律写进 `relic_rune_add`。
+- **攻击、防御的平值**：`buff.key` 含 `_attribute_add`，或绝对值不小于 10 的，写进加算区（局外 `relic_rune_add`，局内 `in_game_buff_add`）。生命值没有这层判断，一律按百分比写。
 - **局内**（`in_game_buff_*`）：满足上式才算。攻击/防御/生命百分比走 `in_game_buff_mul`。
 
 > ⚠️ 局内/局外只差一层"先加后乘"，但数值会偏。**新藏品若是局内生效但名字没进 `inGameRelicNames`、key 也不含 `buff`/`ability`，会被错算进局外乘区。** 见 [02](02-buff-context-and-formulas.md) 的合成顺序。
@@ -98,22 +122,28 @@ inGame = inGameRelicNames.includes(relic.name)
 
 | 写入 | 层数因子 | 受 `layer_` 前缀控制? |
 |---|---|---|
-| 局外 `atk`/`max_hp`/`def`（裸 key） | `layer` | 是（`buff.key.startsWith("layer_") ? relic.layer : 1`） |
+| 局外 `atk`/`max_hp`/`def`（裸 key）、`attack_speed` | `layer` | 是（`buff.key` 以 `layer_` 或 `char_squad` 开头时取 `relic.layer`，否则 1） |
 | 局内分支全部 | `relic.layer` | 否，无条件乘 |
 | `multiplier@atk` | `layer` | 是 |
 | `multiplier@max_hp` / `multiplier@def` | `relic.layer` | 否，无条件乘 |
 
 UI 是否显示层数输入由 `relicHasLayer`（`relicUtils.ts`：`buff.key` 以 `layer_char`/`char_squad` 开头，或 valueStr 在 `layerValueStrs`，或 key 含 `stack`）独立判定，**可能与计算层逻辑脱节**。给一个本不该叠层的藏品填了层数，会得到错误结果。
 
+> ⚠️ **通用黑板不封顶。** 层数填多少就乘多少，不看解包的 `max_stack_cnt`。封顶靠输入框：`relics/layer-limit.ts` 从数据里取这件自己的上限，`setRelicLayer` 照着夹，没写上限的夹到 999。新藏品用了别的键写上限时要在那里补（见 [known-issues.md](known-issues.md)）。需要上限的在独立黑板里用 `cappedLayer` 截断，参照轰鸣之手、老磨盘。
+>
+> ⚠️ **有层数框不等于层数起作用。** `relicHasLayer` 看到黑板里有 `stack` 字样就给层数框，通用黑板的攻速却只认上面两种前缀；`global_buff_normal` 这类叠层攻速要注册独立黑板（鸣脊兽、老磨盘）。手镯轮、录武官、子武剑现在仍是有框而层数不起作用。
+
 ### 3.5 数值正负双语义（敌人乘区）
 
-`commonEnemyRelicBlackboard.apply` 与独立黑板 `defdown[support]` 对 `atk`/`max_hp`/`def` 用：
+`commonEnemyRelicBlackboard.apply` 与独立黑板 `defdown[support]`、`atkdown[support]` 对 `atk`/`max_hp`/`def` 用：
 
 ```
 value = Math.sign(v) === 1 ? v : 1 + v
 ```
 
 即**正数当倍率**（`1.3` = +30%），**负数当增量**（`-0.3` → `1 + (-0.3) = 0.7` = ×0.7），写进 `in_game_buff_final_mul.enemy_*`（真乘区）。上游两种写法都存在，照抄别的 case 前先确认数据是哪种符号，否则翻倍或减半。
+
+**`char_attribute_final_scaler` 的再部署时间**也是两种写法：正数是倍率（祭日之契 `1.5` = +50%），负数是增量（垂降劫掠装置 `-0.5`）。乘区按增量相加，所以通用干员黑板会把正数减 1。别的 `buff.key` 不做这个换算。
 
 ## 4. 注册独立黑板（核心）
 
@@ -154,6 +184,19 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 1. **`apply` 选哪个乘区，决定数值对不对。** 乘区对照见下表，精确语义见 [02](02-buff-context-and-formulas.md)。
 2. **`NumericLiteralNode` 的第二个参数（tooltip）必须填 `relic.name`。** 加成溯源（`CalculatorHelper.printRelic`）和通宝有效性判定（`getRogue5Coppers`）都靠 `child.tooltip === relic.name` 字符串匹配。写错字（例如把硬编码字符串拼错）会丢失溯源与有效性判定。
 
+**写给生成脚本看的约定。** 清单 [relic-blackboard-registry.md](generated/relic-blackboard-registry.md) 由 `scripts/docs-gen/` 从源码文本提取，写法不对时不报错，只会漏项或说明为空：
+
+- **key 必须是双引号字符串字面量**，且 `registerRelicBlackboard(` 与 key 在同一行、位于行首。用常量注册，功能正常，但清单里没有这一项。
+- **说明取自紧挨在上方的单行 `/** … */`**（`docCommentAbove`）。中间可以有空行；多行 JSDoc 或 `//` 注释会让说明变成「—」。需要长说明时，先写若干行 `//`，再写一行单行 JSDoc：
+
+  ```ts
+  // 详细说明写在这里，可以多行。
+  /** 藏品名（一句话说明，进清单） */
+  registerRelicBlackboard("rogue_2_relic_fight_131", { … });
+  ```
+
+- key 需要与别处的常量一致时，注册仍写字面量，另加一处断言。`topics/shared.ts` 的两个 key 就是这样，断言在 `blackboard.ts` 末尾。
+
 ### 4.3 乘区选择对照表（apply 写哪里）
 
 | 想要的效果 | 写入乘区 | 现成案例（blackboard.ts） |
@@ -162,20 +205,51 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 干员攻速 +N | `in_game_buff_add.attack_speed` | `rogue_4_caster_hand[pair]`（波纹之手） |
 | 干员攻速 +N（局外/化境） | `relic_rune_add.attack_speed` | `rogue_5_character_sp_zone_attri_up`（画人间） |
 | 技力回复 +N/s | `in_game_buff_add.sp_recovery_per_sec` | `modify_sp[attack_or_damage]` |
-| 法术/物理增伤（堆叠区） | `global_buff_stack.damage_scale_mag` / `_phy` | `damage_scale[caster]`（苦难巫咒） |
+| 法术/物理增伤（堆叠区） | `global_buff_stack.damage_scale_mag` / `_phy` | `damage_scale[caster]`（苦难巫咒）、`rogue_6_char_shield_damage_scale`（战术背心） |
 | 敌人易伤 ×% | `in_game_buff_final_mul.enemy_damage_scale_phy` 等 | `enemy_damage_scale[phy]` |
 | 敌人防御/法抗降低 | `in_game_buff_final_mul.enemy_def` / `enemy_magic_resistance` | `defdown[support]`（枯法） |
+| 敌人攻击降低 | `in_game_buff_final_mul.enemy_atk` | `atkdown[support]`（支柱-破兵） |
+| 敌人法抗加减固定值 | `in_game_buff_add.enemy_magic_resistance` | `rogue_2_relic_fight_155`（断杖-破解） |
+| 敌人减伤（局内，多个来源相乘合并） | `in_game_buff_final_mul.enemy_damage_resistance` | `topic_enemy_damage_resistance`（主题机制） |
 | 敌人减伤（局外取 max） | `relic_rune_mul.enemy_damage_resistance` | `enemy_damage_resistance[inf]` |
 | 敌人生命上限 ×（局外） | `relic_rune_mul.enemy_max_hp` | `rune_mul_enemy_max_hp` |
 | 最终乘区攻击（如沙暴减攻） | `in_game_buff_final_mul.atk` | `env_001_storm`（厉-无皎之昧） |
 
 ### 4.4 五个梯度案例（照着改）
 
-- **最简（无条件、定值）**——`rogue_2_attack_speed_up[life_point]`（国王的新枪）：`isActive: () => true`，`apply` 直接 `in_game_buff_add.attack_speed.addChild(new NumericLiteralNode(50, relic.name))`。
+- **最简（无条件、定值）**——`rogue_2_attack_speed_up[life_point]`（国王的新枪）：`isActive` 只核对职业（`matchProfession`），`apply` 直接 `in_game_buff_add.attack_speed.addChild(new NumericLiteralNode(50, relic.name))`。
 - **带职业选择器**——`rogue_3_rangedATKUp`（岩角号）：`isActive` 读 `selector.profession`，命中 `charData.profession` 才生效；`apply` 写 `in_game_buff_mul.atk`，数值 `atk.value * relic.layer`。
-- **带层数 / 指数**——`rogue_3_relic_book_7`（断杖-波纹）：`apply` 写 `global_buff_stack.damage_scale_mag`，数值 `1 + damage_scale_factor.value * relic.layer`（注意此处 tooltip 硬编码为 `"断杖-波纹"`——这正是 4.2 铁律 2 警示的写法，能用但脆，新写一律用 `relic.name`）。
+- **带层数 / 指数**——`rogue_3_relic_book_7`（断杖-波纹）：`apply` 写 `global_buff_stack.damage_scale_mag`，数值 `1 + damage_scale_factor.value * relic.layer`（tooltip 曾硬编码为 `"断杖-波纹"`，而 rogue_3 的断杖-和声用同一个 key，结果算不到它名下、界面也置灰，2026-12-23 改为 `relic.name`）。
 - **依赖其他藏品 / 编队**——`rogue_4_caster_hand[pair]`（波纹之手）：`isActive` 用 `input.relics.some(r => r.id === reliance_relics.valueStr)` 判断前置藏品存在、且子职业匹配；伺烛客类 `rogue_5_character_in_candle_holder_common_buff[stack]` 用 `input.charInput?.candleHolder === true` 判断。
 - **写敌人乘区**——`rune_mul_enemy_max_hp`：`isActive` 读 `selector.enemy` 对比 `enemyData.id`，`apply` 写 `relic_rune_mul.enemy_max_hp`。
+
+### 4.5 改写型独立黑板：通用黑板会算错的几种情形
+
+下面这些藏品通用黑板都算得出数值，但结果是错的，所以注册了独立黑板。遇到同类藏品照此处理：
+
+| 藏品（key） | 通用黑板错在哪 | 独立黑板怎么算 |
+|---|---|---|
+| 乌萨斯弯刀（重铸）（`rogue_1_encore_relic_c01`） | 敌方增益被当成我方攻防血 +135% | 敌方攻防血 ×(1.35 + 0.05 × 层数)，层数 0～6 |
+| 支柱-破兵（`atkdown[support]`） | 减了辅助干员自己的攻击力 | 敌方攻击力 ×0.85 |
+| 断杖-破解（`rogue_2_relic_fight_155`） | 减了术师自己的法抗 | 敌方法抗 −12，按场上 1 名术师计 |
+| 残弩-连珠（`rogue_3_relic_book_6`） | `selector.profession` 在这里是「按谁计数」，被当成「对谁生效」 | 全体攻速 +12 × 层数，层数填场上狙击人数，上限 8 |
+| 刻勋之手（`rogue_2_relic_fight_131`） | 攻速不跟层数 | 攻击、生命、攻速都按层数，上限 99 |
+| 厄运火杆（`rogue_6_enemy_hp_savage`） | 敌人生命 -40% 被当成我方生命 +60% | 敌方生命 ×0.6，只在同一件藏品 `layer_pass_stage` 列出的关卡里生效 |
+| 医者-地缘策略（`rogue_6_medic_book_2`） | `selector.profession` 在这里是「谁的范围」，被当成「对谁生效」 | 地面干员阻挡数 +1 × 层数，层数填罩住该干员的医疗人数 |
+| “见衡”（`rogue_5_attri_down[unbalance]`） | 敌人防御、法抗 -30% 被减成我方的 | 敌方防御、法抗 ×0.7，带勾选项，默认勾上 |
+| 襁褓巨龙（`rogue_6_start_3`） | 敌人生命 -50% 被当成我方生命 +50% | 敌方生命 ×0.5，只在前两个区域的普通、紧急作战里（按关卡 id 判断） |
+| 花-驰道长等 9 件（`rogue_5_left_or_right_most_tile_col[attri_up]`） | 花-驰道长左右两列各写一份，被算了两遍 | 左右都有时只取一侧，其余转给通用黑板 |
+| 鸣脊兽、老磨盘（`rogue_5_attack_speed_up_not_in_skill`、`rogue_5_attribute_up_when_take_damage`） | 攻速不跟层数 | 攻速 × 层数，封顶是 `max_stack_cnt` |
+| 断杖-新典训（`rogue_6_caster_attack`） | 会减成术师自己的法抗 | 敌方法抗 -5 × 层数，上限 5 层 |
+| 诛戮之手（`rogue_6_damage_scale_in_range`） | 漏掉增伤，反而把需要另一件藏品才触发的再部署 −50% 算了进去 | 物理、法术增伤 ×2，按最佳情况恒生效 |
+
+**同一件藏品的两条 buff 写同一个槽位**也要当心：冰中火用 `enemy_damage_scale[ep]` 和 `enemy_take_element_damage_up[fix]` 分别表示元素损伤和元素伤害，计算器只有一个元素倍率，所以后一个 key 发现前一条已经写过就跳过。注册新 key 之后，重跑[覆盖探针](14-relic-triage.md#3-数据更新后怎么查漏)，对比前后的 `coverage-*.json`，确认没有牵连别的藏品。
+
+另有两块不对应藏品，只供主题机制使用：`topic_enemy_damage_resistance`、`char_attribute_final_scaler`，见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。
+
+算不出数的藏品各归哪一类、哪些该算而没算，见 [14-relic-triage.md](14-relic-triage.md)；适配完一件，要从登记表里销项。
+
+落点由 `test/DamageCalculator/relic-routing.test.ts` 锁定。新增这类藏品时，把解包 buff 原文加进它的夹具，并写明应当落在哪个槽位。
 
 ## 5. 名单同步清单（改完独立黑板别忘了这些）
 
@@ -191,8 +265,97 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 同系列藏品层数应联动 | 对应的 `*_layer_sync`（如 `assertions_layer_sync`、`sizhuke_layer_sync`） | 改一件层数其余不跟随 |
 | 决定不实现 / 无法实现 | `disallowedRelicNames`（按中文名）或 `disallowedValueStrs`（按 valueStr） | 一直进 `invalidRelics` 或算出错值 |
 | 初始层数应为 0 | `relicUtils.ts` 的 `zeroInitLayerRelicNames` | 默认从 1 层起算 |
+| 初始层数应为满层（战斗里自己叠上去的） | `relicUtils.ts` 的 `fullInitLayerValueStrs`（按 valueStr）；多半叠不满的，在 `relics/notes.ts` 的 `FULL_LAYER_NOTES` 补一句提醒 | 默认只算 1 层，比最佳情况低 |
+| `disallowedValueStrs` 加了一条 | `relics/notes.ts` 的 `UNCOUNTED_EFFECTS` 补一句给用户看的说法 | `relic-options.test.ts` 失败 |
 
 > 这些名单是"必随版本漂移"的内容，已由 `pnpm docs:gen` 导出到 [generated/allowed-keys.md](generated/allowed-keys.md)。改名单后请重跑生成脚本。
+
+### 5.1 两张黑名单的区别，以及时间窗口型怎么暂缓
+
+| | `disallowedRelicNames` | `disallowedValueStrs` |
+|---|---|---|
+| 匹配 | 藏品中文名，整件作废 | buff 黑板里任一词条的 `valueStr`，只停这一条 buff |
+| 检查位置 | `applyRelic` 开头 | 两个通用黑板的 `isActive`；`applyAnyRelics` 也跳过 |
+| 界面 | 置灰，不可选 | 整件没有别的效果写进乘区就置灰；还有别的效果的可选，卡片和图标提示里写明「没有计入：……」 |
+| 对已注册的独立黑板 | 有效 | **无效**：独立黑板先被分发，不经过这项检查 |
+
+**时间窗口型**（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md) 第 2 条）如果带有 `atk`、`max_hp` 这类通用 key，不处理就会被当成常驻加成。做法是把它的 `valueStr` 登记进 `disallowedValueStrs`，行尾注释写清持续时间。现有例子：坚御之手（60 秒内递减）、慑空之手（5 秒）、rogue_6 的波纹之手（3 秒）。整件藏品只有这一个效果时，两张名单的结果一样，都会置灰；同名藏品在别的主题里是另一种效果的（波纹之手），只能用 `disallowedValueStrs`，按名字拉黑会误伤。
+
+同一张名单也用来停掉「加成对象不是干员本体」的 buff：支柱-次要战场（召唤物）、范式中和仪（敌人在【国度】里的攻速）、猎犬咖啡的「敌人 3% 概率生命 +100%」。
+
+能不能选由 `relics/availability.ts` 的 `getDisabledRelicIds` 统一判断：写进乘区的、带国王套标记的、带勾选项的可选，再加两张例外名单。
+
+### 5.2 登记一个勾选项（条件成不成立由用户定）
+
+适合「条件清楚、只有成立和不成立两种」的藏品。勾选框在藏品图标右下角，状态是 `RelicWrapper.conditionOn`，已选栏、选择列表、页面底部读写的是 store 里同一个值。
+
+1. 找到带条件的那条 buff 的效果键（黑板里 `key` 那一项的 `valueStr`，同 4.1 节）。没有这一项的 buff 登记不了，要先注册独立黑板。
+2. 在 `relics/conditions.ts` 的 `RELIC_CONDITIONS` 加一行：键、条件文案 `label`、默认值 `defaultOn`。一律取 `true`：2026-12-24 起能勾的默认都勾上，条件维持不住的（“见衡”每次失衡只有 10 秒，溃决之手的 +50% 只在击败前一瞬间）也一样，由用户取消。
+3. 不用改黑板：`applyRelic` 在分发之前统一检查，没勾的那条 buff 不算，同一件藏品的其他 buff 照算。
+4. 公式路径不算的效果（伤害倍率归逐帧引擎）也可以登记，写上 `notComputed`，界面会说明勾了不影响结果。溃决之手就是这样；接进引擎后删掉这个字段。写了它的，引擎那边勾上会报「它是伤害倍率，引擎还没有实现」。
+5. 把解包原文加进 `test/DamageCalculator/data/relic-routing.json`，在 `relic-options.test.ts` 的「没勾就不算」里加一行。
+
+限制：一件藏品只能有一个勾选项；勾选不存本地，刷新后回到默认值，和层数一样；同名藏品按各自的 id 存，互不联动。
+
+**默认值的口径**：项目负责人的要求是「可开关的内容先按最高档设」。怎么落到藏品上是执行时的解读，不是原话：勾选项默认都勾上；战斗里自己叠上去的层数默认叠满；「干员当前生命」不动。层数逐类：
+
+| 层数怎么来 | 初始 | 哪几件 |
+|---|---|---|
+| 战斗里自己叠上去的 | 满层 | 轰鸣之手、碎靶之手、断杖-新典训（5）、钝爪-新典训（6）、掠食之手（10）、久居之手（5） |
+| 同上，但多半叠不满，是最佳情况，卡片上有提醒 | 满层 | 鸣脊兽（40，技能转得快的叠不满）、老磨盘（10，要受到 10 次伤害）、《拳经三问》（40，一场很难用 40 次技能） |
+| 靠击败敌人永久累计的 | 1，**没有按最高档处理，等项目负责人定** | 刻勋之手、仇名录 |
+| 手里有几件、编队或场上有几个人、跨战斗累计 | 不变（多数是 1），**没有按最高档处理，等项目负责人定** | 投币玩具、突击协议、折戟-战吼、圆石祭坛、米诺斯颂诗等其余带层数的 |
+
+久居之手取单独带时的上限 5 层。萨卡兹那件带着锈刃-久居能到 8 层，要手动填。
+
+掠食之手、久居之手、鸣脊兽、老磨盘、《拳经三问》这五件，逐帧引擎还没有收，会报「没有算进结果」；初始层数只影响局内面板和公式的估算。
+
+### 5.3 登记一件「加成随干员生命变化」的藏品
+
+`relics/operator-hp.ts` 的 `OPERATOR_HP_BUFFS` 按效果键登记它在哪一头吃满：`full`（满血）或 `low`（30% 生命）。
+
+1. 加一行键。前提是解包在另一头给的加成是 0（`min_*`、`max_*` 有一个是 0），不是 0 的话现在的「不匹配就整条不算」不成立。
+2. 独立黑板的 `isActive` 里加 `isActiveAtOperatorHp(input.buff, input.relics)`，`apply` 照写那一头的最大加成。
+3. 在 `relic-options.test.ts` 的「干员当前生命」里加用例。
+
+带了登记过的藏品，选择藏品页和主页面底栏上沿都会出现「干员当前生命」（同一个组件 `RelicSection/OperatorHpOption.tsx`）。没选过时，只带低血类的按 30%，否则按满血；用户选过的优先，取消最后一件相关藏品后忘掉。现在登记了三个键，对应 8 件：古乔治营养原浆（水月、萨卡兹、界园）、紧急活性剂（水月、萨卡兹、界园、黑流树海）、热辣可可（黑流树海）。止痛片（生命越低技力回复越快）是同一类，但公式路径现在没有算它，没有登记。
+
+### 5.4 「给了某一名干员」的藏品
+
+黑流树海有几件把效果给「进阶的那名干员」或「下一个招募的干员」，数值在解包的 `charBuffData`，藏品的黑板里没有，后端也没有下发。`relics/assigned-buffs.ts` 的 `ASSIGNED_CHAR_BUFFS` 手抄了 7 件，`getRelicsData` 用 `withAssignedBuffs` 并进藏品数据，之后和普通藏品一样算，一律当作给了当前这名干员。
+
+加一件：抄 `charBuffData` 的 buff 原文，补一条 `selector.profession`（解包没写，由进阶券决定；不限职业的写全 8 个，否则引擎会把它也算给召唤物），再按第 2 节判断走哪个黑板。然后带 `DATA_PATH` 跑 `relic-assigned-buffs.test.ts` 对账，在分诊登记表销项。
+
+### 5.5 逐帧引擎怎么对待这几类
+
+引擎在后端，前端只负责把藏品分类后拼进输入，全貌见 [13-engine-client.md](13-engine-client.md)。
+
+引擎不直接读藏品。`engine-client/adapter/effects.ts` 的 `classifyBuff` 逐条分类，只有收下的才进乘区。带条件的藏品，登记过的按下表处理，其余一律报「没有算进结果」。
+
+| 效果 | 引擎怎么处理 | 给用户的提示 |
+|---|---|---|
+| 勾选项，没勾 | 不算，列进忽略 | 无（理由「条件没有勾选：……」只在引擎输入的 `notices.ignored` 里，界面不显示） |
+| 勾选项，勾了 | 收 | 假设：「荣耀绶带按『只阻挡着 1 名敌人』一直成立算」 |
+| 勾选项，勾了，但写着 `notComputed` | 不算 | 没有算进结果：「它是伤害倍率，引擎还没有实现，没有算进结果」 |
+| 干员当前生命，吃得到 | 收 | 假设：「紧急活性剂按干员一直是 30% 生命算」 |
+| 干员当前生命，吃不到 | 不算，列进忽略 | 无（理由和卡片上那句相同，都来自 `relics/notes.ts` 的 `operatorHpInactiveNote`） |
+| 钝爪、断杖、支柱三件新典训，“老妈的鼓励”，支柱-枯法，国王套（诸王的冠冕、新枪、枝条、延伸） | 收 | 假设：按已经叠了几层、敌人在攻击范围内、首次部署期间、目标生命一直是 1 算 |
+| 指中狼 | 不算 | 没有算进结果：它会让干员不能使用技能，加的攻击力和攻速也没有算 |
+| 国王的枝条、延伸，当前技能不是自然回复 | 不算 | 没有算进结果：定时回复技力只在自然回复的技能上算 |
+| 溃决之手、扼喉之手的「低血直接击败」 | 不算 | 没有算进结果：引擎里的敌人不会死 |
+| 国王的圆饼（只加阻挡数）、目标生命换护盾（`count_a_to_b`） | 列进忽略 | 无 |
+| 国王套、魔王套的标记 | 跳过 | 无 |
+| 经济、招募、关卡流程、层数怎么攒的说明（`NON_COMBAT_KEYS`） | 跳过 | 无 |
+| 厉-无皎之昧的沙尘暴 | 不算；攻速 +80 照算 | 假设：「厉-无皎之昧按干员不在沙尘暴里算（在沙尘暴里攻击力 −60%，没有算）」 |
+
+要点：
+
+- **5.2、5.3 节登记的效果，适配层自动认得，不用再改。** 5.4 节的和别的条件型效果，走普通属性键（`char_attribute_add` 等）的直接能进；带 `key` 的要在 `effects.ts` 的 `CONDITIONAL_VALUE_STRS` 加一行，写明按什么情况算。
+- **职业限制、层数封顶不在适配层判**，用的是黑板的 `isActive` 和 `cappedLayer`。职业对不上的不算也不提示。
+- **要看「还带了什么」的效果拿的是全部选中的藏品。** 适配层把筛过的列表传给 `CalculatorHelper.analyzeRelics` 的 `relics`，另把全部藏品传给 `allRelics`；国王套的件数、干员当前生命都按后者判断。
+- **召唤物**：带勾选项的效果不给它，因为用户勾的条件说的是干员本人；其余照「不限职业的算，写明职业的不算」。所以独立黑板的 `isActive` 要认 `selector.profession`，写成恒为 `true` 会漏给召唤物。
+
+用例在 `test/DamageCalculator/engine/adapter.test.ts` 的「带条件的藏品」一组。
 
 ## 6. 通宝（copper）
 
@@ -215,6 +378,8 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 效果只生效一部分 | 通用黑板"部分消化"：只吃到 `atk` 等已知 key，丢掉特殊条件词条，且不报错 | 看 `invalidRelics` 是否**没有**它（说明被部分消化） |
 | 数值翻倍 / 减半 | 正负双语义（3.5）抄错符号；或层数双轨（3.4）多乘/漏乘 `relic.layer` | 对照 4.3 与 3.4 |
 | 局内藏品数值偏 | 名字没进 `inGameRelicNames`、key 不含 `buff`/`ability`，被算进局外乘区 | 3.3 |
+| 有数值，但加到了错误的一方，或限时效果成了常驻 | 通用黑板照单全收 | 4.5 节、5.1 节 |
+| 独立黑板清单里漏项或说明为「—」 | key 不是字面量，或注释不是紧邻的单行 JSDoc | 4.2 节 |
 | 加成溯源 / 面板里看不到该藏品 | `apply` 的 `NumericLiteralNode` tooltip 没填 `relic.name`（拼错或硬编码错字） | 4.2 铁律 2 |
 | 通宝一直置灰 | `applyAnyRelics` 跑下来没产生数值 = 没适配；或 tooltip 不等于 `relic.name` 导致有效性判定丢失 | 第 6 节 |
 

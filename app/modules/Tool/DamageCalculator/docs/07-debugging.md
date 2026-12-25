@@ -118,7 +118,7 @@ calculator/helper.ts 导出 `export const debugRelic = true`——**硬编码常
 2. **UI（敌人面板）**：非木桩敌人的属性数值是 app/modules/Tool/components/ExpressionDisplay.tsx 渲染的弹层——点击数值展开表达式树，悬浮每个数字 Chip 即显示该节点的 `tooltip`（来源名）。
 3. **UI（藏品卡片）**：开 RelicsContainer.tsx 的局部 `debugRelic`（见 1.1），单藏品的生效词条直接显示在卡片下。
 
-> ⚠️ `tooltip` 是事实上的标识符，不只是给人看的：`printRelic`、`printAdditionContext` 的行聚合、`applyAnyRelics` 的"已实现"判定（第 5 节）全部靠 `tooltip` 与 `relic.name` 的字符串相等。独立黑板的 `apply` 里若把 tooltip 写成硬编码字面量而非 `relic.name`（现存案例：calculator/blackboard.ts 中 `rogue_3_relic_book_7` 的 apply 硬编码"断杖-波纹"），一旦上游改名或被别的藏品复用同一注册键，溯源与有效性判定会整体失配。新写独立黑板一律用 `relic.name`，见 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。
+> ⚠️ `tooltip` 是事实上的标识符，不只是给人看的：`printRelic`、`printAdditionContext` 的行聚合、`applyAnyRelics` 的"已实现"判定（第 5 节）全部靠 `tooltip` 与 `relic.name` 的字符串相等。独立黑板的 `apply` 里若把 tooltip 写成硬编码字面量而非 `relic.name`（`rogue_3_relic_book_7` 曾硬编码"断杖-波纹"，已改），一旦上游改名或被别的藏品复用同一注册键，溯源与有效性判定会整体失配。断杖-和声就因此在 rogue_3 里一直被置灰。新写独立黑板一律用 `relic.name`，见 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。
 
 ## 2. DebugInfo 面板
 
@@ -142,11 +142,13 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 
 ### 3.1 藏品/通宝置灰
 
-置灰=该藏品/通宝**没有任何黑板实现**。判定发生在初始化：`initStore`（藏品，app/stores/damageCalculator/slices/calculatorSlice.ts）与 `getRogue5Coppers`（通宝，TopicSpecSection/components/use-rogue5-topic-spec-items.ts）都用 `applyAnyRelics` 强制应用全部 buff，凡是在所有乘区都没有产生节点（按 tooltip 匹配 `relic.name`）的，标 `disabled = true`。
+置灰=该藏品/通宝**选了也不会改变任何结果**：没有黑板实现，或仅有的效果被 `disallowedValueStrs` 停掉。判定发生在初始化：`initStore`（藏品，app/stores/damageCalculator/slices/calculatorSlice.ts）与 `getRogue5Coppers`（通宝，TopicSpecSection/components/use-rogue5-topic-spec-items.ts）都用 `applyAnyRelics` 强制应用全部 buff，凡是在所有乘区都没有产生节点（按 tooltip 匹配 `relic.name`）的，标 `disabled = true`。
 
-排查/处理：这不是 bug，是待适配清单。接入方法（通用黑板能不能吃、要不要注册独立黑板）走 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。注意 `initStore` 里有一个手工豁免名单 `validRelicList`（"烟花之手"、"国王的铠甲"——不产节点但在干员脚本里特判），改判定逻辑时别误伤。
+排查/处理：这不是 bug，是待适配清单。接入方法（通用黑板能不能吃、要不要注册独立黑板）走 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。不产节点但要放行的（国王套、带勾选项的、烟花之手、几件按 id 放行的 rogue_6 藏品）写在 relics/availability.ts 的 `getDisabledRelicIds` 里，改判定逻辑时别误伤。
 
 ### 3.2 藏品勾选了但没效果
+
+先看卡片上的蓝字：带条件的没有勾、「干员当前生命」不在它吃满的那一头、「给了当前这名干员」的职业不对，都会没有加成（[模块 03](./03-relic-adaptation-guide.md) 5.2～5.4 节）。
 
 按 `applyRelic`（calculator/helper.ts）的分发顺序逐级查，每一级在 console.group 里都有对应日志行（见 1.2 的表）：
 
@@ -201,7 +203,7 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 4. 在弹出的终端里运行 `pnpm test`（package.json 的 `test` 脚本即 `vitest run`）；
 5. 执行到对应测试时会停在断点。
 
-> ⚠️ 测试套件当前 4/4 全红：test/DamageCalculator/index.test.ts 的 fixture 是旧 schema、缺 `buffContext`，干员实现第一行解引用即抛 TypeError。断点本身仍会命中（在抛错之前），可以用来观察控制流，但 fixture 喂进来的输入是过时的，**不能**据此核对数值。测试基建的修复方案与 fixture 重建流程见 [09-fixtures-and-baselines.md](./09-fixtures-and-baselines.md)，vitest 运行环境见 [docs/testing.md](../../../../../docs/testing.md)。
+> ⚠️ 干员金值测试当前 4 个用例全部失败（其余测试都应当通过）：test/DamageCalculator/index.test.ts 的 fixture 是旧 schema、缺 `buffContext`，干员实现第一行解引用即抛 TypeError。断点本身仍会命中（在抛错之前），可以用来观察控制流，但 fixture 喂进来的输入是过时的，**不能**据此核对数值。测试基建的修复方案与 fixture 重建流程见 [09-fixtures-and-baselines.md](./09-fixtures-and-baselines.md)，vitest 运行环境见 [docs/testing.md](../../../../../docs/testing.md)。
 
 ### 4.2 浏览器 Sources 断点
 
@@ -217,7 +219,7 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 
 calculator/debug/print-relics-info.ts 提供两个函数：
 
-- `applyAnyRelics(relics)`：跳过**所有** isActive 判定（黑名单除外），对每个 buff 强制调用对应黑板的 `apply`，返回攒满节点的 BuffContext；
+- `applyAnyRelics(relics)`：跳过**所有** isActive 判定（两张黑名单除外），也不看勾选项，对每个 buff 强制调用对应黑板的 `apply`，返回攒满节点的 BuffContext；
 - `printRelicsInfo(input)`：`applyAnyRelics` + `printAdditionContext` 的组合，已标 `@deprecated`。
 
 deprecated 注释写明了原因：**无法判断藏品是否生效，可能存在多个 buff 同时生效的情况，仅能用于判断藏品是否实现黑板**。一个藏品对不同职业/条件常有多个互斥 buff（正常管线由 isActive 二选一），`applyAnyRelics` 会让它们全部落进乘区叠加。

@@ -4,6 +4,8 @@ import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import Rogue5Selector from "./components/Rogue5Selector";
 import Rogue4Selector from "./components/Rogue4Selector";
 import Rogue6Selector from "./components/Rogue6Selector";
+import GenericTopicSelector from "./components/GenericTopicSelector";
+import { getTopicConfig } from "../topics";
 import type { BlackboardData, RelicBuff } from "~/types/gameData";
 
 /** 主题特殊效果，模拟藏品relicWrapper结构 */
@@ -116,7 +118,8 @@ export default function TopicSpecSelector() {
       case "rogue_6":
         return <Rogue6Selector />;
       default:
-        return null;
+        // 其余主题：配置里写了 mechanics 的用通用面板
+        return getTopicConfig(rogueInput.topic)?.mechanics ? <GenericTopicSelector /> : null;
     }
   }, [rogueInput.topic]);
 

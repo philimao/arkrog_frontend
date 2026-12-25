@@ -6,7 +6,7 @@ import { getRelicsData } from "../calcUtils/relicUtils";
 import { getStageList, handleUpdateStageId } from "../calcUtils/gameDataUtils";
 import type { RelicDataExt, RelicWrapper, RogueKey } from "~/types/gameData";
 import { applyAnyRelics } from "~/modules/Tool/DamageCalculator/calculator/debug/print-relics-info";
-import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
+import { getDisabledRelicIds } from "~/modules/Tool/DamageCalculator/relics/availability";
 
 export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedCalculatorActions> = (set, get) => ({
   ...initialCalculatorState,
@@ -37,23 +37,7 @@ export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedC
         ...relicWrapper,
       }));
       const anyRelicContext = applyAnyRelics(relicList);
-      const validRelicList = [
-        /** 这里默认一些特殊生效藏品, 不会添加buff但逻辑特殊处理 */
-        "烟花之手",
-        "国王的铠甲",
-      ];
-      Object.values(anyRelicContext).forEach((value: string[] | Record<string, ExpressionGroupNode>) => {
-        if (Array.isArray(value)) return;
-        Object.values(value).forEach((node: ExpressionGroupNode) =>
-          node.children.forEach((child) => validRelicList.push(child.tooltip)),
-        );
-      });
-      Object.values(relicWrappers).forEach((relicWrapper) => {
-        const isRogue6Dlc1 = /^rogue_6_relic_(?:cargo_(?:1[5-9]|2[0-2])|final_(?:[7-9]|10))$/.test(relicWrapper.id);
-        if (!isRogue6Dlc1 && !validRelicList.includes(relicWrapper.name)) {
-          relicWrapper.disabled = true;
-        }
-      });
+      for (const id of getDisabledRelicIds(relicList, anyRelicContext)) relicWrappers[id].disabled = true;
       anyRelicContextMap[topicId as RogueKey] = anyRelicContext;
       relicDataMap[topicId as RogueKey] = relicsData;
       relicWrapperMap[topicId as RogueKey] = relicWrappers;
@@ -183,6 +167,38 @@ export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedC
       },
       undefined,
       "setCalcOutput",
+    );
+  },
+  setEngineState: (engineState) => {
+    const { status, result, error } = get().engineState;
+    // 版本不符只有刷新页面才能好，别的状态不能盖掉它
+    if (status === "outdated") return;
+    // 没有变化就不写：不支持的干员之间切换、连续改输入时会反复设成同一个状态
+    if (engineState.status === status && engineState.result === result && engineState.error === error) return;
+    set(
+      (state) => {
+        state.engineState = engineState;
+      },
+      undefined,
+      "setEngineState",
+    );
+  },
+  setEngineScenario: (scenario) => {
+    set(
+      (state) => {
+        state.engineScenario = scenario;
+      },
+      undefined,
+      "setEngineScenario",
+    );
+  },
+  setEngineCatalog: (catalog) => {
+    set(
+      (state) => {
+        state.engineCatalog = catalog;
+      },
+      undefined,
+      "setEngineCatalog",
     );
   },
 });

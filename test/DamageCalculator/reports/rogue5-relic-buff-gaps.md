@@ -1,3 +1,5 @@
+> **全主题的现行分诊见 [relic-triage.md](relic-triage.md)**（80.2.0，六个主题，逐件登记）。本篇是当时的记录，保留备查；与新表不一致时以新表为准。
+
 # 藏品/通宝 计算覆盖缺口与适配分诊
 
 > 数据源：本地 `ArknightsGameData`（`VersionControl:74.2.0`，Change:115904，2026-06-10；rogue_5 内容 Data:26-05-27），2026-06-14 拉取至 c286dac。

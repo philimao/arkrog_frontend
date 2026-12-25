@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-23
 sources:
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
@@ -13,11 +13,20 @@ sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items.ts
   - app/types/gameData.ts
+  - test/DamageCalculator/relic-coverage.report.test.ts
 ---
 
 # 10 新增藏品 buff 量自动验证设计
 
-> 状态：**设计文档**。本篇描述的报告脚本与 CI 均尚未实现；当前唯一可用的验证手段是浏览器控制台的人工核对（见 [07-debugging.md](07-debugging.md)）。实施顺序见第 6 节。
+> 状态：**设计文档，已实现查漏这一步**。本篇设计的新旧版本 diff、逐条数值报告与 CI 都还没有实现，实施顺序见第 6 节。
+>
+> 现在能用的是覆盖探针 `test/DamageCalculator/relic-coverage.report.test.ts`：找出全部算不出数的藏品、通宝，与入库的分诊登记表对账，有没登记的新藏品就失败并列出名字。数据更新后先跑它：
+>
+> ```bash
+> RELIC_COVERAGE=1 DATA_PATH=<解包仓库> corepack pnpm exec vitest run test/DamageCalculator/relic-coverage.report.test.ts --pool=threads
+> ```
+>
+> 报错怎么处理、登记表怎么写，见 [14-relic-triage.md](14-relic-triage.md)。它只管「有没有值」，数值对不对仍要靠本篇的设计或人工核对（见 [07-debugging.md](07-debugging.md)）。
 
 目标场景：上游数据更新后，**自动**识别本次新增的藏品/通宝，判定每条 buff 被计算器以何种方式消化，输出"藏品 × 乘区 × 数值"的结构化报告供人工签核——把现在"在浏览器里逐个藏品点选、肉眼看 console.table"的人肉流程变成一条 `pnpm test`/脚本命令。
 
@@ -216,7 +225,7 @@ JSON 给机器，markdown 给签核人。从同一份 JSON 渲染：
 
 报告生成后逐条走完才算闭环：
 
-1. **确认数值**：对照 `usage` 游戏内文本（必要时游戏内实测）核对每条 effect 的乘区与数值；通过则 `signedOff: true`。对不上的先查第 7 节的笔误登记簿，再怀疑黑板实现。
+1. **确认数值**：对照 `usage` 游戏内文本（必要时进游戏确认）核对每条 effect 的乘区与数值；通过则 `signedOff: true`。对不上的先查第 7 节的笔误登记簿，再怀疑黑板实现。
 2. **回填金值**：签核通过且影响存量金值的（新藏品被纳入既有用例场景、或存量藏品数值变更），按 [09 篇 §3.3](09-fixtures-and-baselines.md) 的流程回填基线；签核确认的数值是回填的对账依据。
 3. **销项**：`partial`/`none` 告警转为适配任务（走 [03](03-relic-adaptation-guide.md) 接入），完成后**重新生成报告**确认该条目变为 `generic`/`registered`，在 `note` 记录去向；全部条目 `signedOff` 后报告随 PR 入库，本次数据更新的验证流程结束。
 

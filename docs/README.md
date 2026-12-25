@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-08-10
+last-verified: 2026-12-24
 sources:
   - docs/glossary.md
   - docs/data-pipeline.md
@@ -66,6 +66,9 @@ arkrog_frontend（明日方舟集成战略工具站前端）的文档总入口�
 | [.../docs/08-simulate-and-legacy.md](../app/modules/Tool/DamageCalculator/docs/08-simulate-and-legacy.md) | 模拟器现状盘点与遗留代码清单 | 已验证 |
 | [.../docs/09-fixtures-and-baselines.md](../app/modules/Tool/DamageCalculator/docs/09-fixtures-and-baselines.md) | 夹具生成与金值基线管理 | 已验证 |
 | [.../docs/10-relic-buff-verification.md](../app/modules/Tool/DamageCalculator/docs/10-relic-buff-verification.md) | 新增藏品 buff 量自动验证设计 | 已验证 |
+| [.../docs/11-topic-config.md](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md) | 主题配置：难度、导航、主题机制的数据与解释器，数值来源与证据等级 | 已验证 |
+| [.../docs/13-engine-client.md](../app/modules/Tool/DamageCalculator/docs/13-engine-client.md) | 逐帧引擎留在前端的部分：适配层、接口、调用端（引擎在后端） | 已验证 |
+| [.../docs/14-relic-triage.md](../app/modules/Tool/DamageCalculator/docs/14-relic-triage.md) | 藏品、通宝分诊：类别、数字、更新后怎么查漏 | 已验证 |
 | [.../docs/known-issues.md](../app/modules/Tool/DamageCalculator/docs/known-issues.md) | 已知问题与笔误登记簿 | 已验证 |
 | [.../docs/version-sensitive-hardcode.md](../app/modules/Tool/DamageCalculator/docs/version-sensitive-hardcode.md) | 版本敏感硬编码清单 | 已验证 |
 | [.../docs/new-topic-checklist.md](../app/modules/Tool/DamageCalculator/docs/new-topic-checklist.md) | 新增肉鸽主题扩展手册 | 已验证 |
@@ -77,6 +80,7 @@ arkrog_frontend（明日方舟集成战略工具站前端）的文档总入口�
 | [.../docs/adr/0005-manual-ingame-relic-name-lists.md](../app/modules/Tool/DamageCalculator/docs/adr/0005-manual-ingame-relic-name-lists.md) | ADR：手工局内藏品名单 | 已验证 |
 | [.../docs/adr/0006-exact-golden-values-and-frozen-prng.md](../app/modules/Tool/DamageCalculator/docs/adr/0006-exact-golden-values-and-frozen-prng.md) | ADR：精确金值基线与冻结 PRNG | 已验证 |
 | [.../docs/adr/0007-relic-adaptation-scope-and-best-case.md](../app/modules/Tool/DamageCalculator/docs/adr/0007-relic-adaptation-scope-and-best-case.md) | ADR：藏品适配范围与"最佳情况"建模口径 | 已验证 |
+| [.../docs/adr/0008-frame-engine-alongside-formula.md](../app/modules/Tool/DamageCalculator/docs/adr/0008-frame-engine-alongside-formula.md) | ADR：自建逐帧引擎，伤害以引擎为准、公式收起仅供对照，引擎在后端（接替 0002） | 已验证 |
 | [.../docs/generated/relic-blackboard-registry.md](../app/modules/Tool/DamageCalculator/docs/generated/relic-blackboard-registry.md) | 已适配独立黑板清单 | 生成物 |
 | [.../docs/generated/allowed-keys.md](../app/modules/Tool/DamageCalculator/docs/generated/allowed-keys.md) | 白名单/黑名单/局内名单/层数同步组 | 生成物 |
 | [.../docs/generated/char-impl-coverage.md](../app/modules/Tool/DamageCalculator/docs/generated/char-impl-coverage.md) | 干员×技能实现覆盖矩阵 | 生成物 |

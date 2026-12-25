@@ -23,6 +23,11 @@ const common_out_game_expression = (input: { charInput: CharInput; context: Buff
   if (input.context.relic_rune_mul[key as keyof typeof input.context.relic_rune_mul]) {
     expression.addChild(input.context.relic_rune_mul[key as keyof typeof input.context.relic_rune_mul]);
   }
+  // 关卡 rune 对我方的直接倍率（只有 atk / def / max_hp）。没有写入时不展示，避免每条公式多一个 ×1。
+  if (key === "atk" || key === "def" || key === "max_hp") {
+    const stageRune = input.context.stage_rune_mul[key];
+    if (stageRune.children.length > 1) expression.addChild(stageRune);
+  }
   return expression;
 };
 

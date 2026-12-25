@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef } from "react";
 import { useGameDataStore } from "~/stores/gameDataStore";
 import {
   StyledGridContainer,
@@ -17,6 +17,10 @@ import { allowedBlackboardKeyMap } from "../../utils";
 import { LazyImage } from "~/components/LazyImage";
 import { getRogue5Coppers, getRogue5Wraths, WRATH_LEVELS } from "./use-rogue5-topic-spec-items";
 import { useShallow } from "zustand/react/shallow";
+import { getRogue5WrathLevel } from "../../topics/rogue_5";
+import { manualRangeText, parseCopperLayer, type ManualLimit } from "../../manual-input";
+import { copperLayerLimit } from "../../relics/layer-limit";
+import { useDraftText } from "../../use-draft-text";
 
 export default memo(function Rogue5Selector() {
   console.count("Rogue5Selector");
@@ -76,7 +80,7 @@ export default memo(function Rogue5Selector() {
   /** 难度 */
   const difficulty = rogueInput[rogueInput.topic].difficulty;
   /** 岁时天象等级 */
-  const level = difficulty < 6 ? 0 : difficulty < 13 ? 1 : 2;
+  const level = getRogue5WrathLevel(difficulty);
   /** 岁时天象 */
   const levelStr = WRATH_LEVELS[level];
 
@@ -162,7 +166,8 @@ export default memo(function Rogue5Selector() {
                       </div>
                       {copperWrapper.hasLayer && (
                         <LayerInput
-                          initial={copperWrapper.layer}
+                          value={copperWrapper.layer}
+                          limit={copperLayerLimit(copperWrapper)}
                           updateLayer={(layer: number) => {
                             // 返回新数组（新对象引用），确保 CalcCenter 的 topicSpecItems(useMemo) 重算；
                             // 层数经 topicSpecItems → analyzeTopicSpec → applyRelic 读取 item.layer 生效。
@@ -207,22 +212,27 @@ const StyledLayerWrapper = styled.div`
   }
 `;
 
-function LayerInput({ initial = 1, updateLayer }: { initial?: number; updateLayer: (layer: number) => void }) {
-  const [layer, setLayer] = useState(String(initial));
+function LayerInput({
+  value,
+  limit,
+  updateLayer,
+}: {
+  value: number;
+  limit: ManualLimit;
+  updateLayer: (layer: number) => void;
+}) {
+  const layer = useDraftText(value, (text) => updateLayer(parseCopperLayer(text, limit)));
   return (
     <StyledLayerWrapper>
       <span>共计投出</span>
       <input
         type="text"
-        value={layer}
-        onChange={(evt) => setLayer(evt.target.value)}
+        title={manualRangeText(limit)}
+        value={layer.text}
+        onChange={(evt) => layer.setText(evt.target.value)}
         onClick={(evt) => evt.stopPropagation()}
         onKeyDown={(evt) => evt.key === "Enter" && evt.currentTarget.blur()}
-        onBlur={() => {
-          const layerNum = Number(layer) || 1;
-          setLayer(String(layerNum));
-          updateLayer(layerNum);
-        }}
+        onBlur={layer.commit}
       />
     </StyledLayerWrapper>
   );

@@ -1,13 +1,20 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-23
 sources:
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue4Selector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue5Selector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items.ts
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue6Selector.tsx
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue6-topic-spec-items.ts
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/components/GenericTopicSelector.tsx
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/components/generic-topic-spec-items.ts
+  - app/modules/Tool/DamageCalculator/topics/rogue_4.ts
+  - app/modules/Tool/DamageCalculator/topics/rogue_5.ts
   - app/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector.tsx
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
+  - app/modules/Tool/DamageCalculator/calculator/stage-rune.ts
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/calculator/buff-context.ts
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
@@ -19,14 +26,19 @@ sources:
   - app/stores/damageCalculator/slices/enemySlice.ts
   - app/stores/damageCalculator/slices/gameDataSlice.ts
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
+  - test/DamageCalculator/stage-rune.test.ts
+  - test/DamageCalculator/copper-layer.test.ts
 ---
 
 # 主题特殊机制与敌人词条（伪黑板语义表）
 
-本篇是两类"非藏品加成来源"的配置参考：
+本篇是三类"非藏品加成来源"的参考：
 
-- **TopicSpec（主题特殊机制）**：rogue_4 的年代(disaster)/灵感(fragment)，rogue_5 的岁时/天象(wrath)与通宝(copper)，以及与之配套的科技树和难度词条；
-- **EnemySpec（敌人特殊词条）**：boss 级敌人的减伤、起飞、源石锭叠层等手工配置，其黑板是直接写 `BuffContext` 槽位路径的**伪黑板**。
+- **TopicSpec（主题特殊机制）**：rogue_4 的年代(disaster)/灵感(fragment)，rogue_5 的岁时/天象(wrath)与通宝(copper)，rogue_6 的理想域与零件，以及 rogue_1～3 走通用面板的主题机制；
+- **EnemySpec（敌人特殊词条）**：boss 级敌人的减伤、起飞、源石锭叠层等手工配置，其黑板是直接写 `BuffContext` 槽位路径的**伪黑板**；
+- **关卡词条（关卡 rune）**：关卡文件自带的倍率与加值，见 3.4 节。
+
+难度词条、逐层增幅、科技树都在主题配置里，见 [11-topic-config.md](11-topic-config.md)。
 
 乘区本身的定义与叠加语义见 [02-buff-context-and-formulas.md](./02-buff-context-and-formulas.md)；藏品黑板的三级分发（独立黑板→敌人通用→干员通用）与各类名单见 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)；整条重算链路见 [01-architecture.md](./01-architecture.md)。术语对照见[术语表](../../../../../docs/glossary.md)。
 
@@ -36,11 +48,13 @@ sources:
 
 主题特殊机制不进入 `CalculatorInput.relics`，而是走一条平行管线，最终**复用藏品的 applyRelic 分发**：
 
-1. 选择器组件（`TopicSpecSection/components/` 下的 `Rogue4Selector` / `Rogue5Selector`）在 `useEffect` 中把手抄配置或解包派生数据加工成 `ITopicSpecItem[]`，写入 store 的四个数组：`rogue4_inspiration_spec_items`、`rogue4_disaster_spec_items`、`rogue5_wrath_spec_items`、`rogue5_copper_spec_items`。
-2. 用户的选中状态另存于 `rogueInput`：rogue_4 为单选字段 `rogue_4.inspiration` / `rogue_4.disaster`；rogue_5 为多选数组 `rogue_5.wraths` / `rogue_5.coppers`（toggle 逻辑在 `app/stores/damageCalculator/slices/gameDataSlice.ts` 的 `setRogue5Wraths` / `setRogue5Coppers`）。
-3. `calculator/CalcCenter.tsx` 的 `topicSpecItems` useMemo 按 `rogueInput.topic` 分支组装：ROGUE_5 取 wraths + coppers，ROGUE_4 取 inspiration + disaster，**其他主题返回空数组**（新主题必须在此新增分支）；同时过滤掉 `userActive === false` 的项。
+**rogue_4、rogue_5、rogue_6 用各自的专用面板，rogue_1、rogue_2、rogue_3 用通用面板。** 两条链路在第 3 步汇合。下面第 1、2 步说的是专用面板，通用面板见 1.5 节。
+
+1. 选择器组件（`TopicSpecSection/components/` 下的 `Rogue4Selector` / `Rogue5Selector` / `Rogue6Selector`）在 `useEffect` 中把手抄配置或解包派生数据加工成 `ITopicSpecItem[]`，写入 store 的六个数组：`rogue4_inspiration_spec_items`、`rogue4_disaster_spec_items`、`rogue5_wrath_spec_items`、`rogue5_copper_spec_items`、`rogue6_utopia_spec_items`、`rogue6_scrap_spec_items`。
+2. 用户的选中状态另存于 `rogueInput`：rogue_4 为单选字段 `rogue_4.inspiration` / `rogue_4.disaster`；rogue_5 为多选数组 `rogue_5.wraths` / `rogue_5.coppers`，rogue_6 为 `rogue_6.utopias` / `rogue_6.scraps`（toggle 逻辑在 `app/stores/damageCalculator/slices/gameDataSlice.ts` 的 `setRogue5Wraths` 等 action）。
+3. `calculator/CalcCenter.tsx` 的 `topicSpecItems` useMemo 按 `rogueInput.topic` 分支组装：ROGUE_5 取 wraths + coppers，ROGUE_4 取 inspiration + disaster，ROGUE_6 取 utopias + scraps；配置里写了 `mechanics` 的主题直接取 store 的 `topicSpecItems`；**其余返回空数组**（新的专用面板必须在此新增分支）。同时过滤掉 `userActive === false` 的项。
 4. `calculator/helper.ts` 的 `CalculatorHelper.analyzeTopicSpec` 把每个 `ITopicSpecItem` 强转为 `RelicDataExt & RelicWrapper`，逐个调用 `CalculatorHelper.applyRelic`——从这一步起与藏品共用同一套黑板分发。
-5. 底栏的 `TopicSpecSection/TopicSpecTrigger.tsx` 展示当前已选项的图标，点击可单独切换每项的 `userActive`（半透明 = 关闭）。其 `triggerConfigs`（按 `RogueTopic` 全键枚举）与 `allowedRogueKeys` 决定哪些主题显示入口。
+5. 底栏的 `TopicSpecSection/TopicSpecTrigger.tsx` 展示当前已选项的图标，点击可单独切换每项的 `userActive`（半透明 = 关闭）。入口文案在 `triggerConfigs`（按 `RogueTopic` 全键枚举）；配置里有 `mechanics` 或在 `allowedRogueKeys` 名单里的主题才显示入口。
 
 两点容易踩空的机制：
 
@@ -75,11 +89,31 @@ sources:
 
 带层数的通宝（`hasLayer`）在 `Rogue5Selector` 的卡片上有"共计投出"输入框（`LayerInput`），更新 `rogue5_copper_spec_items` 中对应项的 `layer`。
 
-> ⚠️ 通宝层数与 topicSpecItems 的同步是已知未决问题：`Rogue5Selector.tsx` 的 `updateLayer` 回调处留有"如何与topicSpecItems同步？TODO"注释和大段被注释的同步代码。修改层数后是否触发重算依赖 store 数组引用是否更新，登记见 [known-issues.md](./known-issues.md)。
+改层数时 `updateLayer` 返回新数组和新对象，所以 `CalcCenter` 的 `topicSpecItems` 会重算。`test/DamageCalculator/copper-layer.test.ts` 锁定「层数按倍数放大增益」。
 
-### 1.4 维护方式对比
+### 1.4 rogue_6：理想域 / 零件
 
-- **手抄配置**（年代/灵感/岁时/思维负荷/难度词条/科技树）：上游版本更新、平衡性调整**不会自动同步**，必须人工对照解包数据或游戏内文案改源码常量。这是本模块版本敏感硬编码的一大来源，逐项清单见 [version-sensitive-hardcode.md](./version-sensitive-hardcode.md)。
+| 机制 | 数据源 | 位置 | 档位 |
+|---|---|---|---|
+| 实托邦 | **手抄硬编码** | `use-rogue6-topic-spec-items.ts` 的 `UTOPIA_CONFIG` | `getUtopiaLevel`：N2 以下不出现；早期 / 中期 / 晚期 |
+| 乌托邦 | **手抄硬编码** | 同文件 `VARIATION_CONFIG` | 无档位 |
+| 零件 | 手抄数值加解包派生 | 同文件 `SCRAP_CONFIG`；其余零件由 `getRogue6Scraps` 从 `items.rogue_6` 补成禁选的展示项 | 无档位 |
+
+实托邦和乌托邦合存在 `rogue6_utopia_spec_items`，靠 id 前缀区分。名词层级与乘区写法见该文件头部注释。
+
+### 1.5 rogue_1 / 2 / 3：通用主题机制面板
+
+数据写在 `topics/rogue_N.ts` 的 `mechanics` 里，由 `GenericTopicSelector` 渲染。与专用面板的差别：
+
+- **没有「备选列表 + 选中 id」两份状态**。选中的条目直接以 `ITopicSpecItem` 存在 store 的 `topicSpecItems`，底栏与 `CalcCenter` 都读它。
+- 没有图标（`url` 为 `#`），底栏节点显示名称；`layer` 恒为 1。
+- 切换主题（`setRogueKey`）和底栏「清空」会清掉它；调低难度时 `pruneMechanics` 去掉不满足门槛的条目。
+
+`buffs` 属于 3.1 节的「手抄仿真黑板」。字段语义、分组上限、难度门槛与辅助函数见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。
+
+### 1.6 维护方式对比
+
+- **手抄配置**（年代/灵感/岁时/理想域/思维负荷/通用面板的主题机制）：上游版本更新、平衡性调整**不会自动同步**，必须人工对照解包数据或游戏内文案改源码常量。这是本模块版本敏感硬编码的一大来源，逐项清单见 [version-sensitive-hardcode.md](./version-sensitive-hardcode.md)。
 - **自动派生**（通宝）：上游数据落库后前端零改动即可见到新通宝；只有当其黑板无法被现有注册消化（自动 disabled）时才需要按 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md) 注册独立黑板或同步白名单。
 
 ## 2. 接口字段语义
@@ -128,8 +162,8 @@ sources:
 
 | 类型 | 结构 | 消费方式 | 出处 |
 |---|---|---|---|
-| **真实黑板** | 解包 `RelicBuff`（`key` + `blackboard[{key,value,valueStr}]`） | `applyRelic` 三级分发，selector/白名单判定 | 藏品、通宝、关卡 rune |
-| **手抄仿真黑板** | 与 `RelicBuff` 同构，人工转录 | 同上，走真实分发 | 年代/灵感（`disasters`/`fragments`）、岁时（`WRATH_CONFIG`） |
+| **真实黑板** | 解包 `RelicBuff`（`key` + `blackboard[{key,value,valueStr}]`） | `applyRelic` 三级分发，selector/白名单判定 | 藏品、通宝、非属性类关卡词条（属性类另有解释器，见 3.4 节） |
+| **手抄仿真黑板** | 与 `RelicBuff` 同构，人工转录 | 同上，走真实分发 | 年代/灵感（`disasters`/`fragments`）、岁时（`WRATH_CONFIG`）、理想域与零件、通用面板的 `mechanics` |
 | **伪黑板** | `{bbKey, value}`，`bbKey` 直接写 `BuffContext` 槽位路径 | `analyzeEnemySpec` 内 switch 直写槽位，**不经过任何分发与判定** | `EnemySpecConfigs` 及 `enemySlice` 的强制规则 |
 
 手抄仿真黑板的分发去向由写法决定，现有配置用到三种模式：
@@ -155,7 +189,7 @@ sources:
 
 > ⚠️ **bbKey 命名不统一是陷阱**：`enemy_damage_resistance` 不带槽位前缀但实际写入 `in_game_buff_final_mul`，另外三个则是完整槽位路径。bbKey 只是 switch 的 case 标签，**写错或写了表里没有的 bbKey 不会报错，词条静默无效**（switch 无 default 分支）。新增伪黑板槽位时必须同时在 `analyzeEnemySpec` 的 switch 中加 case。
 
-> ⚠️ `in_game_buff_final_add.enemy_def` 槽位目前只被表达式展示消费（`expression-util.ts` 的 `common_enemy_expression` 把它纳入敌人面板 AST），而真正给 charImpl 供数的 `CalculatorHelper.calculateEnemyAttr` **不读取该槽位**——似兽"起飞"的 −1500 防御只反映在敌人面板上，不进入实际 DPS 计算。登记见 [known-issues.md](./known-issues.md)。
+`in_game_buff_final_add.enemy_def` 在最终乘算之前相加，面板公式与 `CalculatorHelper.calculateEnemyAttr` 都读它，结果不低于 0。
 
 与解包真实黑板的本质区别：伪黑板**没有 selector/validator 判定、没有白名单过滤、没有层数乘法**，`apply` 返回什么就写什么。所有"每 X 获得 Y"的折算（怪葫芦每 3 源石锭 +15%、奎隆每尼卢火 20% 减伤的乘法叠算）都在 `apply` 函数体内做完，槽位只接收最终数值。
 
@@ -170,62 +204,51 @@ sources:
 
 用户改选项时 `updateEnemySpec` 按下标覆盖 `value[index]`。
 
-`analyzeEnemySpec` 除了消费伪黑板，还负责**关卡 rune**：把 `levelData.runes` 中 `difficultyMask` 等于 `stageData.difficulty`（或为 `"ALL"`）的 rune 包成名为"关卡加成"的伪藏品走 `applyRelic`——这部分是真实黑板语义，与伪黑板无关。
+### 3.4 关卡词条（关卡 rune）
 
-## 4. 两套档位映射（难度 → 配置档位）
+`analyzeEnemySpec` 还负责关卡词条。它只取 `difficultyMask` 等于 `stageData.difficulty` 或为 `"ALL"` 的条目，再分两路：
 
-同一个难度数字在本模块有**两套互不相干的映射**，照抄时容易混用：
+- **属性类**（`calculator/stage-rune.ts` 的 `isStageAttributeRune` 命中）：由 `applyStageAttributeRune` 直接写乘区。
+- **其余**（`env_gbuff_new`、`level_*` 等）：包装成名为「关卡加成」的伪藏品，走 `applyRelic`。
+
+属性类单独解释，是因为它与藏品 buff 同构但口径不同：乘算值是**直接倍率**（0.5 = ×0.5），不是增量；目标写在 `enemy` / `char` 里，而不是 `selector.enemy` / `selector.char`。
+
+| 键 | 作用对象 | 写入 |
+|---|---|---|
+| `enemy_attribute_mul`、`ebuff_attribute`（rogue_1 用） | 敌人。有 `enemy` 列表时只对列表里的敌人 | `in_game_buff_final_mul` 的 `enemy_atk` / `enemy_def` / `enemy_max_hp` / `enemy_move_speed` / `enemy_magic_resistance`，连乘 |
+| `enemy_attribute_add` | 同上 | 防御写 `in_game_buff_final_add.enemy_def`，法抗写 `in_game_buff_add.enemy_magic_resistance` |
+| `char_attribute_mul` / `char_attribute_add`，**带** `char` 列表 | 被当成靶子的装置（雕伥、年代之刺） | 同敌人的乘算 / 加算 |
+| `char_attribute_mul`，**不带** `char` 列表 | 我方全体干员，目前只有 `ro2_b_10` 险路勿近 | `stage_rune_mul` 的 `atk` / `def` / `max_hp`，在 `calculateOutsidePanel` 里与藏品的局外乘算相乘 |
+
+规则与边界：
+
+- `enemy`、`char` 是竖线分隔的 id 列表，**按整项匹配**，不做子串匹配。
+- id 以 `trap_` 开头的装置不吃敌方键。
+- **先加后乘**：由乘区的合成顺序保证，与词条的书写顺序无关。通用词条与专属词条同时命中时连乘。
+- 不带 `char` 列表的 `char_attribute_add` 没有实例，不处理。攻速和加算的移速没有消费方，也不写。
+- 关卡词条只进 `globalAnalysisResult`，Buff 一览不显示，原因见 [01-architecture.md](01-architecture.md) 第 3 节。
+
+敌人攻速没有实现，登记在 [known-issues.md](known-issues.md)。回归用例是 `test/DamageCalculator/stage-rune.test.ts`。
+
+## 4. 档位映射（难度 → 配置档位）
+
+同一个难度数字在本模块有几套**互不相干的映射**，照抄时容易混用：
 
 | 用途 | 映射规则 | 位置 |
 |---|---|---|
 | 藏品难度变体 | 同系列存在 `_a` 变体时：难度 ≥ 9 → `_c`；≥ 6 → `_b`；≥ 3 → `_a`；< 3 → 无后缀基础版 | `RelicSection/RelicSelector.tsx` 的 `showIds` 过滤 |
-| 年代/岁时档位 | 难度 < 6 → 档 0（成型期/朦胧）；< 13 → 档 1（扩张期/真切）；≥ 13 → 档 2（鼎盛期/入髓） | `Rogue4Selector.tsx`（组件体与年代 useEffect 各一份）、`use-rogue5-topic-spec-items.ts` 的 `getRogue5Wraths`、`Rogue5Selector.tsx` 的 `levelStr` |
+| 年代/岁时档位 | 难度 < 6 → 档 0（成型期/朦胧）；< 12 → 档 1（扩张期/真切）；≥ 12 → 档 2（鼎盛期/入髓） | `topics/rogue_4.ts` 的 `getRogue4DisasterLevel`、`topics/rogue_5.ts` 的 `getRogue5WrathLevel`，各处共用 |
+| 实托邦档位 | 难度 < 2 → 不出现；< 6 → 早期；< 12 → 中期；≥ 12 → 晚期 | `use-rogue6-topic-spec-items.ts` 的 `getUtopiaLevel` |
 
-第二套映射在四处重复硬编码，改阈值要全改。灵感不参与任何映射（恒 `values[0]`）；通宝的难度变体走第一套（它本质是藏品数据）。
+灵感不参与任何映射（恒 `values[0]`）；通宝的难度变体走第一套（它本质是藏品数据）。
 
-## 5. 科技树与难度词条（analyzeRogueDifficulty）
+## 5. 科技树与难度词条（指针）
 
-`CalculatorHelper.analyzeRogueDifficulty`（`calculator/helper.ts`）在重算链中位于 `analyzeRelics` 之后、`analyzeTopicSpec` 之前，内部按主题硬编码分支。
+`CalculatorHelper.analyzeRogueDifficulty` 位于 `analyzeRelics` 之后、`analyzeTopicSpec` 之前，调用通用解释器 `applyTopicDifficulty`。各主题的科技树、逐层增幅、难度词条都是 `topics/rogue_N.ts` 里的数据，字段、槽位填法与来源见 [11-topic-config.md](11-topic-config.md)。
 
-### 5.1 科技树
+留在函数里的只有 rogue_4 的思维负荷：难度 18 且为混乱时，`relic_rune_mul.atk` −0.2、`relic_rune_add.cost` +3。
 
-`utils.ts` 导出的 `ALL_TOPIC_TECHTREE_BUFF` 按 `RogueTopic` 全键枚举各主题的科技树档位（`label` 与 `rogueInput[topic].tech` 字符串经 `parseFloat` 匹配）。命中后把 atk/def/max_hp 换算为增量写入 `relic_rune_mul`（tooltip "科技树"）；`tech ≤ 1` 跳过；label 匹配不到时仅 `console.error`。注意 rogue_5 的 max_hp 是 1.24（与 atk/def 的 1.2 不同），属手抄实测值。**新主题必须在此加档位表**，否则科技树选择静默无效果。
-
-### 5.2 rogue_4（萨卡兹的无终奇语）分支
-
-| 触发条件 | 效果（写入槽位 → 值语义） |
-|---|---|
-| 难度 18 且思维负荷=混乱 | `relic_rune_mul.atk` −0.2（增量）；`relic_rune_add.cost` +3 |
-| 各难度 | `enemyAttrMultipliers`（19 项，下标=难度 0~18）给出每层百分比，按层数复利：`in_game_buff_final_mul.enemy_atk/enemy_max_hp` 各乘 (1+x)^层数（层数来自 `layerToZoneMap`，layer_1~layer_6） |
-| 难度 ≤ 2 | `in_game_buff_final_mul.enemy_max_hp` 乘 0.8/0.85/0.9（倍率） |
-| 难度 ≥ 4 且敌人为年代之刺/饮泣之刺 | `relic_rune_mul.enemy_max_hp` +0.2（增量） |
-| 难度 ≥ 4 且 ELITE/BOSS | `in_game_buff_final_mul.enemy_max_hp` ×1.2（倍率） |
-| 难度 ≥ 7 且 ELITE/BOSS | `in_game_buff_final_mul.enemy_atk` ×1.1 |
-| 难度 ≥ 10 且 ELITE/BOSS | `relic_rune_mul.enemy_damage_resistance` 0.1（max 语义取最大） |
-| 难度 ≥ 14 且特雷西斯（`enemy_2081_skztxs`） | `in_game_buff_final_mul.enemy_max_hp` ×1.5 |
-| 难度 ≥ 15 且黑棺（`enemy_2083_skzhg`） | `in_game_buff_final_mul.enemy_max_hp` ×2 |
-
-### 5.3 rogue_5（界园：岁的界园志异）分支
-
-豁免名单 `enemiesIgnore`（helper.ts 文件内未导出常量：雕伥 `trap_222_rgdysm`、便符 `enemy_2101_dyspll`）不吃全体类词条。
-
-| 触发条件 | 效果 |
-|---|---|
-| 各难度 | `enemyAttrMultipliers`（16 项，下标=难度 0~15）按层数复利，同 rogue_4（layer_1~layer_7） |
-| 难度 0 / 1 | `in_game_buff_final_mul.enemy_max_hp/enemy_atk` 各 ×0.8 / ×0.9 |
-| 难度 ≥ 4 | 全体（除豁免）`enemy_max_hp` ×1.4；便符单独 ×1.5 |
-| 难度 ≥ 5 | `relic_rune_mul.enemy_damage_resistance` 0.1 |
-| 难度 ≥ 8 且 ELITE/BOSS | `in_game_buff_final_mul.enemy_def/enemy_max_hp` 各 ×1.2 |
-| 难度 ≥ 11 | 全体（除豁免）`enemy_atk` ×1.2 |
-| 难度 ≥ 13 且雕伥 | `relic_rune_mul.enemy_max_hp` +0.5（增量） |
-| 难度 ≥ 14 且 BOSS | `relic_rune_mul.enemy_damage_resistance` 0.2 |
-| 难度 ≥ 15 且"瑕"（`trap_226_dychss`） | **空实现**（if 块体只有注释，词条未生效） |
-
-> ⚠️ 表中"增量"与"倍率"混用源自槽位语义不同：`relic_rune_mul` 系组内是 `+` 基数 1（填 0.2 表示 +20%），`in_game_buff_final_mul` 的 enemy 系是 `*`（填 1.2 表示 ×1.2）。在 `analyzeRogueDifficulty` 里新增词条时先确认目标槽位的 operator（见 [02-buff-context-and-formulas.md](./02-buff-context-and-formulas.md)），填错不报错只算错。
-
-### 5.4 新主题扩展位置
-
-新主题（如 rogue_6）在本篇职责范围内需要动的点：`analyzeRogueDifficulty` 新增 `if (rogueInput.topic === "rogue_6")` 块（含该主题的 `enemyAttrMultipliers` 与 `layerToZoneMap`）、`ALL_TOPIC_TECHTREE_BUFF` 加档位表、`TopicSpecSelector` 的 switch 加 case 与新 `Rogue6Selector` 组件、`TopicSpecTrigger` 的 `triggerConfigs` 与 `allowedRogueKeys`、`CalcCenter` 的 `topicSpecItems` 组装分支与 localStorage 保存分支、store 的 `rogueInput` 字段与 spec items 数组。完整的跨模块清单（关卡导航、boss 关数量表等）见 [new-topic-checklist.md](./new-topic-checklist.md)。
+接入新主题要改的位置见 [new-topic-checklist.md](new-topic-checklist.md)。
 
 ## 6. 已知笔误与缺陷（指针）
 
@@ -233,9 +256,7 @@ sources:
 
 - 岁时"寅诗"档 0 的黑板 key 残缺（`enemy_damage_`，应为 `extra_damage`）——`WRATH_CONFIG` 内，当前该条 `disabled: true` 暂无实际影响；
 - 怪葫芦"24源石锭"选项的 `key` 写成 `1.2`（应为 `24`）——`EnemySpecConfigs` 内，选中该档时加成按 1.2 源石锭计算；
-- 岁时"申铸"档 0 的第一条 buff 同时含 `atk` 与 `max_hp` 词条，与第二条 buff 的 `max_hp` 重复计入（难度 < 6 时生命加成 ×1.21 而非 ×1.1）；
-- 似兽"起飞"防御词条只进面板不进计算（见 3.2 节警示块）；
-- 通宝层数与 topicSpecItems 同步的 TODO（见 1.3 节警示块）。
+- 岁时"申铸"档 0 的第一条 buff 同时含 `atk` 与 `max_hp` 词条，与第二条 buff 的 `max_hp` 重复计入（难度 < 6 时生命加成 ×1.21 而非 ×1.1）。
 
 ## 7. 维护时机表：上游什么变化 → 改哪个配置
 
@@ -245,9 +266,10 @@ sources:
 | 岁时数值调整 / 新增岁时 | `use-rogue5-topic-spec-items.ts` 的 `WRATH_CONFIG`（新名字还要进 `WRATH_ORDER`） | 同上；实现新效果时把 `disabled` 改 `false` 并补黑板 |
 | 新通宝上架 | 通常零改动（自动派生 + 自动 disabled 判定） | 置灰的通宝按 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md) 注册独立黑板或同步白名单 |
 | 新 boss / boss 机制调整 | `EnemySpecSelector.tsx` 的 `EnemySpecConfigs` 加条目（bbKey 严格照 3.2 节语义表）；需要按难度强制默认值时加 `enemySlice.setEnemyData` 规则 | 多个敌人共用同一机制时仿照 `sharedConfigs` 批量生成 |
-| 难度词条调整 / 每层数值调整 | `analyzeRogueDifficulty` 对应主题分支与 `enemyAttrMultipliers` | 数组下标即难度，档位数变化时注意长度 |
-| 科技树数值调整 | `utils.ts` 的 `ALL_TOPIC_TECHTREE_BUFF` | label 必须与 UI 提供的 tech 值字符串可 parseFloat 对上 |
-| 难度档位结构变化（档位数、阈值） | 第 4 节两套映射的全部位置（共五处硬编码） | 阈值不集中，逐处核对 |
-| 新主题上线 | 见 5.4 节 + [new-topic-checklist.md](./new-topic-checklist.md) | |
+| 难度词条、每层数值、科技树调整；难度档数变化 | `topics/rogue_N.ts` | 核对步骤见 [11-topic-config.md 第 7 节](11-topic-config.md#7-游戏更新后怎么核对) |
+| 幻觉、回响、坍缩范式等通用面板的机制调整 | `topics/rogue_N.ts` 的 `mechanics` | 手抄，上游变化没有测试报警 |
+| 理想域、零件调整 | `use-rogue6-topic-spec-items.ts` | 手抄；新零件会自动补成禁选的展示项 |
+| 档位阈值变化 | 第 4 节对应的函数 | 年代、岁时的门槛有测试对照解包文案，实托邦与藏品变体没有 |
+| 新主题上线 | 见 [new-topic-checklist.md](./new-topic-checklist.md) | |
 
 改完后的验证手段（debugRelic 日志、`printAdditionContext` 表格、表达式面板逐项展开）见 [07-debugging.md](./07-debugging.md)。

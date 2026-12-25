@@ -1,0 +1,151 @@
+{
+  "银灰三技能打高普尼克": {
+    "operator": {
+      "id": "char_172_svrash",
+      "name": "银灰",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_svrash_3",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [],
+    "difficulty": null
+  },
+  "维什戴尔三技能打高普尼克，概率全不成": {
+    "operator": {
+      "id": "char_1035_wisdel",
+      "name": "维什戴尔",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_wisdel_3",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [],
+    "difficulty": null,
+    "dice": "fail"
+  },
+  "银灰三技能打高普尼克，混带六件写法不同的藏品": {
+    "operator": {
+      "id": "char_172_svrash",
+      "name": "银灰",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_svrash_3",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [
+      "rogue_4_relic_legacy_13_c",
+      "rogue_4_relic_legacy_159",
+      "rogue_4_relic_legacy_1",
+      "rogue_4_relic_legacy_142",
+      "rogue_4_relic_fight_20",
+      "rogue_4_relic_legacy_171"
+    ],
+    "relicLayers": {
+      "rogue_4_relic_legacy_159": 4
+    },
+    "difficulty": null
+  },
+  "麒麟R夜刀一技能打高普尼克": {
+    "operator": {
+      "id": "char_1029_yato2",
+      "name": "麒麟R夜刀",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_yato2_1",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [],
+    "difficulty": null
+  },
+  "维娜·维多利亚三技能打高普尼克": {
+    "operator": {
+      "id": "char_1019_siege2",
+      "name": "维娜·维多利亚",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_siege2_3",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [],
+    "difficulty": null
+  },
+  "电弧二技能打高普尼克": {
+    "operator": {
+      "id": "char_4195_radian",
+      "name": "电弧",
+      "phase": 2,
+      "level": 90,
+      "skillId": "skchr_radian_2",
+      "skillLevel": 10,
+      "potential": 5,
+      "module": null,
+      "blocking": false
+    },
+    "stage": {
+      "topic": "rogue_4",
+      "id": "ro4_n_4_6"
+    },
+    "enemy": {
+      "id": "enemy_2002_bearmi",
+      "level": 1
+    },
+    "relics": [],
+    "difficulty": null
+  }
+}

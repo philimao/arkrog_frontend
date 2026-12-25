@@ -1,0 +1,300 @@
+import type {
+  CharData,
+  EnemyData,
+  EnemyInput,
+  LevelData,
+  RelicDataExt,
+  RelicWrapper,
+  SkillData,
+  StageData,
+} from "~/types/gameData";
+import type { CharInput, RogueInput } from "~/stores/damageCalculator/calcTypes";
+import { CalculatorHelper, type BuffContext } from "../../calculator";
+import type { BaseNode, ExpressionGroupNode } from "../../calculator/ast";
+import type { EnemySpec } from "../../EnemySection/EnemySpecSelector";
+import type { ITopicSpecItem } from "../../TopicSpecSection/TopicSpecSelector";
+import {
+  ENGINE_API_VERSION,
+  type EngineInput,
+  type EngineModifiers,
+  type EngineNotice,
+  type EngineTokenInput,
+} from "../../engine-api/types";
+import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
+import { dropSpEffects, filterRelics, filterStageRunes, type EffectContext } from "./effects";
+import { resolveOperatorData, toBlackboard } from "./operator-data";
+import { asTokenRelic, pickTokenFrame } from "./tokens";
+
+/**
+ * 计算器状态 → 引擎输入。唯一允许接触 `BuffContext` 的地方。
+ *
+ * 不用 store 里现成的 `globalAnalysisResult`：它经过 `CalculatorHelper.analyzeChar`，
+ * 那里会调用干员脚本的 `applyTalent`，把脚本里写死的天赋写进乘区。
+ * 这里从空的上下文开始，只走藏品、难度、主题机制、关卡词条、敌人词条这几段；
+ * 信赖、潜能、模组白值、天赋、技能都直接按解包数据算。
+ */
+export interface AdapterState {
+  /** `char_xxx`。`charData` 里没有这个字段，用 `findCharId` 从干员表反查 */
+  charId: string;
+  charInput: CharInput;
+  charData: CharData;
+  enemyData: EnemyData;
+  /** store 里的 `enemyBase`（木桩的数值也在这里） */
+  enemyBase: EnemyInput;
+  stageData: StageData;
+  levelData: LevelData;
+  rogueInput: RogueInput;
+  enemySpec?: EnemySpec;
+  /** 选中并且生效的藏品，与 `CalcCenter` 的 `selectedRelics` 相同 */
+  relics: (RelicDataExt & RelicWrapper)[];
+  /** 选中并且生效的主题机制，与 `CalcCenter` 的 `topicSpecItems` 相同 */
+  topicSpecItems: ITopicSpecItem[];
+  dataVersion: string;
+  /** 召唤物和它们的技能（store 里的 `token_table`、`skill_table`）。老版本的后端没有 `token_table`，这时引擎报未支持 */
+  tokenTable?: Record<string, CharData>;
+  skillTable?: Record<string, SkillData>;
+  /** 要带哪几种召唤物的数据：引擎清单里这名干员的 `tokenIds` */
+  tokenIds: string[];
+  /** 场景选项的值，原样写进输入。界面按清单算好（`engine-client/scenario.ts` 的 `resolveScenario`） */
+  scenario: EngineInput["scenario"];
+  sim?: Partial<EngineInput["sim"]>;
+}
+
+export const DEFAULT_SIM: EngineInput["sim"] = { maxFrames: 15000, deployFrame: 60 };
+
+/** 按名字在干员表里找 `char_xxx`。表里还有同名的装置（Mon3tr 有一个 `trap_624_xb2mtr`），跳过 */
+export function findCharId(characterTable: Record<string, CharData>, charData: CharData): string | undefined {
+  return Object.keys(characterTable).find((id) => id.startsWith("char_") && characterTable[id].name === charData.name);
+}
+
+/** 组里除「基数」以外的各项 */
+const contributions = (node: ExpressionGroupNode): number[] =>
+  node.children.filter((child: BaseNode) => child.tooltip !== "基数").map((child: BaseNode) => child.calculate());
+
+const sum = (values: number[]): number => values.reduce((a, b) => a + b, 0);
+
+/** 已经接好的敌人词条槽位，与 `CalculatorHelper.analyzeEnemySpec` 的 switch 对应 */
+const ENEMY_SPEC_KEYS = [
+  "enemy_damage_resistance",
+  "in_game_buff_final_add.enemy_def",
+  "in_game_buff_final_mul.enemy_atk",
+  "in_game_buff_final_mul.enemy_max_hp",
+];
+
+/** 乘区里我方的部分 → 引擎的格式。干员和召唤物共用 */
+function toModifiers(context: BuffContext): EngineModifiers {
+  const { relic_rune_add: outerAdd, relic_rune_mul: outerMul, stage_rune_mul: stageMul } = context;
+  const { in_game_buff_add: inAdd, in_game_buff_mul: inMul, global_buff_stack: stack } = context;
+  const damageScale = stack.damage_scale.calculate();
+  return {
+    outer: {
+      // 关卡词条是直接倍率，逐条乘；藏品和局外成长是增量，彼此相加
+      runeMul: {
+        atk: contributions(stageMul.atk),
+        def: contributions(stageMul.def),
+        maxHp: contributions(stageMul.max_hp),
+      },
+      add: { atk: outerAdd.atk.calculate(), def: outerAdd.def.calculate(), maxHp: outerAdd.max_hp.calculate() },
+      mul: {
+        atk: sum(contributions(outerMul.atk)),
+        def: sum(contributions(outerMul.def)),
+        maxHp: sum(contributions(outerMul.max_hp)),
+      },
+    },
+    atkAdd: inAdd.atk.calculate(),
+    atkMul: contributions(inMul.atk).reduce((a, b) => a + b, 0),
+    atkFinalAdd: context.in_game_buff_final_add.atk.calculate(),
+    atkFinalMul: context.in_game_buff_final_mul.atk.calculate(),
+    defAdd: inAdd.def.calculate(),
+    defMul: contributions(inMul.def).reduce((a, b) => a + b, 0),
+    maxHpMul: contributions(inMul.max_hp).reduce((a, b) => a + b, 0),
+    attackSpeedAdd: inAdd.attack_speed.calculate(),
+    spRecoveryPerSecAdd: inAdd.sp_recovery_per_sec.calculate(),
+    damageScale: {
+      phy: damageScale * stack.damage_scale_phy.calculate(),
+      mag: damageScale * stack.damage_scale_mag.calculate(),
+      pure: damageScale * stack.damage_scale_pure.calculate(),
+    },
+  };
+}
+
+export function buildEngineInput(state: AdapterState): EngineInput {
+  const { charInput, charData, enemyData, stageData, levelData, rogueInput, enemySpec } = state;
+  const unsupported: EngineNotice[] = [];
+  const ignored: EngineNotice[] = [];
+  const assumptions: EngineNotice[] = [];
+  const collect = <T>(r: { used: T[]; unsupported: EngineNotice[]; ignored: EngineNotice[]; assumptions?: EngineNotice[] }): T[] => {
+    unsupported.push(...r.unsupported);
+    ignored.push(...r.ignored);
+    assumptions.push(...(r.assumptions ?? []));
+    return r.used;
+  };
+
+  /* ---------- 藏品、难度、主题机制、词条 → 乘区（不含干员脚本） ---------- */
+  const effectContext: EffectContext = { charData, charInput, enemyData, stageData, relics: state.relics };
+  const allTopicItems = state.topicSpecItems as unknown as EffectContext["relics"];
+  const filteredRelics = filterRelics("relic", state.relics, effectContext);
+  const filteredTopicItems = filterRelics("topic", allTopicItems, effectContext);
+  const relics = collect(filteredRelics);
+  const topicItems = collect(filteredTopicItems);
+  const runes = collect(filterStageRunes(levelData.runes ?? [], stageData.difficulty, state.charId));
+  for (const spec of enemySpec?.value ?? [])
+    for (const { bbKey } of spec.blackboard)
+      if (!ENEMY_SPEC_KEYS.includes(bbKey))
+        unsupported.push({ scope: "enemySpec", id: `${spec.label}.${bbKey}`, message: "敌人词条的这一项没有算进结果" });
+
+  /** 一个我方单位得到的全部加成。召唤物也走这一遍，只是换成它自己的 `charData`、`charInput` */
+  const contextFor = (unit: Pick<EffectContext, "charData" | "charInput" | "relics"> & { topicItems: EffectContext["relics"] }): BuffContext => {
+    let result = CalculatorHelper.analyzeRelics({ ...unit, allRelics: state.relics, enemyData, stageData });
+    result = CalculatorHelper.analyzeRogueDifficulty({ rogueInput, enemyData }, result);
+    result = CalculatorHelper.analyzeTopicSpec(
+      { topicSpecItems: unit.topicItems as unknown as ITopicSpecItem[], enemyData, charData: unit.charData, charInput: unit.charInput, stageData },
+      result,
+    );
+    return CalculatorHelper.analyzeEnemySpec({ enemySpec, enemyData, stageData, levelData: { ...levelData, runes } }, result);
+  };
+  const context = contextFor({ charData, charInput, relics, topicItems });
+
+  /* ---------- 白值：基础 + 信赖 + 潜能 + 模组。局外加成另放在 modifiers.outer 里 ---------- */
+  const frame = charInput.phase.attributesKeyFrames[charInput.frameIndex];
+  const favor = charData.favorKeyFrames[charData.favorKeyFrames.length - 1].data;
+  const { relic_rune_add: outerAdd } = context;
+  const base = {
+    atk: frame.data.atk + favor.atk,
+    def: frame.data.def + favor.def,
+    maxHp: frame.data.maxHp + favor.maxHp,
+    baseAttackTime: frame.data.baseAttackTime,
+    attackSpeed: frame.data.attackSpeed + favor.attackSpeed + outerAdd.attack_speed.calculate(),
+    spRecoveryPerSec: frame.data.spRecoveryPerSec,
+    blockCnt: frame.data.blockCnt,
+  };
+  for (const rank of charData.potentialRanks.slice(0, charInput.potential)) {
+    for (const { attributeType, formulaItem, value } of rank.buff?.attributes.attributeModifiers ?? []) {
+      if (formulaItem !== "ADDITION") {
+        unsupported.push({ scope: "operator", id: `潜能.${attributeType}`, message: `潜能的计算方式 ${formulaItem} 没有实现` });
+        continue;
+      }
+      if (attributeType === "ATK") base.atk += value;
+      else if (attributeType === "DEF") base.def += value;
+      else if (attributeType === "MAX_HP") base.maxHp += value;
+      else if (attributeType === "ATTACK_SPEED") base.attackSpeed += value;
+      else if (!["COST", "RESPAWN_TIME", "MAGIC_RESISTANCE"].includes(attributeType))
+        unsupported.push({ scope: "operator", id: `潜能.${attributeType}`, message: "潜能的这一项没有算进结果" });
+    }
+  }
+  const { uniEquip } = charInput;
+  for (const { key, value } of uniEquip?.attributeBlackboard ?? []) {
+    if (key === "atk") base.atk += value;
+    else if (key === "def") base.def += value;
+    else if (key === "max_hp") base.maxHp += value;
+    else if (key === "attack_speed") base.attackSpeed += value;
+    else if (key === "block_cnt") base.blockCnt += value;
+    else if (!["magic_resistance", "cost", "respawn_time"].includes(key))
+      unsupported.push({ scope: "equip", id: `${charInput.uniEquipId}.${key}`, message: "模组的这项属性没有算进结果" });
+  }
+
+  const { trait, talents, unsupported: dataUnsupported } = resolveOperatorData(charData, uniEquip, {
+    phase: charInput.phaseLevel,
+    level: frame.level,
+    potential: charInput.potential,
+  });
+  unsupported.push(...dataUnsupported);
+
+  /* ---------- 召唤物：清单里写明要带的几种 ---------- */
+  const hasConditionOn = state.relics.some((relic) =>
+    relic.buffs.some((buff) => getRelicCondition({ buffs: [buff] }) && isRelicConditionMet(buff, relic)),
+  );
+  const tokens: Record<string, EngineTokenInput> = {};
+  for (const id of state.tokenIds) {
+    const tokenData = state.tokenTable?.[id];
+    const tokenFrame = tokenData && pickTokenFrame(tokenData, charInput.phaseLevel, charInput.frameIndex);
+    // 没有数据的不写，引擎看到缺了会报
+    if (!tokenData || !tokenFrame) continue;
+    if (uniEquip?.tokenAttributeBlackboard?.[id]?.length)
+      unsupported.push({ scope: "equip", id: `${charInput.uniEquipId}.${id}`, message: "模组对召唤物的加成没有算进结果" });
+    // 手填的加成、伺烛客之类是给干员本人的
+    const tokenInput: CharInput = {
+      ...charInput,
+      attributeModifier: { atkOutPercent: 0, atkInPercent: 0, atkFinal: 0, atkSpd: 0 },
+      candleHolder: false,
+      dygmnyTile: false,
+      charSpec: [],
+    };
+    const tokenContext: EffectContext = { charData: tokenData, charInput: tokenInput, enemyData, stageData, relics: state.relics };
+    const gains = contextFor({
+      charData: tokenData,
+      charInput: tokenInput,
+      relics: filterRelics("relic", dropSpEffects(state.relics, filteredRelics.withoutSp).map(asTokenRelic), tokenContext).used,
+      topicItems: filterRelics("topic", dropSpEffects(allTopicItems, filteredTopicItems.withoutSp).map(asTokenRelic), tokenContext).used,
+    });
+    const skillId = tokenData.skills?.[0]?.skillId;
+    const levels = skillId ? state.skillTable?.[skillId]?.levels : undefined;
+    const level = levels?.[Math.min(charInput.skillLevel, levels.length - 1)];
+    tokens[id] = {
+      name: tokenData.name,
+      base: {
+        atk: tokenFrame.atk,
+        baseAttackTime: tokenFrame.baseAttackTime,
+        attackSpeed: tokenFrame.attackSpeed + gains.relic_rune_add.attack_speed.calculate(),
+        spRecoveryPerSec: tokenFrame.spRecoveryPerSec,
+      },
+      maxDeployCount: tokenFrame.maxDeployCount,
+      modifiers: toModifiers(gains),
+      skill: skillId && level ? { id: skillId, spCost: level.spData.spCost, initSp: level.spData.initSp, blackboard: toBlackboard(level.blackboard) } : null,
+    };
+    if (state.relics.length > 0 || state.topicSpecItems.length > 0)
+      assumptions.push({
+        scope: "operator",
+        id: "tokenRelics",
+        message: `藏品给${tokenData.name}的加成：不限职业的算，写明职业、部署位的不算，写明给召唤物的算。没有逐件核对，个别藏品可能有出入${hasConditionOn ? "。要勾选条件的加成只给干员本人" : ""}`,
+      });
+  }
+
+  /* ---------- 敌人最终面板 ---------- */
+  const enemy = CalculatorHelper.calculateEnemyAttr({ enemyBase: state.enemyBase, context });
+
+  const { skill } = charInput;
+
+  // 藏品、词条一共加的攻速。干员自己加的攻速不在这两项里
+  const speedAdd = outerAdd.attack_speed.calculate() + context.in_game_buff_add.attack_speed.calculate();
+  return {
+    schemaVersion: ENGINE_API_VERSION,
+    dataVersion: state.dataVersion,
+    sim: { ...DEFAULT_SIM, ...state.sim },
+    operator: {
+      id: state.charId,
+      phase: charInput.phaseLevel,
+      level: frame.level,
+      base,
+      trait,
+      talents,
+      skill: {
+        id: charInput.skillKey,
+        spType: String(skill.spData.spType),
+        spCost: skill.spData.spCost,
+        initSp: skill.spData.initSp,
+        spIncrement: skill.spData.increment,
+        maxCharge: skill.spData.maxChargeTime,
+        durationSec: skill.duration,
+        durationType: String(skill.durationType),
+        blackboard: toBlackboard(skill.blackboard),
+      },
+      equip: uniEquip ? { id: charInput.uniEquipId, level: uniEquip.equipLevel } : null,
+      charSpecs: charInput.charSpec.filter((spec) => spec.active).map(({ label, key }) => ({ label, key })),
+      ...(Object.keys(tokens).length > 0 ? { tokens } : {}),
+    },
+    modifiers: { ...toModifiers(context), relicAttackSpeedAdd: speedAdd },
+    enemy: {
+      id: enemy.id,
+      def: enemy.attributes.def,
+      magicResistance: enemy.attributes.magicResistance,
+      damageReduction: enemy.attributes.damageResistance ?? 0,
+      levelType: enemy.levelType,
+      stunImmune: !!enemy.attributes.stunImmune,
+      // 敌人是木桩时 enemyData 为空（或还是上一个敌人的），按地面单位算
+      flying: !!enemyData && state.enemyBase.id === enemyData.id && enemyData.motion?.m_value === "FLY",
+    },
+    scenario: { ...state.scenario },
+    notices: { unsupported, ignored, assumptions },
+  };
+}

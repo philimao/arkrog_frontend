@@ -1,5 +1,7 @@
 import type { RogueKey, RelicData, ItemData, RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { layerValueStrs } from "~/modules/Tool/DamageCalculator/utils";
+import { withAssignedBuffs } from "~/modules/Tool/DamageCalculator/relics/assigned-buffs";
+import { getRelicCondition } from "~/modules/Tool/DamageCalculator/relics/conditions";
 
 /** 获取藏品列表 */
 
@@ -13,10 +15,10 @@ export function getRelicsData(
     if (item.type === "RELIC") {
       const relicData = relics[rogueKey][itemId];
       if (relicData) {
-        relicsData[itemId] = {
+        relicsData[itemId] = withAssignedBuffs({
           ...item,
           ...relicData,
-        };
+        });
       }
     }
   }
@@ -41,7 +43,31 @@ export function relicHasLayer(relicDataExt: RelicDataExt): boolean {
   );
 }
 
-const zeroInitLayerRelicNames = ["家常小炒"];
+// 层数从 0 起算的藏品：层数表示「已经叠了几层」，没叠时就是基础效果
+const zeroInitLayerRelicNames = ["家常小炒", "乌萨斯弯刀（重铸）"];
+
+// 初始就是满层的效果（按 buff 的 valueStr）：战斗里自己叠上去的，默认按叠满算，用户可以改小。
+// 取的是这条效果自己的上限：久居之手带着锈刃-久居时能多叠，初始仍按单独带时的算
+const fullInitLayerValueStrs = [
+  "rogue_2_atk_up_on_output_damage[stack]", // 轰鸣之手、碎靶之手
+  "rogue_6_caster_attack", // 断杖-新典训
+  "rogue_6_pioneer_skill", // 钝爪-新典训
+  "rogue_4_pioneer_hand[skill]", // 掠食之手
+  "rogue_4_special_hand[time]", // 久居之手
+  // 这三件多半叠不满，卡片上有说明（relics/notes.ts 的 FULL_LAYER_NOTES）
+  "rogue_5_attack_speed_up_not_in_skill", // 鸣脊兽
+  "rogue_5_attribute_up_when_take_damage", // 老磨盘
+  "atk_up_on_skill_start[stacked]", // 《拳经三问》
+];
+
+/** 藏品刚加载时的层数 */
+function initialLayer(relicDataExt: RelicDataExt): number {
+  if (zeroInitLayerRelicNames.includes(relicDataExt.name)) return 0;
+  const full = relicDataExt.buffs.find((buff) =>
+    buff.blackboard.some((bb) => bb.key === "key" && fullInitLayerValueStrs.includes(bb.valueStr!)),
+  );
+  return full?.blackboard.find((bb) => bb.key === "max_stack_cnt")?.value ?? 1;
+}
 
 /**
  * 计算藏品相关属性
@@ -50,6 +76,7 @@ const zeroInitLayerRelicNames = ["家常小炒"];
  */
 export function wrapRelicData(relicDataExt: RelicDataExt): RelicWrapper {
   const hasLayer = relicHasLayer(relicDataExt);
+  const condition = getRelicCondition(relicDataExt);
   return {
     id: relicDataExt.id,
     name: relicDataExt.name,
@@ -58,7 +85,8 @@ export function wrapRelicData(relicDataExt: RelicDataExt): RelicWrapper {
     userActive: true,
     isFavorite: false,
     hasLayer: hasLayer,
-    layer: zeroInitLayerRelicNames.includes(relicDataExt.name) ? 0 : 1,
+    layer: initialLayer(relicDataExt),
+    ...(condition ? { conditionOn: condition.defaultOn } : {}),
     pinyin: relicDataExt.pinyin.replace(/_/g, ""),
     initials: relicDataExt.pinyin
       .split("_")

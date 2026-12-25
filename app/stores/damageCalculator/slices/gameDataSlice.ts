@@ -139,6 +139,8 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         state.levels = levels;
         state.enemyData = enemyData as never;
         state.enemyBase = enemyBase;
+        // 通用面板选中的主题机制属于上一个主题，切换时清掉
+        state.topicSpecItems = [];
 
         // 设置主题特定属性（同上：默认值需在收窄分支内重新索引）
         if (rogueTopic === RogueTopic.ROGUE_4) {

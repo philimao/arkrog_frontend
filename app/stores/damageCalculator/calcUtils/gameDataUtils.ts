@@ -206,7 +206,7 @@ export async function handleUpdateStageId(state: {
     if (state.levels[stageId]) levelData = state.levels[stageId];
     else {
       // 加载并设置缓存
-      levelData = await loadLevelData(stageData.levelId);
+      levelData = await loadLevelData(getStageFinalLevelId(stageData));
       levels[stageId] = levelData;
     }
     const stageWithBoatIds = [
@@ -241,6 +241,18 @@ export async function handleUpdateStageId(state: {
     enemyData: undefined,
     enemyBase: dummy,
   };
+}
+
+/**
+ * 关卡实际使用的关卡文件。
+ *
+ * 游戏在 `levelReplaceIds` 不为空时用它的最后一项，
+ * 而不是 `levelId`：rogue_4、rogue_5 的大部分关卡在内容拓展后换成了新文件，新文件里多出了拓展加入的敌人
+ * （迷珍飞械、“窗”、“门”、终曲合声、小八界等），个别敌人的等级也不同。按 `levelId` 读会漏掉它们。
+ */
+export function getStageFinalLevelId(stageData: Pick<StageData, "levelId" | "levelReplaceIds">): string {
+  const replaceIds = stageData.levelReplaceIds;
+  return replaceIds && replaceIds.length > 0 ? replaceIds[replaceIds.length - 1] : stageData.levelId;
 }
 
 /** 加载关卡详细解包数据 */

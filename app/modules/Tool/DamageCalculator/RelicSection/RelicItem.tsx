@@ -3,8 +3,13 @@ import { styled } from "styled-components";
 import { assetsHost } from "~/utils/tools";
 import type { RelicWrapper } from "~/types/gameData";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { useState } from "react";
 import { Tooltip } from "@heroui/react";
+import { manualRangeText } from "../manual-input";
+import { relicLayerLimit } from "../relics/layer-limit";
+import { useDraftText } from "../use-draft-text";
+import { getRelicNotes } from "../relics/notes";
+import RelicConditionCheckbox from "./RelicConditionCheckbox";
+import { useSelectedRelics } from "./use-selected-relics";
 
 const StyledRelicItem = styled.div<{
   $editable: boolean;
@@ -88,10 +93,27 @@ export default function RelicItem({
 }) {
   const { updateRelic, setRelicLayer, toggleRelicSelection } = useDamageCalculatorStore();
 
-  const [layer, setLayer] = useState<string>(relicWrapper.layer.toString());
+  const layer = useDraftText(relicWrapper.layer, (text) => setRelicLayer(relicWrapper.id, text));
+
+  const relicData = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic][relicWrapper.id]);
+  const relic = { ...relicData, ...relicWrapper };
+  const notes = getRelicNotes(relic, useSelectedRelics());
 
   return (
-    <Tooltip delay={500} closeDelay={150} content={relicWrapper.usage || "无"}>
+    <Tooltip
+      delay={500}
+      closeDelay={150}
+      content={
+        <div>
+          <div>{relicWrapper.usage || "无"}</div>
+          {notes.map((note) => (
+            <div key={note} className="text-ak-blue">
+              {note}
+            </div>
+          ))}
+        </div>
+      }
+    >
       <StyledRelicItem
         onClick={() => updateRelic(relicWrapper.id, "userActive", !relicWrapper.userActive)}
         $userActive={relicWrapper.userActive}
@@ -120,16 +142,16 @@ export default function RelicItem({
           <StyledLayerWrapper>
             <input
               type="text"
-              value={layer}
-              onChange={(evt) => setLayer(evt.target.value)}
+              title={manualRangeText(relicLayerLimit(relic))}
+              value={layer.text}
+              onChange={(evt) => layer.setText(evt.target.value)}
               onClick={(evt) => evt.stopPropagation()}
               onKeyDown={(evt) => evt.key === "Enter" && evt.currentTarget.blur()}
-              onBlur={() => {
-                setLayer(setRelicLayer(relicWrapper.id, layer));
-              }}
+              onBlur={layer.commit}
             />
           </StyledLayerWrapper>
         )}
+        <RelicConditionCheckbox relic={relic} />
       </StyledRelicItem>
     </Tooltip>
   );

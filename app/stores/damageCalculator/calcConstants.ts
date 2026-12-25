@@ -11,7 +11,7 @@ import {
   type StageOfRogue,
   type ZoneOfRogue,
 } from "~/types/gameData";
-import type { CharInput, RogueInput, SlicedCalcRelicState } from "./calcTypes";
+import type { CharInput, SlicedCalcRelicState } from "./calcTypes";
 import type {
   DCalculatorState,
   SlicedCalcEnemyState,
@@ -67,11 +67,12 @@ export const dummy: EnemyInput = {
 export const initialCalcGameDataState: SlicedCalcGameDataState = {
   rogueInput: {
     topic: RogueTopic.ROGUE_6,
+    // 默认取最高难度与点满的局外成长，与其它主题一致
     [RogueTopic.ROGUE_1]: {
       zone: "zone_1",
       layer: "layer_1",
-      difficulty: 0,
-      tech: "1",
+      difficulty: 15,
+      tech: "1.1",
       relics: [] as string[],
       stage: "",
       enemyName: "",
@@ -79,8 +80,8 @@ export const initialCalcGameDataState: SlicedCalcGameDataState = {
     [RogueTopic.ROGUE_2]: {
       zone: "zone_1",
       layer: "layer_1",
-      difficulty: 0,
-      tech: "1",
+      difficulty: 18,
+      tech: "1.3",
       relics: [] as string[],
       stage: "",
       enemyName: "",
@@ -88,8 +89,8 @@ export const initialCalcGameDataState: SlicedCalcGameDataState = {
     [RogueTopic.ROGUE_3]: {
       zone: "zone_1",
       layer: "layer_1",
-      difficulty: 0,
-      tech: "1",
+      difficulty: 15,
+      tech: "1.2",
       relics: [] as string[],
       stage: "",
       enemyName: "",
@@ -107,8 +108,9 @@ export const initialCalcGameDataState: SlicedCalcGameDataState = {
     [RogueTopic.ROGUE_5]: {
       zone: "zone_5",
       layer: "layer_5",
-      difficulty: 15,
-      tech: "1.2",
+      // 界园【内容拓展·Ⅱ】后的最高难度与局外成长档位
+      difficulty: 18,
+      tech: "1.26",
       relics: [] as string[],
       stage: "",
       enemyName: "",
@@ -151,6 +153,9 @@ export const initialCalculatorState: SlicedCalculatorState = {
   relicAnalysisResult: CalculatorHelper.createAdditionContext(),
   globalAnalysisResult: CalculatorHelper.createAdditionContext(),
   calcOutput: CalculatorHelper.createCalculatorOutput(),
+  engineState: { status: "waiting", result: null, error: null },
+  engineScenario: {},
+  engineCatalog: null,
 };
 
 export const intialCalcCharState: SlicedCalcCharState = {

@@ -7,7 +7,8 @@ import TopicSelector from "~/modules/Tool/DamageCalculator/EnemySection/TopicSel
 import OperatorSelector from "~/modules/Tool/DamageCalculator/OperatorSection/OperatorSelector";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import FooterPanel from "~/modules/Tool/DamageCalculator/RelicSection/FooterPanel";
-import { ResultDisplay } from "~/modules/Tool/DamageCalculator/OperatorSection/ResultDisplay";
+import { FormulaResult } from "~/modules/Tool/DamageCalculator/OperatorSection/FormulaResult";
+import { EngineResultDisplay } from "~/modules/Tool/DamageCalculator/OperatorSection/EngineResultDisplay";
 import EnemySelector from "~/modules/Tool/DamageCalculator/EnemySection/EnemySelector";
 import TopicSpecSelector from "./DamageCalculator/TopicSpecSection/TopicSpecSelector";
 import CalcCenter from "./DamageCalculator/calculator/CalcCenter";
@@ -42,7 +43,8 @@ function ToolIndex() {
       {activeCharName && (
         <>
           <OperatorDisplay />
-          <ResultDisplay />
+          <EngineResultDisplay />
+          <FormulaResult />
           <div className="text-xs mt-2 mb-4">
             伤害计算器仍在内测快速迭代阶段，可能出现错误，请结合伤害加成面板进行数据验证
           </div>

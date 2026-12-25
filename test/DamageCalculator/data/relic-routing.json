@@ -1,0 +1,4582 @@
+{
+ "_source": "从解包 roguelike_topic_table.json 的 details.<主题>.items / relics 截取（上游 ArknightsGameData c9e02612f，80.2.0）。只保留测试用到的字段。",
+ "relics": {
+  "rogue_1_relic_c02": {
+   "id": "rogue_1_relic_c02",
+   "topic": "rogue_1",
+   "name": "维多利亚王冠",
+   "usage": "所有敌方单位的攻击力、防御力、生命+30%，且所有领袖单位还会攻击力、防御力+15%，生命+30%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_def_down"
+      },
+      {
+       "key": "def",
+       "value": 1.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_max_hp_down"
+      },
+      {
+       "key": "max_hp",
+       "value": 1.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.15,
+       "valueStr": null
+      },
+      {
+       "key": "selector.boss_option",
+       "value": 0,
+       "valueStr": "boss"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_def_down"
+      },
+      {
+       "key": "def",
+       "value": 1.15,
+       "valueStr": null
+      },
+      {
+       "key": "selector.boss_option",
+       "value": 0,
+       "valueStr": "boss"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_max_hp_down"
+      },
+      {
+       "key": "max_hp",
+       "value": 1.3,
+       "valueStr": null
+      },
+      {
+       "key": "selector.boss_option",
+       "value": 0,
+       "valueStr": "boss"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_c07": {
+   "id": "rogue_1_relic_c07",
+   "topic": "rogue_1",
+   "name": "乌萨斯弯刀（重铸）",
+   "usage": "所有敌方单位的攻击力、防御力、生命+35%，每进入新的一层额外+10%，完成紧急作战时-5%（最低35%）",
+   "buffs": [
+    {
+     "key": "global_buff_layer",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_1_encore_relic_c01"
+      },
+      {
+       "key": "atk",
+       "value": 1.35,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 1.35,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1.35,
+       "valueStr": null
+      },
+      {
+       "key": "atk_extra",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_extra",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "def_extra",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 99,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "layer_zone_in_up_elite_down",
+     "blackboard": [
+      {
+       "key": "init",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max",
+       "value": 6,
+       "valueStr": null
+      },
+      {
+       "key": "up_layer",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "down_layer",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_c08": {
+   "id": "rogue_1_relic_c08",
+   "topic": "rogue_1",
+   "name": "维多利亚王冠（重铸）",
+   "usage": "所有敌方单位的攻击力、防御力、生命+35%，所有领袖单位还会攻击力、防御力+20%，生命+50%，编入所有职业的干员时领袖加成减半",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.35,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_def_down"
+      },
+      {
+       "key": "def",
+       "value": 1.35,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_max_hp_down"
+      },
+      {
+       "key": "max_hp",
+       "value": 1.35,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "LT"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_max_hp_down"
+      },
+      {
+       "key": "max_hp",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "LT"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_def_down"
+      },
+      {
+       "key": "def",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "LT"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "GE"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_max_hp_down"
+      },
+      {
+       "key": "max_hp",
+       "value": 1.25,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "GE"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_def_down"
+      },
+      {
+       "key": "def",
+       "value": 1.1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_with_condition",
+     "blackboard": [
+      {
+       "key": "compare",
+       "value": 0,
+       "valueStr": "GE"
+      },
+      {
+       "key": "profession",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "BOSS"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p27": {
+   "id": "rogue_1_relic_p27",
+   "topic": "rogue_1",
+   "name": "支柱-次要战场",
+   "usage": "所有【辅助】干员的【召唤物】攻击力+50%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "tokenatkup[support]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "support"
+      },
+      {
+       "key": "atk",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p29": {
+   "id": "rogue_1_relic_p29",
+   "topic": "rogue_1",
+   "name": "支柱-破兵",
+   "usage": "所有【辅助】干员攻击范围内的敌方单位攻击力-15%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "atkdown[support]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "support"
+      },
+      {
+       "key": "atk",
+       "value": -0.15,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n15": {
+   "id": "rogue_1_relic_n15",
+   "topic": "rogue_1",
+   "name": "“噤声”",
+   "usage": "所有我方干员技能未开启时60秒内攻击力逐渐提升至最高+60%，每次技能结束时失去该加成",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_1_attack_up_after_skill"
+      },
+      {
+       "key": "atk",
+       "value": 0.01,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 60,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_155": {
+   "id": "rogue_2_relic_fight_155",
+   "topic": "rogue_2",
+   "name": "断杖-破解",
+   "usage": "场上每有1名【术师】干员，所有敌人的法术抗性-12",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_fight_155"
+      },
+      {
+       "key": "magic_resistance",
+       "value": -12,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "caster"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_book_6": {
+   "id": "rogue_3_relic_book_6",
+   "topic": "rogue_3",
+   "name": "残弩-连珠",
+   "usage": "场上每有一名狙击干员，所有我方单位的攻击速度+12（最多叠加8次）",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_3_relic_book_6"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "sniper"
+      },
+      {
+       "key": "max_valid_stack_cnt",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 12,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_fight_33": {
+   "id": "rogue_3_relic_fight_33",
+   "topic": "rogue_3",
+   "name": "范式中和仪",
+   "usage": "处于【国度】中的敌方单位攻击速度-30",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_3_blackfog[random_tile]"
+      },
+      {
+       "key": "cnt",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": -50,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_3_blackfog[enemy].attack_speed",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_override_blackboard",
+     "blackboard": [
+      {
+       "key": "target",
+       "value": 0,
+       "valueStr": "rogue_3_blackfog[random_tile]"
+      },
+      {
+       "key": "override_key",
+       "value": 0,
+       "valueStr": "rogue_3_blackfog[enemy].attack_speed"
+      },
+      {
+       "key": "value",
+       "value": -30,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p46": {
+   "id": "rogue_1_relic_p46",
+   "topic": "rogue_1",
+   "name": "极速之手",
+   "usage": "【处决者】、【伏击客】和【傀儡师】周围八格内没有我方单位时，攻击速度+100",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "AttackSpeedUp[NoAllyInRange]"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "executor|stalker|dollkeeper"
+      },
+      {
+       "key": "attack_speed",
+       "value": 100,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p47": {
+   "id": "rogue_1_relic_p47",
+   "topic": "rogue_1",
+   "name": "积攒之手",
+   "usage": "【冲锋手】、【尖兵】和【战术家】的部署费用-12，且击败敌人后额外获得6点部署费用",
+   "buffs": [
+    {
+     "key": "char_attribute_add",
+     "blackboard": [
+      {
+       "key": "cost",
+       "value": -12,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|tactician"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "kill_target_to_add_cost"
+      },
+      {
+       "key": "cost",
+       "value": 6,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|tactician"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_131": {
+   "id": "rogue_2_relic_fight_131",
+   "topic": "rogue_2",
+   "name": "刻勋之手",
+   "usage": "【无畏者】【决战者】【武者】每次击败敌人时，上述职业全体干员永久获得1%攻击力、1攻击速度和1%最大生命值（最多可获得99次）",
+   "buffs": [
+    {
+     "key": "layer_after_battle_data",
+     "blackboard": [
+      {
+       "key": "src",
+       "value": 0,
+       "valueStr": "rogue_2_relic_fight_131"
+      },
+      {
+       "key": "max",
+       "value": 99,
+       "valueStr": null
+      },
+      {
+       "key": "suffix",
+       "value": 0,
+       "valueStr": "relic131KillCnt"
+      },
+      {
+       "key": "scale",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_layer",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_fight_131"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "musha|fearless|duelist"
+      },
+      {
+       "key": "sub_profession",
+       "value": 0,
+       "valueStr": "musha|fearless|duelist"
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 99,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.01,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 0.01,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_hand_1": {
+   "id": "rogue_4_relic_hand_1",
+   "topic": "rogue_4",
+   "name": "掠食之手",
+   "usage": "【尖兵】【冲锋手】【战术家】每次开启技能时自身攻击力、防御力+10%（最多叠加10层），拥有钝爪-掠食时，技力恢复+0.5/秒",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_pioneer_hand[skill]"
+      },
+      {
+       "key": "atk",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|tactician"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "reliance_relics",
+       "value": 0,
+       "valueStr": "rogue_4_relic_book_1"
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_pioneer_hand[pair]"
+      },
+      {
+       "key": "sp_recovery_per_sec",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|tactician"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_1": {
+   "id": "rogue_6_relic_hand_1",
+   "topic": "rogue_6",
+   "name": "开拓之手",
+   "usage": "尖兵、冲锋手、策士的部署费用-6，技力需求-50%；拥有钝爪-先机时，开启技能会给其他场上干员回复2点技力",
+   "buffs": [
+    {
+     "key": "char_attribute_add",
+     "blackboard": [
+      {
+       "key": "cost",
+       "value": -6,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|counsellor"
+      }
+     ]
+    },
+    {
+     "key": "char_skill_cost_mul",
+     "blackboard": [
+      {
+       "key": "scale",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|counsellor"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_char_kill_add_sp"
+      },
+      {
+       "key": "sp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "pioneer|charger|counsellor"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_2": {
+   "id": "rogue_6_relic_hand_2",
+   "topic": "rogue_6",
+   "name": "诛戮之手",
+   "usage": "武者、无畏者、术战者对周围四格敌人造成的伤害提升至200%；拥有折戟-避锋时，击倒敌人后下次再部署时间和部署费用-50%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_damage_scale_in_range"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "musha|fearless|artsfghter"
+      },
+      {
+       "key": "damage_scale",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "respawn_time",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "cost_scale",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_3": {
+   "id": "rogue_6_relic_hand_3",
+   "topic": "rogue_6",
+   "name": "坚御之手",
+   "usage": "铁卫、哨戒铁卫、不屈者部署时和技能结束后攻击力和最大生命+100%，加成在60秒内递减；拥有铁卫-轻行时，生命高于50%时阻挡数+3",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_tank_book"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "protector|shotprotector|unyield"
+      },
+      {
+       "key": "duration",
+       "value": 60,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "hp_ratio",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_6_tank_book_block_cnt.block_cnt",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_4": {
+   "id": "rogue_6_relic_hand_4",
+   "topic": "rogue_6",
+   "name": "慑空之手",
+   "usage": "炮手、散射手、裂空炮手开启技能时攻击力+150%，持续5秒；拥有残弩-神准时，每3秒获得3点技力",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_sniper_book"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "aoesniper|reaperrange|skybreaker"
+      },
+      {
+       "key": "sp",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_5": {
+   "id": "rogue_6_relic_hand_5",
+   "topic": "rogue_6",
+   "name": "波纹之手",
+   "usage": "轰击术师、链术师、驭械术师每对一个单位造成伤害就回复2点技力值，拥有断杖-同调时，造成伤害后3秒内攻击力+20%（最高+100%）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_caster_book"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "blastcaster|funnel|chain"
+      },
+      {
+       "key": "sp",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_6": {
+   "id": "rogue_6_relic_hand_6",
+   "topic": "rogue_6",
+   "name": "护愈之手",
+   "usage": "疗养师、行医、护佑者攻击范围内的我方干员免疫异常状态，拥有医者-地缘策略时，溢出的治疗量可以转化成等量的屏障（最大为100%生命上限）",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_medic_book"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "healer|wandermedic|blessing"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_hand_7": {
+   "id": "rogue_6_relic_hand_7",
+   "topic": "rogue_6",
+   "name": "剿袭之手",
+   "usage": "敌人进入秘术师、神射手、猎手的攻击范围内时，受到一次攻击力300%的法术或物理伤害和50%的法术或物理脆弱（持续3秒）",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_special_book_magic"
+      },
+      {
+       "key": "weak[magic][limit]",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "mystic"
+      },
+      {
+       "key": "damage_scale",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "atk_scale",
+       "value": 3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_special_book_physics"
+      },
+      {
+       "key": "weak[phy][limit]",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "longrange|hunter"
+      },
+      {
+       "key": "damage_scale",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "atk_scale",
+       "value": 3,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p18": {
+   "id": "rogue_1_relic_p18",
+   "topic": "rogue_1",
+   "name": "残弩-战场依存",
+   "usage": "所有【狙击】干员的自然技力恢复+0.5/秒",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "modify_sp_recover[sniper]"
+      },
+      {
+       "key": "sp_recovery_per_sec",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_141": {
+   "id": "rogue_2_relic_fight_141",
+   "topic": "rogue_2",
+   "name": "紧急活性剂",
+   "usage": "干员生命值越低，攻击速度越快，30%生命值时达到最大可提升攻击速度（+60）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_hp_ratio_to_attr_add[attack_speed]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_attack_speed",
+       "value": 60,
+       "valueStr": null
+      },
+      {
+       "key": "max_attack_speed",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_144": {
+   "id": "rogue_2_relic_fight_144",
+   "topic": "rogue_2",
+   "name": "国王的圆饼",
+   "usage": "目标生命为1时，所有干员的阻挡数+2",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_book_7": {
+   "id": "rogue_3_relic_book_7",
+   "topic": "rogue_3",
+   "name": "断杖-和声",
+   "usage": "场上每有一名术师干员，所有敌人受到的法术伤害+12%（最多叠加8次）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_3_relic_book_7"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "caster"
+      },
+      {
+       "key": "damage_scale_factor",
+       "value": 0.12,
+       "valueStr": null
+      },
+      {
+       "key": "damage_scale_base",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "max_value",
+       "value": 1.96,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_fight_7": {
+   "id": "rogue_4_relic_fight_7",
+   "topic": "rogue_4",
+   "name": "国王的铠甲",
+   "usage": "护盾值+3，将目标生命全部转化为等量护盾值且战斗结束后使目标生命-1，护盾值+1",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_4_shield"
+      },
+      {
+       "key": "count",
+       "value": 3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "count_a_to_b",
+     "blackboard": [
+      {
+       "key": "id_a",
+       "value": 0,
+       "valueStr": "rogue_4_hp"
+      },
+      {
+       "key": "id_b",
+       "value": 0,
+       "valueStr": "rogue_4_shield"
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_4_hp"
+      },
+      {
+       "key": "count",
+       "value": -1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_4_shield"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_hand_7": {
+   "id": "rogue_4_relic_hand_7",
+   "topic": "rogue_4",
+   "name": "烟花之手",
+   "usage": "【速射手】【回环射手】【哨戒铁卫】每次攻击命中时，有25%概率发射一枚额外子弹，造成相当于攻击力200%的群体物理伤害",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_extra_aoe_damage[hand]"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "fastshot|loopshooter|shotprotector"
+      },
+      {
+       "key": "atk_scale",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "prob",
+       "value": 0.25,
+       "valueStr": null
+      },
+      {
+       "key": "range_radius",
+       "value": 0.6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_legacy_150": {
+   "id": "rogue_4_relic_legacy_150",
+   "topic": "rogue_4",
+   "name": "国王的新枪",
+   "usage": "目标生命为1时，所有我方单位的攻击速度+50",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_attack_speed_up[life_point]"
+      },
+      {
+       "key": "life_point",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 50,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_legacy_154": {
+   "id": "rogue_4_relic_legacy_154",
+   "topic": "rogue_4",
+   "name": "诸王的冠冕",
+   "usage": "目标生命为1时，所有我方单位的攻击力+50%，集齐3件及以上国王收藏品后变为+150%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up[life_point][king_suit]"
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit].atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit][bonus].atk",
+       "value": 1.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_legacy_182": {
+   "id": "rogue_4_relic_legacy_182",
+   "topic": "rogue_4",
+   "name": "紧急活性剂",
+   "usage": "干员生命值越低，攻击速度越快，30%生命值时达到最大可提升攻击速度（+60）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_hp_ratio_to_attr_add[attack_speed]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_attack_speed",
+       "value": 60,
+       "valueStr": null
+      },
+      {
+       "key": "max_attack_speed",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_legacy_154": {
+   "id": "rogue_5_relic_legacy_154",
+   "topic": "rogue_5",
+   "name": "手镯轮",
+   "usage": "我方干员阻挡敌人时，攻击力+50％",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_get_atk_when_blocked[stack]"
+      },
+      {
+       "key": "each_atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_19": {
+   "id": "rogue_5_relic_return_19",
+   "topic": "rogue_5",
+   "name": "紧急活性剂",
+   "usage": "干员生命值越低，攻击速度越快，30%生命值时达到最大可提升攻击速度（+60）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_hp_ratio_to_attr_add[attack_speed]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_attack_speed",
+       "value": 60,
+       "valueStr": null
+      },
+      {
+       "key": "max_attack_speed",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_14": {
+   "id": "rogue_6_relic_fight_14",
+   "topic": "rogue_6",
+   "name": "热辣可可",
+   "usage": "干员生命值越低，攻击力越高，30%生命值时达到最大可提升攻击力（+150%）",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "passive_hp_ratio_to_attr_add[atk]"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_atk",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "max_atk",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_9": {
+   "id": "rogue_6_relic_fight_9",
+   "topic": "rogue_6",
+   "name": "战术背心",
+   "usage": "我方干员拥有屏障时，造成的伤害提升至140%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_char_shield_damage_scale"
+      },
+      {
+       "key": "damage_scale",
+       "value": 1.4,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_legacy_102": {
+   "id": "rogue_6_relic_legacy_102",
+   "topic": "rogue_6",
+   "name": "紧急活性剂",
+   "usage": "干员生命值越低，攻击速度越快，30%生命值时达到最大可提升攻击速度（+100）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_hp_ratio_to_attr_add[attack_speed]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_attack_speed",
+       "value": 100,
+       "valueStr": null
+      },
+      {
+       "key": "max_attack_speed",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_legacy_104": {
+   "id": "rogue_6_relic_legacy_104",
+   "topic": "rogue_6",
+   "name": "“阿猛”",
+   "usage": "所有敌方单位受到的元素伤害+100%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_take_element_damage_up[fix]"
+      },
+      {
+       "key": "damage_scale",
+       "value": 2,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_legacy_123": {
+   "id": "rogue_6_relic_legacy_123",
+   "topic": "rogue_6",
+   "name": "Blaze的电锯",
+   "usage": "所有敌方单位受到我方单位伤害时，距离伤害来源越近受到的伤害越高（最高100%）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_damage_scale_by_distance"
+      },
+      {
+       "key": "damage_scale",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_dist",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max_dist",
+       "value": 4,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_21": {
+   "id": "rogue_6_relic_fight_21",
+   "topic": "rogue_6",
+   "name": "冰中火",
+   "usage": "敌人受到的元素损伤和元素伤害+75%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_damage_scale[ep]"
+      },
+      {
+       "key": "ep_damage_scale",
+       "value": 1.75,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_take_element_damage_up[fix]"
+      },
+      {
+       "key": "damage_scale",
+       "value": 1.75,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_artifact_7": {
+   "id": "rogue_6_relic_artifact_7",
+   "topic": "rogue_6",
+   "name": "仇名录",
+   "usage": "我方干员的攻击力+2%，每击倒一名敌人永久额外+0.2%（最高+200%）",
+   "buffs": [
+    {
+     "key": "global_buff_layer",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue6_relic_fight_63"
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 999,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.002,
+       "valueStr": null
+      },
+      {
+       "key": "stack_layer_effect",
+       "value": 500,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    },
+    {
+     "key": "layer_after_battle_data",
+     "blackboard": [
+      {
+       "key": "src",
+       "value": 0,
+       "valueStr": "rogue_6_relic_artifact_7"
+      },
+      {
+       "key": "max",
+       "value": 999,
+       "valueStr": null
+      },
+      {
+       "key": "suffix",
+       "value": 0,
+       "valueStr": "rogue6Relic60KillCnt"
+      },
+      {
+       "key": "scale",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.02,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_artifact_4": {
+   "id": "rogue_6_relic_artifact_4",
+   "topic": "rogue_6",
+   "name": "犬植浆",
+   "usage": "干员攻击范围内的其他干员获得迷彩，攻击力+10%（可叠加）",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_char_invisible_aura"
+      },
+      {
+       "key": "atk",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_cargo_16": {
+   "id": "rogue_6_relic_cargo_16",
+   "topic": "rogue_6",
+   "name": "“鸡尾酒针”",
+   "usage": "每触发一次追猎，我方所有干员攻速+20",
+   "buffs": [
+    {
+     "key": "layer_zone_end_battle",
+     "blackboard": [
+      {
+       "key": "max",
+       "value": 99,
+       "valueStr": null
+      },
+      {
+       "key": "init",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "layer_char_attribute_add",
+     "blackboard": [
+      {
+       "key": "attack_speed",
+       "value": 20,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_cargo_17": {
+   "id": "rogue_6_relic_cargo_17",
+   "topic": "rogue_6",
+   "name": "羽蛇翁",
+   "usage": "地面干员生命上限+20%，且单次受到的伤害不会超过最大生命值的60%",
+   "buffs": [
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "MELEE"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_relic_cargo_17"
+      },
+      {
+       "key": "hp_ratio",
+       "value": 0.6,
+       "valueStr": null
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "MELEE"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_cargo_19": {
+   "id": "rogue_6_relic_cargo_19",
+   "topic": "rogue_6",
+   "name": "树海贵宾套餐",
+   "usage": "零件仓库每有5点估值，干员生命上限+3%（最多+150%）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_relic_inventory_value"
+      },
+      {
+       "key": "max_hp",
+       "value": 0.03,
+       "valueStr": null
+      },
+      {
+       "key": "value",
+       "value": 5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      },
+      {
+       "key": "cnt_max",
+       "value": 50,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_4": {
+   "id": "rogue_6_relic_fight_4",
+   "topic": "rogue_6",
+   "name": "“撕咬的渴望”",
+   "usage": "我方干员击倒敌人时，攻击速度+100，持续2秒",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_char_kill_target[attack_speed]"
+      },
+      {
+       "key": "attack_speed",
+       "value": 100,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_book_6": {
+   "id": "rogue_6_relic_book_6",
+   "topic": "rogue_6",
+   "name": "医者-地缘策略",
+   "usage": "医疗干员攻击范围内的地面干员阻挡数+1，可叠加",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_medic_book_2"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "MEDIC"
+      },
+      {
+       "key": "block_cnt",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_medic_book_2_mark"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_artifact_6": {
+   "id": "rogue_6_relic_artifact_6",
+   "topic": "rogue_6",
+   "name": "垂降劫掠装置",
+   "usage": "我方干员的再部署时间-50%，部署时对随机1名敌人及周围8格的敌人造成攻击力1000%的物理伤害",
+   "buffs": [
+    {
+     "key": "char_attribute_final_scaler",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      },
+      {
+       "key": "respawn_time",
+       "value": -0.5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_random_damage_on_born"
+      },
+      {
+       "key": "atk_scale",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_final_8": {
+   "id": "rogue_6_relic_final_8",
+   "topic": "rogue_6",
+   "name": "祭日之契",
+   "usage": "不再出现熄日余径，所有干员再部署时间+50%，使用加工品移动后使其损毁；让探索开启不同的方向",
+   "buffs": [
+    {
+     "key": "scrap_broken_on_use",
+     "blackboard": [
+      {
+       "key": "scrap_type",
+       "value": 0,
+       "valueStr": "MOVE"
+      }
+     ]
+    },
+    {
+     "key": "ban_buff",
+     "blackboard": [
+      {
+       "key": "buff_key",
+       "value": 0,
+       "valueStr": "map_gen_delta_enable_island"
+      }
+     ]
+    },
+    {
+     "key": "level_hidden_group_disable",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "shadvr"
+      }
+     ]
+    },
+    {
+     "key": "level_hidden_group_disable",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "shadvr2"
+      }
+     ]
+    },
+    {
+     "key": "push_message",
+     "blackboard": [
+      {
+       "key": "path",
+       "value": 0,
+       "valueStr": "RLV2_CHANGE_ENDING"
+      }
+     ]
+    },
+    {
+     "key": "char_attribute_final_scaler",
+     "blackboard": [
+      {
+       "key": "respawn_time",
+       "value": 1.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_cargo_11": {
+   "id": "rogue_6_relic_cargo_11",
+   "topic": "rogue_6",
+   "name": "厄运火杆",
+   "usage": "与“居民”作战时，敌人生命-40%，且作战胜利后所有干员的攻击速度永久+10",
+   "buffs": [
+    {
+     "key": "layer_pass_stage",
+     "blackboard": [
+      {
+       "key": "stage_ids",
+       "value": 0,
+       "valueStr": "ro6_t_8,ro6_t_8_b,ro6_t_8_c,ro6_t_9,ro6_t_9_b,ro6_t_9_c,ro6_t_10,ro6_t_11"
+      },
+      {
+       "key": "max",
+       "value": 99,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "layer_char_attribute_add",
+     "blackboard": [
+      {
+       "key": "attack_speed",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_hp_savage"
+      },
+      {
+       "key": "max_hp",
+       "value": 0.6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_legacy_77": {
+   "id": "rogue_6_relic_legacy_77",
+   "topic": "rogue_6",
+   "name": "锈刃-可视静谧",
+   "usage": "所有【特种】干员的再部署时间-35%",
+   "buffs": [
+    {
+     "key": "char_attribute_final_scaler",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "special"
+      },
+      {
+       "key": "respawn_time",
+       "value": -0.35,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_copper_buff_F_26_a": {
+   "id": "rogue_5_copper_buff_F_26_a",
+   "topic": "rogue_5",
+   "name": "厉-画人间",
+   "usage": "在界园投出时，所有我方单位的攻击速度-20；在岁兽残识投出时，所有我方单位的攻击速度+60",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "trig_type",
+       "value": 0,
+       "valueStr": "TAKE_OUT"
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_character_sp_zone_attri_up"
+      },
+      {
+       "key": "attack_speed",
+       "value": 80,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_attribute_add",
+     "blackboard": [
+      {
+       "key": "trig_type",
+       "value": 0,
+       "valueStr": "TAKE_OUT"
+      },
+      {
+       "key": "attack_speed",
+       "value": -20,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_copper_buff_E_07_a": {
+   "id": "rogue_5_copper_buff_E_07_a",
+   "topic": "rogue_5",
+   "name": "南武盛景",
+   "usage": "投出时，敌方单位攻击力+20％。失去时，获得一个随机收藏品。携带期间每经过一场作战，失去时额外获得一个收藏品。（最多获得5个）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "trig_type",
+       "value": 0,
+       "valueStr": "TAKE_OUT"
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "enemy_atk_down"
+      },
+      {
+       "key": "atk",
+       "value": 1.2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.enemy_level_type",
+       "value": 0,
+       "valueStr": "NORMAL|ELITE|BOSS"
+      }
+     ]
+    },
+    {
+     "key": "copper_layer_reward",
+     "blackboard": [
+      {
+       "key": "trig_type",
+       "value": 0,
+       "valueStr": "COST"
+      },
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "pool_relic_rdm"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "copper_unlock_layer",
+     "blackboard": [
+      {
+       "key": "trig_type",
+       "value": 0,
+       "valueStr": "GAIN"
+      },
+      {
+       "key": "init",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "delta",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max",
+       "value": 5,
+       "valueStr": null
+      },
+      {
+       "key": "trig_layer",
+       "value": 0,
+       "valueStr": "NODE_FINISH"
+      },
+      {
+       "key": "node",
+       "value": 0,
+       "valueStr": "BAT"
+      },
+      {
+       "key": "node_sky",
+       "value": 0,
+       "valueStr": "BAT"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_146": {
+   "id": "rogue_2_relic_fight_146",
+   "topic": "rogue_2",
+   "name": "诸王的冠冕",
+   "usage": "目标生命为1时，所有我方单位的攻击力+50%，集齐3件及以上国王收藏品后变为+150%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up[life_point][king_suit]"
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit].atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit][bonus].atk",
+       "value": 1.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_122": {
+   "id": "rogue_2_relic_fight_122",
+   "topic": "rogue_2",
+   "name": "国王的新枪",
+   "usage": "目标生命为1时，所有我方单位的攻击速度+50",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_attack_speed_up[life_point]"
+      },
+      {
+       "key": "life_point",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 50,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_145": {
+   "id": "rogue_2_relic_fight_145",
+   "topic": "rogue_2",
+   "name": "国王的枝条",
+   "usage": "目标生命为1时，所有干员每2秒额外回复1点技力",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_170": {
+   "id": "rogue_3_relic_legacy_170",
+   "topic": "rogue_3",
+   "name": "诸王的冠冕",
+   "usage": "目标生命为1时，所有我方单位的攻击力+50%，集齐3件及以上国王收藏品后变为+150%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up[life_point][king_suit]"
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit].atk",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit][bonus].atk",
+       "value": 1.5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_164": {
+   "id": "rogue_3_relic_legacy_164",
+   "topic": "rogue_3",
+   "name": "国王的新枪",
+   "usage": "目标生命为1时，所有我方单位的攻击速度+50",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_attack_speed_up[life_point]"
+      },
+      {
+       "key": "life_point",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 50,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_169": {
+   "id": "rogue_3_relic_legacy_169",
+   "topic": "rogue_3",
+   "name": "国王的枝条",
+   "usage": "目标生命为1时，所有干员每2秒额外回复1点技力",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_26": {
+   "id": "rogue_5_relic_return_26",
+   "topic": "rogue_5",
+   "name": "诸王的冠冕",
+   "usage": "目标生命为1时，所有我方干员的攻击力+40%，集齐3件及以上国王收藏品后变为+80%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up[life_point][king_suit]"
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit].atk",
+       "value": 0.4,
+       "valueStr": null
+      },
+      {
+       "key": "rogue_2_atk_up[king_suit][bonus].atk",
+       "value": 0.8,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_23": {
+   "id": "rogue_5_relic_return_23",
+   "topic": "rogue_5",
+   "name": "国王的新枪",
+   "usage": "目标生命为1时，所有我方干员的攻击速度+50",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_attack_speed_up[life_point]"
+      },
+      {
+       "key": "life_point",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 50,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_return_25": {
+   "id": "rogue_5_relic_return_25",
+   "topic": "rogue_5",
+   "name": "国王的延伸",
+   "usage": "目标生命为1时，所有干员每2秒额外回复1点技力和3%的生命值",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_recover_hp[life_point]"
+      },
+      {
+       "key": "hp_ratio",
+       "value": 0.03,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p22": {
+   "id": "rogue_1_relic_p22",
+   "topic": "rogue_1",
+   "name": "断杖-织法者",
+   "usage": "所有【术师】干员的攻击力+25%",
+   "buffs": [
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "caster"
+      },
+      {
+       "key": "atk",
+       "value": 0.25,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_custog_1": {
+   "id": "rogue_5_relic_custog_1",
+   "topic": "rogue_5",
+   "name": "“摘衡”",
+   "usage": "所有【近战】干员，生命值+35%，攻击力+35%",
+   "buffs": [
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 0.35,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.35,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "melee"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_fight_4": {
+   "id": "rogue_3_relic_fight_4",
+   "topic": "rogue_3",
+   "name": "冰结的躯壳",
+   "usage": "近战干员在受到伤害后5秒内，攻击速度+40",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_3_atk_speed_boost[when_take_dmg]"
+      },
+      {
+       "key": "attack_speed",
+       "value": 40,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.buildable",
+       "value": 0,
+       "valueStr": "melee"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n11": {
+   "id": "rogue_1_relic_n11",
+   "topic": "rogue_1",
+   "name": "老蒲扇",
+   "usage": "战斗编队中每有一个职业不同的干员，所有干员的攻击力+10%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul_ex",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n18": {
+   "id": "rogue_1_relic_n18",
+   "topic": "rogue_1",
+   "name": "突击协议-利刃",
+   "usage": "战斗编队中每有一名先锋和近卫干员，所有先锋和近卫干员的攻击力+8%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "pioneer|warrior"
+      },
+      {
+       "key": "atk",
+       "value": 0.08,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n19": {
+   "id": "rogue_1_relic_n19",
+   "topic": "rogue_1",
+   "name": "突击协议-散兵",
+   "usage": "战斗编队中每有一名先锋和近卫干员，所有先锋和近卫干员的防御力+10%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "pioneer|warrior"
+      },
+      {
+       "key": "def",
+       "value": 0.1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n20": {
+   "id": "rogue_1_relic_n20",
+   "topic": "rogue_1",
+   "name": "堡垒协议-方阵",
+   "usage": "战斗编队中每有一名重装和辅助干员，所有重装和辅助干员的攻击力+8%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "tank|support"
+      },
+      {
+       "key": "atk",
+       "value": 0.08,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n21": {
+   "id": "rogue_1_relic_n21",
+   "topic": "rogue_1",
+   "name": "堡垒协议-固守",
+   "usage": "战斗编队中每有一名重装和辅助干员，所有重装和辅助干员的防御力+10%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "tank|support"
+      },
+      {
+       "key": "def",
+       "value": 0.1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n22": {
+   "id": "rogue_1_relic_n22",
+   "topic": "rogue_1",
+   "name": "远程协议-遥击",
+   "usage": "战斗编队中每有一名医疗和狙击干员，所有医疗和狙击干员的攻击力+8%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "medic|sniper"
+      },
+      {
+       "key": "atk",
+       "value": 0.08,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n23": {
+   "id": "rogue_1_relic_n23",
+   "topic": "rogue_1",
+   "name": "远程协议-克敌",
+   "usage": "战斗编队中每有一名医疗和狙击干员，所有医疗和狙击干员的攻击速度+6",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_add",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "medic|sniper"
+      },
+      {
+       "key": "attack_speed",
+       "value": 6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n24": {
+   "id": "rogue_1_relic_n24",
+   "topic": "rogue_1",
+   "name": "破坏协议-消除",
+   "usage": "战斗编队中每有一名术师和特种干员，所有术师和特种干员的攻击力+8%",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_mul",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "caster|special"
+      },
+      {
+       "key": "atk",
+       "value": 0.08,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_n25": {
+   "id": "rogue_1_relic_n25",
+   "topic": "rogue_1",
+   "name": "破坏协议-压制",
+   "usage": "战斗编队中每有一名术师和特种干员，所有术师和特种干员的攻击速度+6",
+   "buffs": [
+    {
+     "key": "char_squad_attribute_add",
+     "blackboard": [
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "caster|special"
+      },
+      {
+       "key": "attack_speed",
+       "value": 6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_explore_3": {
+   "id": "rogue_5_relic_explore_3",
+   "topic": "rogue_5",
+   "name": "家常小炒",
+   "usage": "所有干员的生命值+20%，攻击力+20%；每通过一场岁兽残识中的战斗，效果额外提升10%",
+   "buffs": [
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    },
+    {
+     "key": "layer_char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 0.1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    },
+    {
+     "key": "layer_pass_sky_battle",
+     "blackboard": [
+      {
+       "key": "src",
+       "value": 0,
+       "valueStr": "rogue_5_relic_explore_3"
+      },
+      {
+       "key": "init",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max",
+       "value": 12,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_22": {
+   "id": "rogue_6_relic_fight_22",
+   "topic": "rogue_6",
+   "name": "河谷祭祈",
+   "usage": "我方凋亡、灼燃、神经和侵蚀损伤的爆发效果增强",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_ep_break_fix[dark]"
+      },
+      {
+       "key": "damage_scale",
+       "value": 2.5,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.7,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_ep_break_fix[fire]"
+      },
+      {
+       "key": "damage_scale",
+       "value": 3.8,
+       "valueStr": null
+      },
+      {
+       "key": "magic_resistance",
+       "value": -20,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_ep_break_fix[sanity]"
+      },
+      {
+       "key": "damage_scale",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "damage",
+       "value": 1000,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_ep_break_fix[water]"
+      },
+      {
+       "key": "trig_cnt",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "damage",
+       "value": 1500,
+       "valueStr": null
+      },
+      {
+       "key": "def",
+       "value": -120,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 0.03,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_custog_7": {
+   "id": "rogue_5_relic_custog_7",
+   "topic": "rogue_5",
+   "name": "“见衡”",
+   "usage": "敌人进入失衡状态后，防御力，法术抗性-30%，持续10秒",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_attri_down[unbalance]"
+      },
+      {
+       "key": "def",
+       "value": -0.3,
+       "valueStr": null
+      },
+      {
+       "key": "magic_resistance",
+       "value": -0.3,
+       "valueStr": null
+      },
+      {
+       "key": "weak[limit]",
+       "value": 10,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_start_3": {
+   "id": "rogue_6_start_3",
+   "topic": "rogue_6",
+   "name": "襁褓巨龙",
+   "usage": "前两个探索区域的战斗中，所有敌人的最大生命-50%",
+   "buffs": [
+    {
+     "key": "global_buff_layer",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_start_3"
+      },
+      {
+       "key": "max_cnt",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 0.5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "layer_zone_in_up_elite_down",
+     "blackboard": [
+      {
+       "key": "max",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "init",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "up_layer",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "down_layer",
+       "value": 0,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_fight_25": {
+   "id": "rogue_6_relic_fight_25",
+   "topic": "rogue_6",
+   "name": "猎犬咖啡",
+   "usage": "我方单位的生命和攻击力+30%，敌人出现时有3%概率生命+100%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_6_enemy_prob_max_hp"
+      },
+      {
+       "key": "prob",
+       "value": 0.03,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "max_hp",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "char_attribute_mul",
+     "blackboard": [
+      {
+       "key": "atk",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_copper_buff_F_09_a": {
+   "id": "rogue_5_copper_buff_F_09_a",
+   "topic": "rogue_5",
+   "name": "花-驰道长",
+   "usage": "投出时，使战斗中位于最左边和最右边一列化境地块上的干员攻击力+30%，攻击速度+30",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 30,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 30,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_legacy_156": {
+   "id": "rogue_5_relic_legacy_156",
+   "topic": "rogue_5",
+   "name": "鸣脊兽",
+   "usage": "所有我方干员技能未开启时40秒内攻击速度逐渐提升至至高+40，每次技能结束时失去该加成",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_attack_speed_up_not_in_skill"
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 40,
+       "valueStr": null
+      },
+      {
+       "key": "attack_speed",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_legacy_155": {
+   "id": "rogue_5_relic_legacy_155",
+   "topic": "rogue_5",
+   "name": "老磨盘",
+   "usage": "干员受到伤害后，攻击速度+6（最多叠加10次）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_attribute_up_when_take_damage"
+      },
+      {
+       "key": "attack_speed",
+       "value": 6,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 10,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_hand_6": {
+   "id": "rogue_4_relic_hand_6",
+   "topic": "rogue_4",
+   "name": "轰鸣之手",
+   "usage": "【炮手】【阵法术师】【投掷手】每对一个单位造成伤害就使自身攻击力+15%，最高+150%，5秒未造成伤害则使加成清空",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up_on_output_damage[stack]"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "aoesniper|phalanx|bombarder"
+      },
+      {
+       "key": "atk",
+       "value": 0.15,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_134": {
+   "id": "rogue_2_relic_fight_134",
+   "topic": "rogue_2",
+   "name": "碎靶之手",
+   "usage": "【炮手】【扩散术师】【投掷手】每对一个单位造成伤害就使自身攻击力+15%，最高+150%，5秒未造成伤害则使加成清空",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_atk_up_on_output_damage[stack]"
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "aoesniper|splashcaster|bombarder"
+      },
+      {
+       "key": "atk",
+       "value": 0.15,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 10,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_grace_77": {
+   "id": "rogue_2_relic_grace_77",
+   "topic": "rogue_2",
+   "name": "“国王的护戒”",
+   "usage": "护盾值+2，将目标生命全部转化为等量护盾值（目标生命不会低于1）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_2_shield"
+      },
+      {
+       "key": "count",
+       "value": 2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "count_a_to_b",
+     "blackboard": [
+      {
+       "key": "id_a",
+       "value": 0,
+       "valueStr": "rogue_2_hp"
+      },
+      {
+       "key": "id_b",
+       "value": 0,
+       "valueStr": "rogue_2_shield"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_grace_78": {
+   "id": "rogue_2_relic_grace_78",
+   "topic": "rogue_2",
+   "name": "“国王的水晶”",
+   "usage": "战斗结束后使目标生命-2（目标生命不会低于1），希望+1，源石锭+5",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_2_hp"
+      },
+      {
+       "key": "count",
+       "value": -2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_2_gold"
+      },
+      {
+       "key": "count",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_2_population"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_163": {
+   "id": "rogue_3_relic_legacy_163",
+   "topic": "rogue_3",
+   "name": "“国王的护戒”",
+   "usage": "护盾值+2，将目标生命全部转化为等量护盾值（目标生命不会低于1）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_3_shield"
+      },
+      {
+       "key": "count",
+       "value": 2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "count_a_to_b",
+     "blackboard": [
+      {
+       "key": "id_a",
+       "value": 0,
+       "valueStr": "rogue_3_hp"
+      },
+      {
+       "key": "id_b",
+       "value": 0,
+       "valueStr": "rogue_3_shield"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_173": {
+   "id": "rogue_3_relic_legacy_173",
+   "topic": "rogue_3",
+   "name": "“国王的水晶”",
+   "usage": "战斗结束后使目标生命-2（目标生命不会低于1），希望+1，源石锭+5",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_3_hp"
+      },
+      {
+       "key": "count",
+       "value": -2,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_3_gold"
+      },
+      {
+       "key": "count",
+       "value": 5,
+       "valueStr": null
+      }
+     ]
+    },
+    {
+     "key": "battle_extra_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_3_population"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_legacy_168": {
+   "id": "rogue_3_relic_legacy_168",
+   "topic": "rogue_3",
+   "name": "国王的圆饼",
+   "usage": "目标生命为1时，所有干员的阻挡数+2",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 3,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_fight_8": {
+   "id": "rogue_4_relic_fight_8",
+   "topic": "rogue_4",
+   "name": "国王的延伸",
+   "usage": "目标生命为1时，所有干员每2秒额外回复1点技力和3%的生命值",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_relic_mark[king_suit]"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_block_cnt[life_point]"
+      },
+      {
+       "key": "sp",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "block_cnt",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    },
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_recover_hp[life_point]"
+      },
+      {
+       "key": "hp_ratio",
+       "value": 0.03,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 2,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_1": {
+   "id": "rogue_6_relic_assign_1",
+   "topic": "rogue_6",
+   "name": "钝爪-新典训",
+   "usage": "立即进阶一个【先锋】干员（不消耗希望），并使其：每次开启技能后攻击力+10%（最多+60%）",
+   "buffs": [
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_6_upgrade_ticket_pioneer_from_relic"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_2": {
+   "id": "rogue_6_relic_assign_2",
+   "topic": "rogue_6",
+   "name": "断杖-新典训",
+   "usage": "立即进阶一个【术师】干员（不消耗希望），并使其：攻击时降低目标5点法术抗性（最多降低25）",
+   "buffs": [
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_6_upgrade_ticket_caster_from_relic"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_8": {
+   "id": "rogue_6_relic_assign_8",
+   "topic": "rogue_6",
+   "name": "支柱-新典训",
+   "usage": "立即进阶一个【辅助】干员（不消耗希望），并使其：攻击范围内的敌人防御力和法术抗性-40%",
+   "buffs": [
+    {
+     "key": "immediate_reward",
+     "blackboard": [
+      {
+       "key": "id",
+       "value": 0,
+       "valueStr": "rogue_6_upgrade_ticket_support_from_relic"
+      },
+      {
+       "key": "count",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_9": {
+   "id": "rogue_6_relic_assign_9",
+   "topic": "rogue_6",
+   "name": "疗养礼品卡",
+   "usage": "下一个招募或进阶的干员攻击速度+50",
+   "buffs": [
+    {
+     "key": "next_recruit_upgrade_char_buff",
+     "blackboard": [
+      {
+       "key": "char_buff",
+       "value": 0,
+       "valueStr": "rogue_6_from_relic_9"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_10": {
+   "id": "rogue_6_relic_assign_10",
+   "topic": "rogue_6",
+   "name": "指中狼",
+   "usage": "下一个招募或进阶的干员无法开启技能，但攻击力+100%，攻击速度+50",
+   "buffs": [
+    {
+     "key": "next_recruit_upgrade_char_buff",
+     "blackboard": [
+      {
+       "key": "char_buff",
+       "value": 0,
+       "valueStr": "rogue_6_from_relic_10"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_11": {
+   "id": "rogue_6_relic_assign_11",
+   "topic": "rogue_6",
+   "name": "“老妈的鼓励”",
+   "usage": "下一个招募或进阶的干员首次部署时攻击力+50%",
+   "buffs": [
+    {
+     "key": "next_recruit_upgrade_char_buff",
+     "blackboard": [
+      {
+       "key": "char_buff",
+       "value": 0,
+       "valueStr": "rogue_6_from_relic_11"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_6_relic_assign_12": {
+   "id": "rogue_6_relic_assign_12",
+   "topic": "rogue_6",
+   "name": "发泡胶",
+   "usage": "下一个招募或进阶的干员攻击速度-50，攻击力+120%",
+   "buffs": [
+    {
+     "key": "next_recruit_upgrade_char_buff",
+     "blackboard": [
+      {
+       "key": "char_buff",
+       "value": 0,
+       "valueStr": "rogue_6_from_relic_12"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_p30": {
+   "id": "rogue_1_relic_p30",
+   "topic": "rogue_1",
+   "name": "支柱-枯法",
+   "usage": "所有【辅助】干员攻击范围内的敌方单位防御力-20%，法术抗性-20%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "defdown[support]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "support"
+      },
+      {
+       "key": "def",
+       "value": -0.2,
+       "valueStr": null
+      },
+      {
+       "key": "magic_resistance",
+       "value": -0.2,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_3_relic_hand_3": {
+   "id": "rogue_3_relic_hand_3",
+   "topic": "rogue_3",
+   "name": "溃决之手",
+   "usage": "【重射手】、【神射手】和【攻城手】的攻击伤害随目标生命下降而提升最高50%，并对生命20%以下的敌人强制击败",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_extra_damage[pure]"
+      },
+      {
+       "key": "hp_ratio",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "damage",
+       "value": 999999,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "closerange|longrange|siegesniper"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_3_dmgScaleViaTargetHpRatio"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 0.2,
+       "valueStr": null
+      },
+      {
+       "key": "min_add_on_scale",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max_add_on_scale",
+       "value": 0.5,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "closerange|longrange|siegesniper"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_q33": {
+   "id": "rogue_1_relic_q33",
+   "topic": "rogue_1",
+   "name": "荣耀绶带",
+   "usage": "所有我方单位仅阻挡1名敌人时，攻击力+100%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "AtkUp[BlockJustOne]"
+      },
+      {
+       "key": "atk",
+       "value": 1,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_book_5": {
+   "id": "rogue_4_relic_book_5",
+   "topic": "rogue_4",
+   "name": "锈刃-遗世独立",
+   "usage": "【特种】干员周围4格没有其他友方角色时，攻击力+70%",
+   "buffs": [
+    {
+     "key": "char_ability_new",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "AtkUp[NoAllyInRange]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "special"
+      },
+      {
+       "key": "atk",
+       "value": 0.7,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_2_relic_fight_140": {
+   "id": "rogue_2_relic_fight_140",
+   "topic": "rogue_2",
+   "name": "古乔治营养原浆",
+   "usage": "干员生命值越高，攻击力越高，100%生命值时达到最大可提升攻击力（+30%）",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_2_hp_ratio_to_attr_add[atk]"
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      },
+      {
+       "key": "min_hp_ratio",
+       "value": 0.3,
+       "valueStr": null
+      },
+      {
+       "key": "max_hp_ratio",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "min_atk",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "max_atk",
+       "value": 0.3,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_1_relic_q30": {
+   "id": "rogue_1_relic_q30",
+   "topic": "rogue_1",
+   "name": "073号安全试剂",
+   "usage": "所有干员技能触发后1秒内攻击力+65%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "atk_up_on_skill_start"
+      },
+      {
+       "key": "atk",
+       "value": 0.65,
+       "valueStr": null
+      },
+      {
+       "key": "duration",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_copper_buff_F_01_a": {
+   "id": "rogue_5_copper_buff_F_01_a",
+   "topic": "rogue_5",
+   "name": "衡-苦寒",
+   "usage": "投出时，使战斗中位于最右边一列化境地块上的干员攻击力+60%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 0,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_copper_buff_F_08_a": {
+   "id": "rogue_5_copper_buff_F_08_a",
+   "topic": "rogue_5",
+   "name": "衡-霜雪",
+   "usage": "投出时，使战斗中位于最左边一列化境地块上的干员攻击力+60%",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_5_left_or_right_most_tile_col[attri_up]"
+      },
+      {
+       "key": "sequence_select",
+       "value": 1,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.6,
+       "valueStr": null
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_4_relic_hand_4": {
+   "id": "rogue_4_relic_hand_4",
+   "topic": "rogue_4",
+   "name": "久居之手",
+   "usage": "【伏击客】【行商】【怪杰】每在场上存在30秒，攻击力+25%(最多叠加5层)，拥有锈刃-久居时，最多可以叠加8层",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_special_hand[time]"
+      },
+      {
+       "key": "atk",
+       "value": 0.25,
+       "valueStr": null
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 5,
+       "valueStr": null
+      },
+      {
+       "key": "interval",
+       "value": 30,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "stalker|merchant|geek"
+      }
+     ]
+    },
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "reliance_relics",
+       "value": 0,
+       "valueStr": "rogue_4_relic_book_4"
+      },
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "rogue_4_special_hand[pair]"
+      },
+      {
+       "key": "max_stack_cnt_override",
+       "value": 8,
+       "valueStr": null
+      },
+      {
+       "key": "selector.sub_profession",
+       "value": 0,
+       "valueStr": "stalker|merchant|geek"
+      }
+     ]
+    }
+   ]
+  },
+  "rogue_5_relic_fight_2": {
+   "id": "rogue_5_relic_fight_2",
+   "topic": "rogue_5",
+   "name": "《拳经三问》",
+   "usage": "干员每使用过一次技能，自身的攻击力+5%，最多叠加40层",
+   "buffs": [
+    {
+     "key": "global_buff_normal",
+     "blackboard": [
+      {
+       "key": "key",
+       "value": 0,
+       "valueStr": "atk_up_on_skill_start[stacked]"
+      },
+      {
+       "key": "max_stack_cnt",
+       "value": 40,
+       "valueStr": null
+      },
+      {
+       "key": "atk",
+       "value": 0.05,
+       "valueStr": null
+      },
+      {
+       "key": "selector.profession",
+       "value": 0,
+       "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

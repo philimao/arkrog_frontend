@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-06-11
+last-verified: 2026-12-26
 sources:
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
@@ -144,7 +144,7 @@ app/modules/Tool/index.tsx 的 `DebugInfoWrapper` 仅在 `import.meta.env.DEV` �
 
 置灰=该藏品/通宝**选了也不会改变任何结果**：没有黑板实现，或仅有的效果被 `disallowedValueStrs` 停掉。判定发生在初始化：`initStore`（藏品，app/stores/damageCalculator/slices/calculatorSlice.ts）与 `getRogue5Coppers`（通宝，TopicSpecSection/components/use-rogue5-topic-spec-items.ts）都用 `applyAnyRelics` 强制应用全部 buff，凡是在所有乘区都没有产生节点（按 tooltip 匹配 `relic.name`）的，标 `disabled = true`。
 
-排查/处理：这不是 bug，是待适配清单。接入方法（通用黑板能不能吃、要不要注册独立黑板）走 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。不产节点但要放行的（国王套、带勾选项的、烟花之手、几件按 id 放行的 rogue_6 藏品）写在 relics/availability.ts 的 `getDisabledRelicIds` 里，改判定逻辑时别误伤。
+排查/处理：这不是 bug，是待适配清单。接入方法（通用黑板能不能吃、要不要注册独立黑板）走 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。不产节点但要放行的（国王套、带勾选项的、改初始技力的、烟花之手、几件按 id 放行的 rogue_6 藏品）写在 relics/availability.ts 的 `getDisabledRelicIds` 里，改判定逻辑时别误伤。
 
 ### 3.2 藏品勾选了但没效果
 

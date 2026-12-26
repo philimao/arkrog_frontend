@@ -1074,6 +1074,141 @@
     "token_10052_radian_tower2",
     "token_10053_radian_tower3"
    ]
+  },
+  {
+   "id": "char_4247_oxi",
+   "name": "塔露拉",
+   "skills": [
+    {
+     "id": "skchr_oxi_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_oxi_2",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_oxi_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4244_tocka",
+   "name": "冻河",
+   "skills": [
+    {
+     "id": "skchr_tocka_1",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_tocka_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_tocka_3",
+     "scenarioOptions": [
+      {
+       "key": "ally",
+       "kind": "choice",
+       "label": "攻击范围内的队友",
+       "choices": [
+        {
+         "value": "none",
+         "label": "没有"
+        },
+        {
+         "value": "idle",
+         "label": "有，不开技能"
+        },
+        {
+         "value": "skill",
+         "label": "有，跟着开技能"
+        }
+       ],
+       "default": "skill"
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4152_morphs",
+   "name": "莫菲丝",
+   "skills": [
+    {
+     "id": "skchr_morphs_1",
+     "scenarioOptions": [
+      {
+       "key": "summonsOut",
+       "kind": "boolean",
+       "label": "场上有召唤物",
+       "default": true
+      },
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "打得到敌人的召唤物",
+       "min": 0,
+       "max": 1,
+       "default": 1,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsOut",
+          "is": true
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_morphs_2",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "打得到敌人的召唤物",
+       "min": 0,
+       "max": 2,
+       "default": 2
+      }
+     ]
+    },
+    {
+     "id": "skchr_morphs_3",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "打得到敌人的召唤物",
+       "min": 0,
+       "max": 2,
+       "default": 2
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10073_morphs_ghost"
+   ]
   }
  ],
  "noDamageSkills": {

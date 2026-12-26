@@ -209,7 +209,7 @@ export const rogue_2: TopicConfig = {
           id: "rogue_2_mutation_8",
           name: "血肉畸变+",
           description: "干员生命上限、防御力、攻击力、部署费用和再部署时间-75%，但初始技力+80",
-          uncounted: "生命、防御、部署费用、再部署、初始技力",
+          uncounted: "生命、防御、部署费用、再部署",
           minDifficulty: 16,
           buffs: [
             {
@@ -217,6 +217,13 @@ export const rogue_2: TopicConfig = {
               blackboard: [
                 { key: "key", value: 0, valueStr: CHAR_ATTRIBUTE_FINAL_SCALER },
                 { key: "atk", value: 0.25, valueStr: null },
+              ],
+            },
+            {
+              key: "char_ability_new_at_root",
+              blackboard: [
+                { key: "key", value: 0, valueStr: "passive_modify_sp[born]" },
+                { key: "sp", value: 80, valueStr: null },
               ],
             },
           ],

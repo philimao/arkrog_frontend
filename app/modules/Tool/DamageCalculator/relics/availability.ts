@@ -2,6 +2,7 @@ import type { RelicBuff, RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { applyAnyRelics } from "../calculator/debug/print-relics-info";
 import type { ExpressionGroupNode } from "../calculator/ast";
 import { getRelicCondition } from "./conditions";
+import { givesInitialSp } from "./initial-sp";
 
 /** 国王套的标记。诸王的冠冕数的就是带它的藏品，满 3 件换第二档 */
 export const KING_SUIT_MARK = "rogue_2_relic_mark[king_suit]";
@@ -21,7 +22,7 @@ const ALWAYS_SELECTABLE = /^rogue_6_relic_(?:cargo_(?:1[5-9]|2[0-2])|final_(?:[7
 /**
  * 一个主题里要置灰的藏品 id：选了也不会改变任何结果的。
  *
- * 能选的有四种：往乘区里写了数的；国王套；带勾选项的；上面两张例外名单里的。
+ * 能选的有五种：往乘区里写了数的；国王套；带勾选项的；改初始技力的；上面两张例外名单里的。
  * 只有一条效果、又被 `disallowedValueStrs` 停掉的藏品，`applyAnyRelics` 不会替它写数，所以会置灰。
  */
 export function getDisabledRelicIds(
@@ -39,6 +40,7 @@ export function getDisabledRelicIds(
         !written.has(relic.name) &&
         !isKingSuitRelic(relic) &&
         !getRelicCondition(relic) &&
+        !relic.buffs.some(givesInitialSp) &&
         !ALWAYS_SELECTABLE.test(relic.id),
     )
     .map((relic) => relic.id);

@@ -88,7 +88,14 @@ export interface EngineTokenInput {
    * 白值，不含局外加成（那些在 `modifiers.outer`）。`attackSpeed` 例外，已经并进藏品的固定攻速加值。
    * `baseAttackTime` 的单位是秒，`spRecoveryPerSec` 是每秒回复的技力
    */
-  base: { atk: number; baseAttackTime: number; attackSpeed: number; spRecoveryPerSec: number };
+  base: {
+    atk: number;
+    baseAttackTime: number;
+    attackSpeed: number;
+    spRecoveryPerSec: number;
+    /** 生命上限；旧页面没有这一项 */
+    maxHp?: number;
+  };
   /** 场上最多几只 */
   maxDeployCount: number;
   /** 召唤物得到的藏品、词条加成，和干员自己的分开 */
@@ -166,8 +173,12 @@ export interface EngineEnemyInput {
   levelType: "NORMAL" | "ELITE" | "BOSS";
   /** 免疫晕眩 */
   stunImmune: boolean;
+  /** 免疫沉睡。不免疫的不发；旧页面没有这一项 */
+  sleepImmune?: boolean;
   /** 空中单位 */
   flying: boolean;
+  /** 攻击间隔（秒），攻速已经算进去；旧页面没有这一项 */
+  attackIntervalSec?: number;
 }
 
 /** 场景选项的值 */

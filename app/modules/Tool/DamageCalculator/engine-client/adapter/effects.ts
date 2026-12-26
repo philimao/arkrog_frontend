@@ -14,6 +14,7 @@ import type { EngineNotice } from "../../engine-api/types";
 import { isAssignedRelic } from "../../relics/assigned-buffs";
 import { KING_SUIT_MARK, LORD_OF_FIENDS_SUIT_MARK } from "../../relics/availability";
 import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
+import { givesInitialSp, INITIAL_SP_VALUE_STRS } from "../../relics/initial-sp";
 import { OPERATOR_HP_LABEL, operatorHpInactiveNote, UNCOUNTED_EFFECTS } from "../../relics/notes";
 import { offPanelReason } from "../../relics/on-panel";
 import { bestOperatorHp, isActiveAtOperatorHp } from "../../relics/operator-hp";
@@ -186,8 +187,6 @@ const CONDITIONAL_VALUE_STRS: Record<string, (buff: RelicBuff, relic: Relic, ctx
 const UNSUPPORTED_VALUE_STRS: Record<string, string> = {
   hit_to_add_sp: "造成伤害时回技力",
   "modify_sp[attack_or_damage]": "隔几秒回技力",
-  "modify_sp[born]": "初始技力",
-  "modify_sp[pioneer]": "初始技力", // 钝爪-爆发
   "modify_sp_recover[sniper]": "技力自然回复", // 残弩-战场依存
   "rogue_4_pioneer_hand[pair]": "技力自然回复", // 掠食之手配钝爪-掠食
   rogue_6_skill_forbidden: "禁用技能、攻击力和攻击速度", // 指中狼
@@ -520,6 +519,7 @@ export function classifyBuff(buff: RelicBuff, relic: Relic, ctx: EffectContext):
       if (String(ctx.charInput.skill.spData.spType) !== "INCREASE_WITH_TIME")
         return { kind: "unsupported", reason: "定时回复技力只在自然回复的技能上算，这个技能不是，没有算进结果" };
     }
+    if (valueStr !== "rogue_5_deck_buff_attri_up[global]" && INITIAL_SP_VALUE_STRS.has(valueStr)) return counted(relic);
     if (SINGLE_TARGET_VALUE_STRS.has(valueStr)) return { kind: "use", assumption: `${relic.name}按给了这名干员算` };
     if (Object.hasOwn(CONDITIONAL_VALUE_STRS, valueStr))
       return { kind: "use", assumption: `${relic.name}按${CONDITIONAL_VALUE_STRS[valueStr](buff, relic, ctx)}算` };
@@ -549,22 +549,25 @@ export function classifyBuff(buff: RelicBuff, relic: Relic, ctx: EffectContext):
   if (SQUAD_KEYS.includes(buff.key))
     return { kind: "use", assumption: `${relic.name}按编队里有 ${relic.layer} ${buff.key.endsWith("_ex") ? "种职业" : "名符合条件的干员"}算` };
   if (!random) return counted(relic);
-  return { kind: "use", assumption: `${relic.name}按给了这名干员算${keys.includes("sp") ? "，初始技力翻倍没有算" : ""}` };
+  return { kind: "use", assumption: `${relic.name}按给了这名干员算` };
 }
 
 /** 改技力的黑板键 */
 const SP_BLACKBOARD_KEYS = new Set(["sp", "sp_recovery_per_sec", "sp_recover_ratio"]);
 const affectsSp = (buff: RelicBuff) => buff.blackboard.some((bb) => SP_BLACKBOARD_KEYS.has(bb.key));
+const takesSp = (buff: RelicBuff) => buff.blackboard.some((bb) => SP_BLACKBOARD_KEYS.has(bb.key) && bb.value < 0);
 
 /**
  * 同一件里改技力的效果要么都算、要么都不算：只算一半会算反。
+ * 例外：算得了的只有初始技力、算不了的又都是白给的（皇家利口酒），初始技力照算，算不了的单独报。
  *
  * `verdicts` 和 `relic.buffs` 一一对应。不用管的返回 undefined，否则返回报给用户的理由。
  */
 function partialSpReason(relic: Relic, verdicts: Verdict[]): string | undefined {
   const kinds = (kind: Verdict["kind"]) => relic.buffs.filter((buff, i) => affectsSp(buff) && verdicts[i].kind === kind);
   const missing = kinds("unsupported");
-  if (missing.length === 0 || kinds("use").length === 0) return undefined;
+  const used = kinds("use");
+  if (missing.length === 0 || used.length === 0 || (used.every(givesInitialSp) && !missing.some(takesSp))) return undefined;
   const othersUsed = relic.buffs.some((buff, i) => !affectsSp(buff) && verdicts[i].kind === "use");
   return `${othersUsed ? "和技力有关的" : "整件的"}效果没有算进结果`;
 }
@@ -620,12 +623,28 @@ export function filterRelics(
   return result;
 }
 
-/** 艺影「初始技力 +10」：引擎的输入收得进，加在技能的初始技力上。`relics` 是筛过的 */
-export const initialSpAdd = (relics: Relic[]): number =>
-  relics
-    .flatMap(({ buffs }) => buffs)
-    .filter(({ blackboard }) => blackboard.some((bb) => bb.key === "key" && bb.valueStr === "rogue_5_deck_buff_attri_up[global]"))
-    .reduce((total, { blackboard }) => total + (blackboard.find((bb) => bb.key === "sp")?.value ?? 0), 0);
+/**
+ * 带着这些藏品时，技能从几点技力开始。`relics` 是筛过的，`cap` 是技力上限。
+ *
+ * - 同一种效果的几件先求和再加；不同种的按带的先后一种一种加。每加一次都夹在 0 和上限之间。
+ * - 写着翻倍的：厉-朝闻道、衡-天下先翻技能自己的那份；凝冰砥石最后算，翻加完以后的总数。
+ */
+export function initialSpOf(own: number, cap: number, relics: Relic[]): number {
+  const buffs = relics.flatMap((relic) => relic.buffs);
+  const spOf = ({ blackboard }: RelicBuff) => blackboard.find((bb) => bb.key === "sp")?.value ?? 0;
+  const clamp = (sp: number) => Math.min(cap, Math.max(0, sp));
+  const doubling = buffs.filter(({ key }) => RANDOM_TARGET_KEYS.has(key));
+  const ofOwn = doubling.filter(({ blackboard }) => blackboard.some((bb) => bb.valueStr === "double_Initial_sp_dynamic_ability"));
+  const kinds = new Map<string, number>();
+  for (const buff of buffs.filter(givesInitialSp)) {
+    const kind = buff.blackboard.find((bb) => bb.key === "key")!.valueStr!;
+    kinds.set(kind, (kinds.get(kind) ?? 0) + spOf(buff));
+  }
+  let sp = clamp(own + ofOwn.reduce((total, buff) => total + own * spOf(buff), 0));
+  for (const add of kinds.values()) sp = clamp(sp + add);
+  for (const buff of doubling) if (!ofOwn.includes(buff)) sp = clamp(sp * (1 + spOf(buff)));
+  return sp;
+}
 
 /** 给召唤物用：干员那一侧整个不算技力的几件，召唤物也不算。召唤物的选择器和干员不同，自己判断不出来 */
 export const dropSpEffects = (relics: Relic[], withoutSp: Set<string>): Relic[] =>

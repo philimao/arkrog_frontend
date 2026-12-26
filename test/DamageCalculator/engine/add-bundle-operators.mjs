@@ -38,7 +38,10 @@ const res = await fetch(`${API}/gamedata/bundle-ext`);
 if (!res.ok) throw new Error(`/gamedata/bundle-ext ${res.status}`);
 const ext = await res.json();
 
-const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** 和计算无关、每个版本都可能变或新增的字段，比较时不看：图鉴排序，80.x 新增的两项 */
+const UNRELATED = new Set(["sortIndex", "blockVolume", "isolateImmune"]);
+const text = (value) => JSON.stringify(value, (key, v) => (UNRELATED.has(key) ? undefined : v));
+const same = (a, b) => text(a) === text(b);
 const changed = [];
 const added = { character_table: [], skill_table: [], uniequip_table: [], token_table: [] };
 bundle.ext.token_table ??= {};

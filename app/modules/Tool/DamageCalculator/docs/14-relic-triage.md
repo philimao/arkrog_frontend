@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - test/DamageCalculator/relic-coverage.report.test.ts
   - test/DamageCalculator/relic-routing.test.ts
@@ -14,6 +14,7 @@ sources:
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/relics/assigned-buffs.ts
   - app/modules/Tool/DamageCalculator/relics/availability.ts
+  - app/modules/Tool/DamageCalculator/relics/initial-sp.ts
 ---
 
 # 藏品、通宝分诊
@@ -43,7 +44,7 @@ sources:
 | 控制敌人 | `enemyControl` | 晕眩、减速、推拉、恐惧，不改伤害数值 |
 | 不影响伤害 | `noDamageImpact` | 经济、招募、关卡流程、部署费用、再部署 |
 
-技力类里，公式路径现在只算持续的自然回复（`modify_sp_recover[normal]` 和术师、医疗、狙击三种职业版）、攻回技能的定时回复（`modify_sp[attack_or_damage]`）和国王的延伸这类「每几秒回几点」。初始技力、技力消耗、按次数触发的回复都不算。
+技力类里，公式路径现在只算持续的自然回复（`modify_sp_recover[normal]` 和术师、医疗、狙击三种职业版）、攻回技能的定时回复（`modify_sp[attack_or_damage]`）和国王的延伸这类「每几秒回几点」。初始技力、技力消耗、按次数触发的回复都不算。初始技力只影响第一次开技能，公式路径不看它；2026-12-26 起可以选，加进计算请求里技能的初始技力（`relics/initial-sp.ts`）。
 
 ## 2. 现在的数字
 
@@ -116,4 +117,4 @@ RELIC_COVERAGE=1 DATA_PATH=<解包仓库> corepack pnpm exec vitest run test/Dam
 - **带条件的不看勾没勾。** 探针不经过勾选项和「干员当前生命」，按条件成立算。
 - **只要有一条 buff 写进乘区，整件就算「能算」。** 其余没算的效果不在登记表里。
 - **登记过的藏品如果数值或说明变了，仍然算不出，就不会报错。** 每次更新后看一眼生成的表的 diff：说明原文取自解包，会跟着变。
-- 界面置灰用的是同一个判据（`relics/availability.ts` 的 `getDisabledRelicIds`，由 `initStore` 调用），所以登记表里的藏品基本都选不上。例外是国王套、带勾选项的溃决之手、烟花之手，以及按 id 放行的 rogue_6 DLC1 藏品：`cargo_15`～`22`、`final_7`～`10` 不论有没有数值都可选。其中算不出数的七件里，谒日之祈会切换关卡，另外六件选了也没有效果。
+- 界面置灰用的是同一个判据（`relics/availability.ts` 的 `getDisabledRelicIds`，由 `initStore` 调用），所以登记表里的藏品基本都选不上。例外是国王套、带勾选项的溃决之手、改初始技力的（《第二经济改革法》等）、烟花之手，以及按 id 放行的 rogue_6 DLC1 藏品：`cargo_15`～`22`、`final_7`～`10` 不论有没有数值都可选。其中算不出数的七件里，谒日之祈会切换关卡，另外六件选了也没有效果。

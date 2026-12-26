@@ -23,7 +23,7 @@ import {
 } from "../../engine-api/types";
 import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
 import { panelRelics, type PanelPhase } from "../../relics/on-panel";
-import { dropSpEffects, filterRelics, filterStageRunes, initialSpAdd, type EffectContext } from "./effects";
+import { dropSpEffects, filterRelics, filterStageRunes, initialSpOf, type EffectContext } from "./effects";
 import { resolveOperatorData, toBlackboard } from "./operator-data";
 import { asTokenRelic, pickTokenFrame } from "./tokens";
 import { maxLevelOf, operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
@@ -142,6 +142,12 @@ export const isFullyTrained = ({ charInput, charData }: Pick<AdapterState, "char
 
 /** 有一项没到顶时写进「当前假设」的那句话，排在最前面 */
 export const TRAINING_NOTE: EngineNotice = { scope: "operator", id: "training", message: "不是满练度：按游戏数据推算，可能有小出入" };
+
+/** 敌人多久打一下。数据里没有攻击间隔的不发 */
+function attackInterval({ baseAttackTime, attackSpeed }: { baseAttackTime?: number; attackSpeed?: number }): { attackIntervalSec?: number } {
+  const seconds = ((baseAttackTime ?? 0) * 100) / (attackSpeed || 100);
+  return seconds > 0 ? { attackIntervalSec: seconds } : {};
+}
 
 export function buildEngineInput(state: AdapterState): EngineInput {
   const { charInput, charData, enemyData, stageData, levelData, rogueInput, enemySpec } = state;
@@ -277,6 +283,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         baseAttackTime: tokenFrame.baseAttackTime,
         attackSpeed: tokenFrame.attackSpeed + gains.relic_rune_add.attack_speed.calculate(),
         spRecoveryPerSec: tokenFrame.spRecoveryPerSec,
+        maxHp: tokenFrame.maxHp,
       },
       maxDeployCount: tokenFrame.maxDeployCount,
       modifiers: toModifiers(gains),
@@ -319,7 +326,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         id: charInput.skillKey,
         spType: String(skill.spData.spType),
         spCost: skill.spData.spCost,
-        initSp: skill.spData.initSp + initialSpAdd(relics),
+        initSp: initialSpOf(skill.spData.initSp, skill.spData.spCost * Math.max(1, skill.spData.maxChargeTime), [...relics, ...topicItems]),
         spIncrement: skill.spData.increment,
         maxCharge: skill.spData.maxChargeTime,
         durationSec: skill.duration,
@@ -341,8 +348,10 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       damageReduction: enemy.attributes.damageResistance ?? 0,
       levelType: enemy.levelType,
       stunImmune: !!enemy.attributes.stunImmune,
+      ...(enemy.attributes.sleepImmune ? { sleepImmune: true } : {}),
       // 敌人是木桩时 enemyData 为空（或还是上一个敌人的），按地面单位算
       flying: !!enemyData && state.enemyBase.id === enemyData.id && enemyData.motion?.m_value === "FLY",
+      ...attackInterval(enemy.attributes),
     },
     scenario: { ...state.scenario },
     notices: { unsupported, ignored, assumptions },

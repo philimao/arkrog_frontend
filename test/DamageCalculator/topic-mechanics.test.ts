@@ -18,6 +18,7 @@ import {
   toTopicSpecItem,
   toggleMechanic,
 } from "~/modules/Tool/DamageCalculator/TopicSpecSection/components/generic-topic-spec-items";
+import { givesInitialSp } from "~/modules/Tool/DamageCalculator/relics/initial-sp";
 import { isBlackboardActiveForChar } from "~/modules/Tool/DamageCalculator/utils";
 import { RogueTopic, type CharData, type EnemyData, type RelicBuff } from "~/types/gameData";
 
@@ -96,7 +97,8 @@ describe("配置自检", () => {
       const results = candidates.map((enemyData) => apply([id], enemyData));
       expect(results.some((context) => Object.keys(changed(context)).length > 0)).toBe(true);
       // 每一条 buff 都至少对其中一种敌人生效（没有写了却永远用不上的 buff）
-      for (const buff of item.buffs) {
+      // 改初始技力的不进乘区，由 `engine/adapter.test.ts` 核对
+      for (const buff of (item.buffs as RelicBuff[]).filter((one) => !givesInitialSp(one))) {
         const single = { ...toTopicSpecItem(item), buffs: [buff] };
         const hit = candidates.some((enemyData) => {
           const context = CalculatorHelper.createAdditionContext();

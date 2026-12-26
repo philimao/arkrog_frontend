@@ -138,8 +138,6 @@ test("和伤害有关、还没有算的：说清楚是哪一样；页面上去�
     "enemy_damage_scale[ep]": "元素损伤",
     enemy_take_element_damage_up: "元素伤害",
     "enemy_take_element_damage_up[fix]": "元素伤害",
-    "modify_sp[born]": "初始技力",
-    "modify_sp[pioneer]": "初始技力",
     "modify_sp[attack_or_damage]": "隔几秒回技力",
     hit_to_add_sp: "造成伤害时回技力",
     "modify_sp_recover[sniper]": "技力自然回复",

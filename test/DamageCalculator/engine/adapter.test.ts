@@ -125,7 +125,6 @@ describe("适配层：藏品、词条、干员", () => {
         relic("疗养体验卡", "global_buff_normal", { key: "rogue_2_attr_up[limited]", attack_speed: 40, duration: 10 }),
         relic("按资源叠层", "char_attribute_mul", { atk: 0.05, stack_by_res: "gold", stack_by_res_cnt: 10 }),
         relic("没见过的", "some_new_buff", { whatever: 1 }),
-        relic("初始技力", "global_buff_stack", { key: "modify_sp[born]", sp: 18 }),
         relic("黑色郁金香", "global_buff_normal", { key: "x", atk: 0.6 }),
       ] as Any[],
     });
@@ -136,7 +135,6 @@ describe("适配层：藏品、词条、干员", () => {
       "relic:疗养体验卡",
       "relic:按资源叠层",
       "relic:没见过的",
-      "relic:初始技力",
       "relic:黑色郁金香",
     ]);
     expect(ids(input.notices.ignored)).toEqual(["relic:减费"]);
@@ -168,6 +166,57 @@ describe("适配层：藏品、词条、干员", () => {
     const king = calculator.build({ extraRelics: [combine("别的没算", { ...slower, name: "x" }, hound)] });
     expect(king.modifiers.spRecoveryPerSecAdd).toBe(-1);
     expect(king.notices.unsupported).toHaveLength(1);
+  });
+
+  test("初始技力：藏品加的、扣的、翻倍的都算；职业不符的不算；夹在 0 和上限之间", async () => {
+    await calculator.prepare(svrash); // 银灰 3：近卫，初始 75，上限 90
+    const everyone = "warrior|sniper|tank|medic|support|caster|special|pioneer";
+    const born = (sp: number, key = "modify_sp[born]", profession = everyone) => relic(`初始${sp}`, "global_buff_stack", { key, sp, "selector.profession": profession });
+    const twice = relic("凝冰砥石", "char_random_target_attribute", { cnt: 1, "multiplier@atk": 1, sp: 1, dynamicability: "rogue_3_DoubleInitialSP" });
+    const twiceOwn = relic("厉-朝闻道", "char_random_target_attribute", { cnt: 1, "multiplier@atk": 1, sp: 1, dynamicability: "double_Initial_sp_dynamic_ability" });
+    const withAll = (...relics: Any[]) => calculator.build({ extraRelics: relics }).operator.skill.initSp;
+    const start = (relics: Any[], topicItems: Any[] = []) => {
+      const { operator, notices, modifiers } = calculator.build({ extraRelics: relics, topicItems });
+      expect([notices.unsupported, modifiers]).toEqual([[], calculator.build().modifiers]);
+      return operator.skill.initSp;
+    };
+    expect(start([])).toBe(75);
+    expect(start([born(12)])).toBe(87);
+    expect(start([born(18)])).toBe(90);
+    expect(start([born(-20)])).toBe(55);
+    expect(start([born(-15), born(-80)])).toBe(0);
+    expect(start([born(15, "modify_sp[pioneer]", "pioneer")])).toBe(75);
+    // 同一种先求和：不会先加到 90 再减
+    expect([start([born(18), born(-20)]), start([born(-20), born(18)])]).toEqual([73, 73]);
+    // 不同种的一种一种来，每次都夹，所以看先后
+    const [more, less] = [born(30, "passive_modify_sp[born]"), born(-20)];
+    expect([start([more, less]), start([less, more])]).toEqual([70, 85]);
+    // 凝冰砥石翻加完以后的总数，厉-朝闻道翻自己的那份
+    expect([withAll(born(-50), twice), withAll(twice, born(-50))]).toEqual([50, 50]);
+    expect(withAll(twiceOwn, born(-50))).toBe(40);
+    const { TOPIC_CONFIGS } = await import("~/modules/Tool/DamageCalculator/topics");
+    const mutation = Object.values(TOPIC_CONFIGS as Record<string, Any>).flatMap((c) => (c.mechanics ?? []).flatMap((group: Any) => group.items)).find(({ id }: Any) => id === "rogue_2_mutation_8");
+    const mutated = calculator.build({ topicItems: [{ ...mutation, userActive: true, layer: 1 }] });
+    expect([mutated.operator.skill.initSp, mutated.modifiers.atkFinalMul, mutated.notices.unsupported]).toEqual([90, 0.25, []]);
+  });
+
+  test("初始技力和定时回技力在同一件里：初始技力照算，算不了的那一样单独报", async () => {
+    await calculator.prepare(svrash);
+    const own = calculator.build().operator.skill.initSp;
+    const everyone = "warrior|sniper|tank|medic|support|caster|special|pioneer";
+    const parts = [
+      relic("", "global_buff_normal", { key: "hit_to_add_sp", sp: 2, "selector.profession": everyone }),
+      relic("", "global_buff_stack", { key: "modify_sp[born]", sp: 5, "selector.profession": everyone }),
+    ];
+    const { operator, notices } = calculator.build({ extraRelics: [{ ...parts[0], id: "两样", name: "两样", buffs: parts.flatMap(({ buffs }) => buffs) }] });
+    expect([operator.skill.initSp, notices.unsupported.map(({ message }) => message)]).toEqual([own + 5, ["造成伤害时回技力没有算进结果"]]);
+    // 烙印之谜：回复变慢算不了，只算初始技力会算高
+    const brand = [
+      relic("", "global_buff_stack", { key: "modify_sp[born]", sp: 30, "selector.profession": everyone }),
+      relic("", "global_buff_normal", { key: "rogue_4_modify_sp_recover[final_scale]", sp_recovery_per_sec: -0.5, "selector.profession": everyone }),
+    ];
+    const half = calculator.build({ extraRelics: [{ ...brand[0], id: "烙印之谜", name: "烙印之谜", buffs: brand.flatMap(({ buffs }) => buffs) }] });
+    expect([half.operator.skill.initSp, half.notices.unsupported.map(({ message }) => message)]).toEqual([own, ["整件的效果没有算进结果"]]);
   });
 
   test("厉-无皎之昧：攻速照算；沙尘暴里的减攻击默认不勾、不提，勾上才算", async () => {
@@ -504,7 +553,7 @@ describe("适配层：带条件的藏品（勾选项、干员当前生命、给�
       [real("rogue_4_relic_fight_4", { layer: 10 }), { atk: 0.5, def: 0.5, maxHp: 0.5 }, "佣兵的饰物按给了这名干员算"],
       // 这两件没有写职业，不能因此也算给召唤物
       [real("rogue_5_relic_return_7", { layer: 3 }), { atk: 0.6, def: 0.6, maxHp: 0 }, "生还者合约按给了这名干员算"],
-      [real("rogue_3_relic_fight_8"), { atk: 1, def: 1, maxHp: 1 }, "凝冰砥石按给了这名干员算，初始技力翻倍没有算"],
+      [real("rogue_3_relic_fight_8"), { atk: 1, def: 1, maxHp: 1 }, "凝冰砥石按给了这名干员算"],
     ];
     for (const [relic, mul, assumption] of cases) {
       const got = run([relic]);
@@ -676,7 +725,7 @@ describe("适配层：召唤物的数据", () => {
     expect(operator.tokens).toEqual({
       [SHADOW]: {
         name: "魂灵之影",
-        base: { atk: 777, baseAttackTime: 1, attackSpeed: 100, spRecoveryPerSec: 1 },
+        base: { atk: 777, baseAttackTime: 1, attackSpeed: 100, spRecoveryPerSec: 1, maxHp: expect.any(Number) },
         maxDeployCount: 3,
         modifiers: expect.objectContaining({ atkMul: 0, spRecoveryPerSecAdd: 0 }),
         skill: { id: "sktok_wisdel_wward", spCost: 5, initSp: 0, blackboard: { sluggish: 1, sp_min: 0, sp_max: 3 } },
@@ -689,6 +738,16 @@ describe("适配层：召唤物的数据", () => {
     expect([atk(2, 45), atk(2, 120), atk(5, 90)]).toEqual([718, 777, 777]);
     // 清单里没有点名召唤物的干员不带这一项
     expect((await calculator.prepare(loadSample("维娜·维多利亚三技能打高普尼克"))).operator).not.toHaveProperty("tokens");
+  });
+
+  test("敌人的攻击间隔把攻速算进去；免疫沉睡的才发那一项", async () => {
+    await calculator.prepare(wisdel);
+    const state = calculator.state();
+    const enemyOf = (attributes: Any) => buildEngineInput({ ...state, enemyBase: { ...state.enemyBase, attributes: { ...state.enemyBase.attributes, ...attributes } } }).enemy;
+    expect(enemyOf({ baseAttackTime: 3.5, attackSpeed: 100, sleepImmune: false })).toMatchObject({ attackIntervalSec: 3.5 });
+    expect(enemyOf({ sleepImmune: false })).not.toHaveProperty("sleepImmune");
+    expect(enemyOf({ baseAttackTime: 3, attackSpeed: 150, sleepImmune: true })).toMatchObject({ attackIntervalSec: 2, sleepImmune: true });
+    expect(enemyOf({ baseAttackTime: 0 })).not.toHaveProperty("attackIntervalSec");
   });
 
   test("带哪几种召唤物由调用方给：没点名的不带，表里没有的跳过", async () => {

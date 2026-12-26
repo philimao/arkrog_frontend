@@ -150,7 +150,7 @@ export function updateCharState(
     charData,
     charSpecConfigsOf,
   }: {
-    charInput: Pick<CharInput, "skills" | "equips" | "attributeModifier" | "candleHolder" | "dygmnyTile" | "charSpec">;
+    charInput: Pick<CharInput, "skills" | "equips" | "attributeModifier" | "candleHolder" | "dygmnyTile"> & { charSpec: PickedSpec[] };
     charData: CharData;
     charSpecConfigsOf: (skillKey: string, uniEquipId: string) => CharSpecConfig[];
   },
@@ -201,9 +201,12 @@ export function updateCharState(
   };
 }
 
+/** 哪一项配置选了哪一个，生不生效、多少数由配置现算 */
+type PickedSpec = Pick<CharSpec, "label" | "key">;
+
 /** 干员特殊配置：选过的沿用，解锁条件和潜能不够的不生效 */
 export function updateCharSpec(
-  { potential, charSpec, ...training }: Training & { potential: number; charSpec: CharSpec[] },
+  { potential, charSpec, ...training }: Training & { potential: number; charSpec: PickedSpec[] },
   charSpecConfigs: CharSpecConfig[],
 ) {
   return charSpecConfigs.map((config) => {

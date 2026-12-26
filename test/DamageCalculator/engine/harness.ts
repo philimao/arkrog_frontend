@@ -49,12 +49,15 @@ export function loadSample(name: string): CalculatorSample {
 /**
  * 后端清单接口返回的 `data`，这里只用来查「这名干员要带哪些召唤物」。什么时候要更新，见后端仓库的 `engine-client.md` 第 6.3 节。
  */
-function loadCatalog(): EngineCatalog {
+export function loadCatalog(): EngineCatalog {
   const catalog: EngineCatalog = readJson(path.join(DATA, "engine-catalog.json"));
   if (catalog.schemaVersion !== ENGINE_API_VERSION)
     throw new Error(`engine-catalog.json 的格式版本是 ${catalog.schemaVersion}，现在是 ${ENGINE_API_VERSION}：从后端仓库重新复制`);
   return catalog;
 }
+
+/** 要拦住请求的用例设它：等它返回了才给数据，抛错就是取不到。用完记得清掉 */
+export const network: { before?: (url: string) => void | Promise<void> } = {};
 
 /** 各主题没有任何难度倍率的一档 */
 const NEUTRAL: Record<string, number> = { rogue_1: 0, rogue_2: 0, rogue_3: 0, rogue_4: 3, rogue_5: 3, rogue_6: 4 };
@@ -105,6 +108,7 @@ export async function createCalculator(): Promise<Calculator> {
   const bundle = readJson(path.join(DATA, "engine-validation/backend-bundle.json"));
   const levels = readJson(path.join(DATA, "engine-validation/backend-levels.json"));
   const get = async (url: string) => {
+    await network.before?.(url);
     if (url === "/gamedata/version") return bundle.version;
     if (url.startsWith("/gamedata/bundle/v/")) return structuredClone(bundle.basic);
     if (url.startsWith("/gamedata/bundle-ext/v/")) return structuredClone(bundle.ext);

@@ -35,6 +35,7 @@ export default memo(function Rogue5Selector() {
     setRogue5Coppers,
     setRogue5WrathSpecItems,
     setRogue5CopperSpecItems,
+    editSpecItem,
   } = useDamageCalculatorStore(
     useShallow((state) => ({
       rogueInput: state.rogueInput,
@@ -44,6 +45,7 @@ export default memo(function Rogue5Selector() {
       rogue5_copper_spec_items: state.rogue5_copper_spec_items,
       setRogue5WrathSpecItems: state.setRogue5WrathSpecItems,
       setRogue5CopperSpecItems: state.setRogue5CopperSpecItems,
+      editSpecItem: state.editSpecItem,
     })),
   );
   /** 岁时天象 */
@@ -122,9 +124,6 @@ export default memo(function Rogue5Selector() {
               .filter((copperWrapper) => copperWrapper.name.startsWith(type))
               .map((copperWrapper) => {
                 const condition = getRelicCondition(copperWrapper);
-                // 返回新数组（新对象引用），确保 CalcCenter 的 topicSpecItems(useMemo) 重算
-                const update = (patch: { layer: number } | { conditionOn: boolean }) =>
-                  setRogue5CopperSpecItems((items) => items.map((item) => (item.id === copperWrapper.id ? { ...item, ...patch } : item)));
                 const buffStrs: string[] = [];
                 const showBuffs = false;
                 if (import.meta.env.DEV && showBuffs) {
@@ -166,7 +165,7 @@ export default memo(function Rogue5Selector() {
                             name={copperWrapper.name}
                             condition={condition}
                             checked={isConditionOn(copperWrapper, condition, {})}
-                            onChange={(conditionOn) => update({ conditionOn })}
+                            onChange={(conditionOn) => editSpecItem(copperWrapper.id, { conditionOn })}
                           />
                         )}
                         {buffStrs.length > 0 && (
@@ -183,7 +182,7 @@ export default memo(function Rogue5Selector() {
                           value={copperWrapper.layer}
                           limit={copperLayerLimit(copperWrapper)}
                           // 层数经 topicSpecItems → analyzeTopicSpec → applyRelic 读取 item.layer 生效
-                          updateLayer={(layer: number) => update({ layer })}
+                          updateLayer={(layer: number) => editSpecItem(copperWrapper.id, { layer })}
                         />
                       )}
                     </StyledGridItemInner>

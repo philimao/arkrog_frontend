@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-23
+last-verified: 2026-12-26
 sources:
   - app/types/gameData.ts
   - app/stores/damageCalculator/calcTypes.ts
@@ -11,6 +11,8 @@ sources:
   - app/stores/damageCalculator/slices/charSlice.ts
   - app/stores/damageCalculator/slices/enemySlice.ts
   - app/stores/damageCalculator/calcUtils/gameDataUtils.ts
+  - app/stores/damageCalculator/calcUtils/savedTopic.ts
+  - app/stores/damageCalculator/calcUtils/specItems.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
   - app/modules/Tool/DamageCalculator/topics/types.ts
   - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
@@ -32,10 +34,9 @@ sources:
 接入一个新主题，主要工作是写一份主题配置 `topics/rogue_N.ts`：难度词条、逐层增幅、局外成长、关卡导航、主题机制都在里面。配置字段和写法见 [11-topic-config.md](11-topic-config.md)，本手册只列**步骤**和**配置之外仍要改的地方**。下文用 `rogue_7` 代指新主题。
 
 > ⚠️ **编译器只能兜住一部分。**
-> 给 `RogueTopic` 加成员后，不带断言的 `Record<RogueTopic, …>` 字面量会报错：`topics/index.ts` 的 `TOPIC_CONFIGS`、`utils.ts` 的 `ALL_TOPIC_TECHTREE_BUFF`、`TopicSpecSection/TopicSpecTrigger.tsx` 的 `triggerConfigs`。本地存档的保存分支、本地存档类型、专用面板的组装分支都不会报错。仓库的 `pnpm typecheck` 本来就有存量错误，要看**新增**的错误，不要只看是否通过。
+> 给 `RogueTopic` 加成员后，不带断言的 `Record<RogueTopic, …>` 字面量会报错：`topics/index.ts` 的 `TOPIC_CONFIGS`、`utils.ts` 的 `ALL_TOPIC_TECHTREE_BUFF`、`TopicSpecSection/TopicSpecTrigger.tsx` 的 `triggerConfigs`。读存档时的专属字段、专用面板的组装分支都不会报错。仓库的 `pnpm typecheck` 本来就有存量错误，要看**新增**的错误，不要只看是否通过。
 
-> ⚠️ **改了 `CalculatorLocalState` 结构却没有递增版本号，旧存档会按新结构读出。**
-> `VersionLocalStorage` 只比较版本号，不检查结构。见第 4 步。
+> ⚠️ **接入新主题不用动存档的版本号。** 加主题、加可选字段，旧存档照样能读。改了已有字段的意思或形状才要把 `localStorage.ts` 的版本号加 1，代价是大家存的练度和选择一起清空。
 
 ## 前置：后端数据先就位
 
@@ -50,9 +51,9 @@ sources:
 | 1 | `app/types/gameData.ts` 的 `RogueKey`、`RogueTopic` | 联合类型与枚举各加一项 | 后续步骤无法进行 |
 | 2 | `topics/rogue_7.ts`、`topics/index.ts` 的 `TOPIC_CONFIGS` | **写主题配置并登记** | 编译失败 |
 | 3 | `utils.ts` 的 `ALL_TOPIC_TECHTREE_BUFF` | 加一行指向 `TOPIC_CONFIGS[…].techTree`，不要另写数值 | 编译失败 |
-| 4 | `app/stores/damageCalculator/` 的 `calcTypes.ts`、`calcConstants.ts`、`localStorage.ts` | 状态类型、默认值、存档类型与版本号 | 缺默认值：选中新主题时 `setRogueKey` 抛 TypeError，只见于控制台，下拉选不动 |
+| 4 | `app/stores/damageCalculator/` 的 `calcTypes.ts`、`calcConstants.ts` | 状态类型、默认值 | 缺默认值：选中新主题时 `setRogueKey` 抛 TypeError，只见于控制台，下拉选不动 |
 | 5 | `TopicSpecSection/TopicSpecTrigger.tsx` 的 `triggerConfigs` | 底栏入口的文案与背景图 | 编译失败 |
-| 6 | `calculator/CalcCenter.tsx` 的保存 effect | 本地存档分支 | 新主题的选择不写入存档，无报错 |
+| 6 | `calcUtils/savedTopic.ts` 的 `usableInput`（有专属字段时） | 读存档时带上专属字段 | 刷新后专属字段回到默认值，无报错 |
 | 7 | 专用面板（仅当通用面板不够用） | 见第 7 步，共七处 | 弹层空白、入口不出现，或**选了却不参与计算** |
 | 8 | 主题特例，见第 8 步 | 按需 | 见各项 |
 | 9 | 藏品适配 | 见[藏品接入手册](03-relic-adaptation-guide.md) | 藏品置灰 |
@@ -74,17 +75,17 @@ sources:
 
 `ALL_TOPIC_TECHTREE_BUFF` 只是供下拉使用的汇总，数据在主题配置的 `techTree` 里。
 
-## 4. 状态、默认值与存档
+## 4. 状态与默认值
 
 1. **`calcTypes.ts` 的 `RogueInput`**：按主题逐个声明。没有专属字段就用 `RougeTopicInput`；有的话参照 rogue_4～6 展开并追加。
 2. **`calcConstants.ts` 的 `initialCalcGameDataState.rogueInput`**：加默认条目。
    - 惯例是最高难度与点满的局外成长。
    - `tech` 必须等于配置里某个 `label`，否则科技树静默不加成。`topic-difficulty.test.ts` 的配置自检会查这一项和难度上限。
    - `zone` 要真实存在，`layer` 与它对应。
-3. **`localStorage.ts`**：在 `CalculatorLocalState.rougeTopic` 加键。它是 `Partial`，漏了不报错。有专属字段就新建 `Rouge7State`。改了结构就把 `calculatorStorage` 的版本号加 1；代价是用户的旧存档会被整体清空。
-4. **`setRogueKey`**（`slices/gameDataSlice.ts`）：共通字段的重置是通用代码。有专属字段时要在**两处**加重置分支，一处在 `set()` 之前的深拷贝上，一处在 `set()` 回调里。漏掉时，上次的选择会继续参与计算。
 
-> 既有拼写就是 **Rouge**（`RougeBaseState`、`rougeTopic`），文件名是 `VersionLocalStoarge.ts`。新增时沿用，不要顺手改。
+存档的类型（`localStorage.ts` 的 `SavedTopic`）直接用 `RogueInput`，换主题时 `setRogueKey` 整份换成默认值，这两处都不用改。
+
+> 既有拼写就是 **Rouge**（`rougeTopic`），文件名是 `VersionLocalStoarge.ts`。沿用，不要顺手改。
 
 ## 5. 底栏入口
 
@@ -92,25 +93,25 @@ sources:
 
 既没有 `mechanics` 也没有专用面板的主题不显示入口，但 `triggerConfigs` 仍要写。
 
-## 6. 存档保存分支
+## 6. 读存档
 
-`CalcCenter` 的保存 effect 按主题逐个写分支。没有专属字段的主题，把枚举加进 rogue_1～3 共用的那个条件；有专属字段的单独写一段。
+存的时候 `rogueInput` 里这个主题的字段全都会存，不用改。读的时候 `calcUtils/savedTopic.ts` 的 `usableInput` 逐项核对，**有专属字段的要在它的 `switch` 里加一段**，漏了刷新后会回到默认值。再在 `test/DamageCalculator/saved-topic.test.ts` 的 `SCENES` 里加一种情形。
 
-`rougeTopic` 目前**只写不读**：恢复时只用到主题、干员名和干员养成，见 [known-issues.md](known-issues.md)。所以漏改暂时看不出来，但仍要写全。
+存什么、什么时候读，见[模块 01 第 6 节](01-architecture.md#6-特殊分支与已知现状)。
 
 ## 7. 主题机制
 
-**优先用通用面板**：在配置里写 `mechanics` 即可，写法见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。它不支持图标、按难度变化的分级数值、层数输入，也不会存档。
+**优先用通用面板**：在配置里写 `mechanics` 即可，写法见 [11-topic-config.md 第 4 节](11-topic-config.md#4-主题机制mechanics)。它不支持图标、按难度变化的分级数值、层数输入。
 
 需要这些能力时做专用面板，参照 `Rogue6Selector`，要改的地方有：
 
 1. `components/Rogue7Selector.tsx`：在 `useEffect` 里把配置加工成 `ITopicSpecItem[]` 写入 store。
 2. `calcTypes.ts` 与 `calcConstants.ts`：spec items 数组、选中状态字段、action 签名与初始值。
-3. `gameDataSlice.ts`：对应的 action，以及第 4 步的两处重置。
+3. `gameDataSlice.ts`：对应的 action。列表的用 `rebuildList`；并在 `calcUtils/specItems.ts` 的 `SPEC_LISTS` 里登记，不然停用、层数在换难度和刷新后会丢，重置时也清不掉。
 4. `TopicSpecSelector.tsx` 的 `switch`：加 `case`。
 5. `TopicSpecTrigger.tsx`：`allowedRogueKeys` 加主题，并为每个 spec items 列表加一段 `TopicSpecTriggerNode`。
 6. `CalcCenter.tsx` 的 `topicSpecItems`：加组装分支。**漏掉时界面显示已选中，但效果不参与计算，也没有报错。**
-7. `CalcCenter.tsx` 的保存分支：带上专属字段。
+7. `calcUtils/savedTopic.ts` 的 `usableInput`：读存档时带上专属字段。
 
 选择器组件必须保持常驻挂载，原因见 [05-topic-spec-and-enemy-spec.md](05-topic-spec-and-enemy-spec.md)。
 

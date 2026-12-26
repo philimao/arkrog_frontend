@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - package.json
   - vite.config.ts
@@ -19,6 +19,8 @@ sources:
   - test/DamageCalculator/manual-input.test.ts
   - test/DamageCalculator/operator-modifier.test.ts
   - test/DamageCalculator/training.test.ts
+  - test/DamageCalculator/saved-topic.test.ts
+  - test/DamageCalculator/saved-operator.test.ts
   - test/DamageCalculator/operator-display.test.ts
   - test/DamageCalculator/relic-cards.test.ts
   - test/DamageCalculator/enemy-specs.test.ts
@@ -84,7 +86,7 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-25 `pnpm test` 的运行结果：43 个测试文件中 36 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 561 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-26 `pnpm test` 的运行结果：45 个测试文件中 38 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 615 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
@@ -110,6 +112,8 @@ sources:
 | `copper-layer.test.ts` | 通宝层数按倍数放大增益 |
 | `rogue6-scraps.test.ts` | rogue_6 的零件清单与可选项 |
 | `navigation-race.test.ts` | 关卡加载期间切换导航，过期响应不覆盖新选择 |
+| `saved-topic.test.ts` | 刷新、离开再回来以后，选好的都还在：六个主题各摆一种情形，存一份、重开、读回来，前后逐字相同；旧存档、用不了的存档、断网、中途换主题；重置以后和只留着练度重新打开一样，撤销以后和重置前一样 |
+| `saved-operator.test.ts` | 刷新以后给干员选的都还在：手填的加成、场景选项、特殊配置；换干员时哪些留哪些回到默认；用不了的存档 |
 | `skill-status.test.ts` | 一个技能公式有没有实现、后端能不能算，下拉里哪些置灰、干员特殊配置什么时候显示 |
 | `operator-attributes.test.ts` | 干员区的面板表：四项用后端算的，还在算就占位，给不出来才用公式的；和后端差的数并进算式 |
 | `use-engine-panel.test.ts` | 上面那个占位的时限 |

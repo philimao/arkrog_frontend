@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-24
+last-verified: 2026-12-26
 sources:
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/calculator/calculator.ts
@@ -25,6 +25,9 @@ sources:
   - app/stores/damageCalculator/slices/relicSlice.ts
   - app/stores/damageCalculator/slices/uiSlice.ts
   - app/stores/damageCalculator/calcUtils/gameDataUtils.ts
+  - app/stores/damageCalculator/calcUtils/savedOperator.ts
+  - app/stores/damageCalculator/calcUtils/savedTopic.ts
+  - app/stores/damageCalculator/calcUtils/specItems.ts
   - app/stores/damageCalculator/localStorage.ts
   - app/types/gameData.ts
 ---
@@ -178,8 +181,8 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 | useEffect ③ | enemyBase、globalAnalysisResult | `setEnemyExpression`（敌人属性表达式树，供面板悬浮公式） |
 | useMemo `enemyInput` | enemyBase、globalAnalysisResult | 敌人最终面板数值，**不写入 store**，仅在组件内传给计算 |
 | useEffect ④ | charInput、enemyInput、globalAnalysisResult、selectedRelics、rogueInput 等 | `calculator(input)` → `setCalcOutput`；同时 `CalculatorHelper.print` 打印标准日志 |
-| useEffect ⑤ | charInput、enemyBase、rogueInput、stageId、selectedIds | 持久化到 `calculatorStorage`（`app/stores/damageCalculator/localStorage.ts`） |
-| useEffect ⑥ | `[]`（仅首载） | 从 localStorage 恢复主题与干员（受 `localStateInited` 守卫，见第 6 节） |
+| useEffect ⑤ | charInput、resultView、rogueInput、stageId、敌人和它的词条、藏品和主题机制上改过的 | 存到 `calculatorStorage`（`app/stores/damageCalculator/localStorage.ts`） |
+| useEffect ⑥ | `[]`（每次进页面） | 从存档恢复，见第 6 节 |
 
 计算入口 `calculator/calculator.ts` 的 `calculator` 只做一件事：按 `input.charData.name` 从注册表取干员实现并调用。结果消费方：
 
@@ -249,18 +252,50 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 > ⚠️ 这些藏品**不是用户选的**，但会进入 `selectedRelics` 参与计算。做"选中藏品 → buff 量"对账或录制 fixture 时，必须把自动注入项计入预期，否则会出现"凭空多出来的加成"。关卡 ID 名单为版本敏感硬编码，登记于 [version-sensitive-hardcode.md](version-sensitive-hardcode.md)。
 
-### 模块级 localStateInited 与 resetStore 空操作
+### 本地存档：存什么，什么时候读、什么时候写
 
-两个相互纠缠的现状，共同决定了"离开再回到 /tool 页"的行为：
+选好的东西存在浏览器的 `localStorage` 里，键是 `calculator-local-state`，类型和版本号在 `app/stores/damageCalculator/localStorage.ts`。刷新页面、离开 `/tool` 再回来，都从存档恢复。
 
-- `calculator/CalcCenter.tsx` 顶部的 `localStateInited` 是**模块级变量**（不是 state/ref）：首个 CalcCenter 实例完成 localStorage 恢复后置 true，此后组件即使卸载重挂（路由往返、HMR）也**不再恢复**本地状态；保存 effect 则以它为闸门，置 true 前不写 localStorage。
-- `app/stores/damageCalculator/slices/calculatorSlice.ts` 的 `resetStore` 是**空操作**——重置逻辑被注释掉了，只剩 console.log。`app/modules/Tool/index.tsx` 的 `ToolIndexWrapper` 在卸载时仍会调用它，但 store 实际不重置。
+| 存什么 | 存几份 | 重置以后 |
+|---|---|---|
+| 主题 | 一份 | 不变 |
+| 这个主题的难度、科技树、区域、关卡、层数 | 每个主题一份，只读最后用的那份 | 默认 |
+| 敌人和它的词条；木桩上自己填的、复制来的数 | 同上 | 默认 |
+| 藏品，连同层数、勾选、停用、干员当前生命 | 同上 | 默认 |
+| 主题机制，连同投出次数、勾选、停用 | 同上 | 默认 |
+| 干员 | 一份 | 不变 |
+| 练度 | 每名干员一份 | 不变 |
+| 手填的加成，伺烛客、化境地块 | 每名干员一份 | 默认，每名干员的都清 |
+| 场景选项、干员特殊配置 | 只有页面上这名干员的，换干员就回到默认 | 默认 |
+| 结果看简洁版还是详细版 | 一份 | 不变 |
 
-首次恢复只包括主题和干员：`setRogueKey` 会把区域、关卡、难度等重置成默认值，见 [known-issues.md](known-issues.md)。
+**写**：`CalcCenter` 的 effect ⑤ 用 `writeTopic`（`calcUtils/savedTopic.ts`）存主题这一侧，用 `writeOperator`（`calcUtils/savedOperator.ts`）存干员这一侧。藏品、机制、手填加成、场景选项、特殊配置都只记改过的，没动过的不记，以后默认值变了才跟得上。没选敌人时 `enemyName` 也是木桩的 id，靠有没有 `dummy` 分清。
 
-两者叠加的净效果：同一页面会话内，离开 /tool 再回来，zustand store 里的干员/藏品/主题选择全部原样保留（靠"没重置"而非"恢复"实现）；重新进入时 `initStore` 会重新灌入解包数据并重置关卡/敌人/藏品映射，但不会动 `charInput`、`rogueInput.topic` 等交互状态。
+**读**：`CalcCenter` 每次挂上读一次，读完之前不写（`restored`）。`restoreTopic` 把存档交给 `setRogueKey`，逐项核对，用得了的换掉默认值：
 
-> ⚠️ 这是"现状"而非"设计"：若未来有人恢复 `resetStore` 的实现，而 `localStateInited` 仍为 true 跳过恢复，二次进入会得到一个既没重置干净又没恢复的混合状态。改动任一处前先读 [known-issues.md](known-issues.md) 中的登记项。
+| 存档里的 | 用不了的时候 |
+|---|---|
+| 难度、科技树、层数 | 不在下拉的选项里：默认值 |
+| 藏品、机制 | 没有了、置灰了：去掉 |
+| 区域 | 没有了：区域、关卡、层数都用默认值 |
+| 关卡 | 不在这个区域的列表里：第一关 |
+| 敌人、词条的选项 | 没有了：不选敌人、默认的那一项 |
+| 手填的加成 | 超出范围：夹回来。不是数字：0 |
+| 场景选项、特殊配置 | 没有了、值不对：默认值 |
+
+场景选项读的时候先原样拿着：这时后端的清单多半还没到，分不出哪些还有用。用的时候由 `resolveScenario` 对着清单核对。
+
+存的那一关取不到数据时，先换成同一区域的第一关、别的照样恢复，再不行就用默认的。**这时不改存档**：多半是网络不好，用户没再动过就原样留着，下次进来还能完整恢复；动过了才按新的写。
+
+在页面里换主题不读存档，一律用默认值；换过去以后，那个主题原来存的会被盖掉。
+
+**每次进页面都要恢复**，因为 `app/modules/Tool/index.tsx` 的 `ToolIndexWrapper` 每次都调用 `initStore` 重新灌解包数据，关卡、敌人、藏品会被重置。
+
+> ⚠️ 灌数据和恢复都要等关卡数据。离开时没做完的那一次晚到了不能再生效，不然会把下一次恢复好的清掉：`ToolIndexWrapper` 离开后不再往下做，`initStore`、`setRogueKey` 各有请求序号，只认最后一次。
+
+**改机制的层数、勾选、停用走 `editSpecItem`，不要直接改列表。** 灵感、岁时、通宝这些列表由面板组件按难度重建，用户改过的另记在 `specItemEdits`，重建以后由 `settleSpecItems`（`calcUtils/specItems.ts`）补回去。每次都从面板建好时的样子补起，所以清掉 `specItemEdits` 就回到默认。
+
+**重置**：底栏的「重置」（`RelicSection/ResetButton.tsx`）调用 `resetInputs`。它不先弹窗确认，返回一个撤销用的函数，点提示条里的「撤销」就把页面和存档放回重置之前。先取关卡数据再动别的，取不到时什么都不变。加了新的用户输入，要同时想好存不存、重置清不清，并加进 `slices/gameDataSlice.ts` 的 `INPUTS`，不然撤销时放不回去。
 
 ## 7. 模块目录地图
 

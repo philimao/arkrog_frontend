@@ -11,6 +11,7 @@ import {
   type TrainingWish,
 } from "../calcUtils/charUtils";
 import { getCharImpl } from "~/modules/Tool/DamageCalculator/calculator/impls";
+import { usableCharSpec, usableModifier, usableScenario } from "../calcUtils/savedOperator";
 import { calculatorStorage } from "../localStorage";
 import { keepScenario, scenarioOptionsOf } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
 
@@ -19,6 +20,10 @@ const charSpecConfigsOf = (charName: string) => (skillKey: string, uniEquipId: s
   const configs = getCharImpl(charName).charSpecConfigs;
   return ["default", skillKey, uniEquipId].flatMap((key) => configs[key] ?? []);
 };
+
+/** 还是这名干员：场景选项里还适用的留着。清单没到时分不出来，先都留着，用的时候会再核对 */
+const keptScenario = ({ engineCatalog, engineScenario }: Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, skillKey: string) =>
+  engineCatalog ? keepScenario(scenarioOptionsOf(engineCatalog, skillKey), engineScenario) : engineScenario;
 
 /** 改练度、技能、模组里的几样，其余的跟着联动（规则见 `updateCharState`）。技能、模组可能被换掉，所以特殊配置和场景选项每次都重算 */
 function retrain(state: SlicedCalcCharState & Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, change: Partial<TrainingWish>) {
@@ -30,8 +35,7 @@ function retrain(state: SlicedCalcCharState & Pick<SlicedCalculatorState, "engin
     { phaseLevel, level, skillKey, skillLevel, uniEquipId: wantedUniEquipId, uniEquipLevel, potential, ...change },
   );
   state.charSpecConfigs = configsOf(state.charInput.skillKey, state.charInput.uniEquipId);
-  if (state.charInput.skillKey !== skillKey)
-    state.engineScenario = keepScenario(scenarioOptionsOf(state.engineCatalog, state.charInput.skillKey), state.engineScenario);
+  if (state.charInput.skillKey !== skillKey) state.engineScenario = keptScenario(state, state.charInput.skillKey);
 }
 
 export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharActions> = (set, get) => ({
@@ -53,7 +57,7 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       undefined,
       "setCharData",
     ),
-  setActiveCharName: (charName, skill_table, uniequip_table) => {
+  setActiveCharName: (charName, skill_table, uniequip_table, picked) => {
     // TODO 缓存
     const state = get();
     const { charList } = state;
@@ -77,13 +81,8 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       uniEquipLevel: saved?.uniEquipLevel ?? init.uniEquipLevel,
     };
 
-    // 获取干员属性额外修改，可能有缓存
-    const charModifier = state.charsModifier[charName] || {
-      atkOutPercent: 0,
-      atkInPercent: 0,
-      atkFinal: 0,
-      atkSpd: 0,
-    };
+    // 手填的加成。这次打开页面以后填过的在 store 里，以前填的在存档里
+    const charModifier = state.charsModifier[charName] ?? usableModifier(saved?.attributeModifier);
 
     const configsOf = charSpecConfigsOf(charName);
     const charInput = updateCharState(
@@ -94,7 +93,7 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
           attributeModifier: charModifier,
           candleHolder: saved?.candleHolder ?? false,
           dygmnyTile: saved?.dygmnyTile ?? false,
-          charSpec: [],
+          charSpec: usableCharSpec(picked?.charSpec),
         },
         charData,
         charSpecConfigsOf: configsOf,
@@ -111,7 +110,8 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
         state.charSpecConfigs = configsOf(skillKey, uniEquipId);
         state.charInput = charInput;
         // 换了干员，上一名干员选的场景选项一个都不带过来
-        state.engineScenario = sameChar ? keepScenario(scenarioOptionsOf(state.engineCatalog, skillKey), state.engineScenario) : {};
+        if (!sameChar) state.engineScenario = {};
+        state.engineScenario = picked ? usableScenario(picked.scenario) : keptScenario(state, skillKey);
       },
       undefined,
       "setActiveCharName",
@@ -128,6 +128,19 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
       },
       undefined,
       "removeActiveCharName",
+    );
+  },
+  resetOperator: () => {
+    set(
+      (state) => {
+        state.charsModifier = {};
+        state.engineScenario = {};
+        if (!state.charInput) return;
+        Object.assign(state.charInput, { attributeModifier: usableModifier(undefined), candleHolder: false, dygmnyTile: false, charSpec: [] });
+        retrain(state, {});
+      },
+      undefined,
+      "resetOperator",
     );
   },
   removeCharData: (i) =>

@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - app/modules/Tool/DamageCalculator/topics/types.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
@@ -184,7 +184,7 @@ sources:
 - **切换主题**：`setRogueKey` 清空 `topicSpecItems`，`pruneMechanics` 也会去掉不属于当前主题的条目。
 - **底栏「清空」**：清空已选藏品和 `topicSpecItems`。专用面板的选中状态不在 `topicSpecItems` 里，不受影响。
 - `buffs` 为空的条目只作展示，不可选，标「未计入」。
-- 选中的机制不写入本地存档。
+- 选中的、停用的都写进本地存档，刷新后按原来的先后重新选一遍；那时已经选不了的跳过。
 
 ### 4.3 `buffs` 的写法
 

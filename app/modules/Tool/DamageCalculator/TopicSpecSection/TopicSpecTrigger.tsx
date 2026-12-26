@@ -97,14 +97,9 @@ export default memo(function TopicSpecTrigger() {
     rogue5_wrath_spec_items,
     rogue5_copper_spec_items,
     rogue4_disaster_spec_items,
-    setRogue4InspirationSpecItems,
-    setRogue5WrathSpecItems,
-    setRogue5CopperSpecItems,
-    setRogue4DisasterSpecItems,
     rogue6_utopia_spec_items,
-    setRogue6UtopiaSpecItems,
     rogue6_scrap_spec_items,
-    setRogue6ScrapSpecItems,
+    editSpecItem,
     topicSpecItems,
     setTopicSpecItems,
   } = useDamageCalculatorStore(
@@ -114,14 +109,9 @@ export default memo(function TopicSpecTrigger() {
       rogue5_wrath_spec_items: state.rogue5_wrath_spec_items,
       rogue5_copper_spec_items: state.rogue5_copper_spec_items,
       rogue4_disaster_spec_items: state.rogue4_disaster_spec_items,
-      setRogue4InspirationSpecItems: state.setRogue4InspirationSpecItems,
-      setRogue5WrathSpecItems: state.setRogue5WrathSpecItems,
-      setRogue5CopperSpecItems: state.setRogue5CopperSpecItems,
-      setRogue4DisasterSpecItems: state.setRogue4DisasterSpecItems,
       rogue6_utopia_spec_items: state.rogue6_utopia_spec_items,
-      setRogue6UtopiaSpecItems: state.setRogue6UtopiaSpecItems,
       rogue6_scrap_spec_items: state.rogue6_scrap_spec_items,
-      setRogue6ScrapSpecItems: state.setRogue6ScrapSpecItems,
+      editSpecItem: state.editSpecItem,
       toggleShowTopicSpec: state.toggleShowTopicSpec,
       topicSpecItems: state.topicSpecItems,
       setTopicSpecItems: state.setTopicSpecItems,
@@ -132,19 +122,8 @@ export default memo(function TopicSpecTrigger() {
   const isGenericTopic = !!getTopicConfig(rogueInput.topic)?.mechanics;
   const allowedRogueKeys = [RogueTopic.ROGUE_4, RogueTopic.ROGUE_5, RogueTopic.ROGUE_6];
 
-  /** 主题切换激活状态 */
-  function toggleTopicSpecUserActive(
-    item: ITopicSpecItem,
-    callback: (callback: (wraths: ITopicSpecItem[]) => ITopicSpecItem[]) => void,
-  ) {
-    callback((state) => {
-      const updated = state.find((find) => find.id === item.id);
-      if (updated) {
-        updated.userActive = !updated.userActive;
-      }
-      return state;
-    });
-  }
+  /** 点节点：停用、恢复 */
+  const toggleActive = ({ id, userActive }: ITopicSpecItem) => editSpecItem(id, { userActive: !userActive });
 
   if (isGenericTopic || allowedRogueKeys.includes(rogueInput.topic)) {
     return (
@@ -159,49 +138,51 @@ export default memo(function TopicSpecTrigger() {
           {isGenericTopic && (
             <TopicSpecTriggerNode
               items={topicSpecItems}
-              onClick={(item) => toggleTopicSpecUserActive(item, setTopicSpecItems)}
+              onClick={({ id }) =>
+                setTopicSpecItems((items) => items.map((item) => (item.id === id ? { ...item, userActive: !item.userActive } : item)))
+              }
             />
           )}
           {/* 灵感 */}
           {rogueInput.topic === RogueTopic.ROGUE_4 && (
             <TopicSpecTriggerNode
               items={rogue4_inspiration_spec_items.filter((item) => item.id === rogueInput.rogue_4.inspiration)}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue4InspirationSpecItems)}
+              onClick={toggleActive}
             />
           )}
           {/* 年代 */}
           {rogueInput.topic === RogueTopic.ROGUE_4 && (
             <TopicSpecTriggerNode
               items={rogue4_disaster_spec_items.filter((item) => item.id === rogueInput.rogue_4.disaster)}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue4DisasterSpecItems)}
+              onClick={toggleActive}
             />
           )}
           {/* 岁时 */}
           {rogueInput.topic === RogueTopic.ROGUE_5 && (
             <TopicSpecTriggerNode
               items={rogue5_wrath_spec_items.filter((item) => rogueInput.rogue_5.wraths.includes(item.id))}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue5WrathSpecItems)}
+              onClick={toggleActive}
             />
           )}
           {/* 理想域 */}
           {rogueInput.topic === RogueTopic.ROGUE_6 && (
             <TopicSpecTriggerNode
               items={rogue6_utopia_spec_items.filter((item) => rogueInput.rogue_6.utopias.includes(item.id))}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue6UtopiaSpecItems)}
+              onClick={toggleActive}
             />
           )}
           {/* 零件 */}
           {rogueInput.topic === RogueTopic.ROGUE_6 && (
             <TopicSpecTriggerNode
               items={rogue6_scrap_spec_items.filter((item) => rogueInput.rogue_6.scraps.includes(item.id))}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue6ScrapSpecItems)}
+              onClick={toggleActive}
             />
           )}
           {/* 通宝 */}
           {rogueInput.topic === RogueTopic.ROGUE_5 && (
             <TopicSpecTriggerNode
               items={rogue5_copper_spec_items.filter((item) => rogueInput.rogue_5.coppers.includes(item.id))}
-              onClick={(item) => toggleTopicSpecUserActive(item, setRogue5CopperSpecItems)}
+              onClick={toggleActive}
             />
           )}
         </StyledTopicSpecNodeWrapper>

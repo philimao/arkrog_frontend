@@ -140,7 +140,7 @@ function calculator(input: CalculatorInput): CalculatorOutput
 
 信赖一直按满的算，和练度无关。
 
-**本地存的状态**：存 `level`。以前存的是 `frameIndex`（第几个关键帧），读的时候由 `savedLevel` 换算成那一帧的等级，所以没有升存档版本。`operatorAttributes` 在没有 `level` 时也认 `frameIndex`。
+**本地存的练度**（别的存什么见[模块 01 第 6 节](01-architecture.md#6-特殊分支与已知现状)）：存 `level`。以前存的是 `frameIndex`（第几个关键帧），读的时候由 `savedLevel` 换算成那一帧的等级，所以没有升存档版本。`operatorAttributes` 在没有 `level` 时也认 `frameIndex`。
 
 ## 4. CalculatorOutput 结构
 

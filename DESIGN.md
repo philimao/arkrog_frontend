@@ -2,7 +2,7 @@
 version: alpha
 name: 影语集
 description: 明日方舟集成战略工具站的界面规范：深灰底、直角、一种强调色，用标签、数字和状态说话，少写句子。
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - app/styles/variable.css
   - app/styles/app.css
@@ -28,7 +28,9 @@ sources:
   - app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/FooterPanel.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/ResetButton.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx
   - app/modules/TopNav/LoginModal.tsx
   - app/utils/date.ts
@@ -560,7 +562,7 @@ components:
 
 - 主要：`primary` 底黑字，一块最多一个。实现：还没有单独的组件，照顶栏的「登录」（在 `app/modules/TopNav/LoginModal.tsx`）。
 - 次要：`black-gray` 底白字。放在弹窗或 `black-gray` 的块里时加 1px `mid-gray` 描边，不然看不出是按钮。实现：`app/modules/Tool/components/ToolButton.tsx` 的 `ToolButton`。
-- 危险：`ak-dark-red` 底白字，只给清空、删除、覆盖。撤不回来的先用 `Dialog` 确认。实现：`app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx` 的 `StyledClearRelicsButton`。
+- 危险：`ak-dark-red` 底白字，只给清空、删除、覆盖。撤不回来的先用 `Dialog` 确认；能撤的不用确认，做完在 `Toast` 里给「撤销」。实现：`app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx` 的 `StyledClearRelicsButton`。
 - 高 2.5rem，左右内边距 1rem，`body-strong`，直角。文字写动作，二到四个字：清空、重试、上传图片。
 - 「返回」「编辑」这类管整页的次要按钮贴着窗口右边。
 
@@ -569,6 +571,12 @@ components:
 - 用在：要停下来确认，或者填几项就走。
 - 样子：直角，黑底加网格图（`modal-background`），背后虚化。标题 `headline`，右上角关闭。按钮靠右，「取消」在左，主要按钮在右。确认用 `md`，表单和长文用 `3xl`，内容长了在弹窗里滚。
 - 实现：`app/components/Modal/index.tsx` 的 `ModalTemplate`。
+
+### Toast 提示条
+
+- 用在：点了以后页面上看不出结果的，或者做完还能反悔的。
+- 样子：深色，电脑上在右下角，手机上在顶部，3 秒后自己收起。一句话说发生了什么；能反悔的后面跟一个 `primary` 的文字按钮「撤销」，留 8 秒。页面有贴底的条时要停在它上面，不能盖住按钮。
+- 实现：`react-toastify` 的 `toast`，容器在 `app/routes/RootLayout.tsx`。带「撤销」的照 `app/modules/Tool/DamageCalculator/RelicSection/ResetButton.tsx`；让开底栏照同目录 `FooterPanel.tsx` 的 `ToastAboveFooter`。
 
 ### Drawer 抽屉
 

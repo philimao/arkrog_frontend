@@ -19,10 +19,13 @@ export default function ToolIndexWrapper() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
+    // 已经离开的那一次不用再往下做：灌数据会重置关卡和藏品，晚到了会把下一次恢复好的清掉
+    let left = false;
     Promise.all([fetchGameDataBasic(), fetchGameDataExt()])
-      .then(([, gameDataStore]) => initStore(gameDataStore))
-      .then(() => setLoaded(true));
+      .then(([, gameDataStore]) => (left ? undefined : initStore(gameDataStore)))
+      .then(() => left || setLoaded(true));
     return () => {
+      left = true;
       setLoaded(false);
       resetStore();
     };

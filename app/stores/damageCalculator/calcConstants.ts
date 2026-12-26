@@ -136,6 +136,7 @@ export const initialCalcGameDataState: SlicedCalcGameDataState = {
   rogue5_copper_spec_items: [],
   rogue6_utopia_spec_items: [],
   rogue6_scrap_spec_items: [],
+  specItemEdits: {},
   topicSpecItems: [],
   skill_table: {},
   uniequip_table: {},

@@ -1,4 +1,4 @@
-import { useMemo, useEffect } from "react";
+import { useMemo, useEffect, useRef } from "react";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { RogueTopic, type CalculatorInput } from "~/types/gameData";
 import { calculator } from "./calculator";
@@ -6,8 +6,9 @@ import { calculator } from "./calculator";
 import { CalculatorHelper } from "./helper";
 import { ExpressionUtil } from "./expression-util";
 import { calculatorStorage, createBaseState } from "~/stores/damageCalculator/localStorage";
+import { writeOperator } from "~/stores/damageCalculator/calcUtils/savedOperator";
+import { snapshotTopic, writeTopic } from "~/stores/damageCalculator/calcUtils/savedTopic";
 import type { EngineState } from "~/stores/damageCalculator/calcTypes";
-import { useShallow } from "zustand/react/shallow";
 import { useGameDataStore } from "~/stores/gameDataStore";
 import type { ITopicSpecItem } from "../TopicSpecSection/TopicSpecSelector";
 import { getTopicConfig } from "../topics";
@@ -17,7 +18,6 @@ import { useSelectedRelics } from "../RelicSection/use-selected-relics";
 import { buildEngineInput, findCharId } from "../engine-client/adapter";
 import { cancelEngineRun, EngineRequestError, loadEngineCatalog, runEngineLatest } from "../engine-client/client";
 import { resolveScenario, scenarioOptionsOf } from "../engine-client/scenario";
-let localStateInited = false;
 
 /** 引擎出错时放进 `engineState` 的内容 */
 function engineFailure(error: unknown, status: "error" | "catalogError"): EngineState {
@@ -38,6 +38,9 @@ export default function CalcCenter() {
     rogue6_utopia_spec_items,
     rogue6_scrap_spec_items,
     topicSpecItems: genericTopicSpecItems,
+    specItemEdits,
+    relicWrapperMap,
+    charList,
     stageData,
     rogueInput,
     enemyBase,
@@ -51,7 +54,7 @@ export default function CalcCenter() {
     setResultView,
     setEngineCatalog,
     setEngineState,
-    setRogueKey,
+    restoreTopic,
     setRelicAnalysisResult,
     setCalcOutput,
     setGlobalAnalysisResult,
@@ -59,9 +62,12 @@ export default function CalcCenter() {
     setEnemyExpression,
     setActiveCharName,
   } = useDamageCalculatorStore();
-  const selectedIds = useDamageCalculatorStore(useShallow((state) => state.rogueInput[state.rogueInput.topic].relics));
   /** 选中并且生效的藏品 */
   const selectedRelics = useSelectedRelics();
+  /** 存档读回来之前不能往里写，不然会被默认的盖掉 */
+  const restored = useRef(false);
+  /** 只恢复了一部分时页面的样子。之后没动过就不写，见 `writeTopic` */
+  const partial = useRef<string>(undefined);
 
   /** 主题加成列表 */
   const topicSpecItems = useMemo(() => {
@@ -358,110 +364,38 @@ export default function CalcCenter() {
 
   /** 保存状态到本地 */
   useEffect(() => {
-    if (!localStateInited) return;
-    // console.log("setRogueTopic", rogueInput);
+    if (!restored.current) return;
     const localState = calculatorStorage.read() || createBaseState();
-    localState.charName = charInput?.name;
-
-    // 保存当前干员状态
-    if (charInput) {
-      localState.charStates[charInput.name] = {
-        name: charInput.name,
-        phaseLevel: charInput.phaseLevel,
-        level: charInput.level,
-        skillKey: charInput.skillKey,
-        skillLevel: charInput.skillLevel,
-        potential: charInput.potential,
-        uniEquipId: charInput.wantedUniEquipId,
-        uniEquipLevel: charInput.uniEquipLevel,
-        candleHolder: charInput.candleHolder,
-        dygmnyTile: charInput.dygmnyTile,
-      };
-    }
-
+    const state = useDamageCalculatorStore.getState();
+    writeOperator(localState, state);
     localState.resultView = resultView;
-    localState.topic = rogueInput.topic as RogueTopic;
-    // 保存萨卡兹肉鸽主题状态
-    if (localState.topic === RogueTopic.ROGUE_4) {
-      localState.rougeTopic[RogueTopic.ROGUE_4] = {
-        tech: rogueInput[localState.topic].tech,
-        difficulty: rogueInput[localState.topic].difficulty,
-        zone: rogueInput[localState.topic].zone,
-        stage: stageId,
-        enemyName: enemyBase.id,
-        relics: selectedIds,
-        thoughtLoad: rogueInput[localState.topic].thoughtLoad,
-        inspiration: rogueInput[localState.topic].inspiration,
-        disaster: rogueInput[localState.topic].disaster,
-        layer: rogueInput[localState.topic].layer,
-      };
-    }
-    // 保存界园肉鸽主题状态
-    if (localState.topic === RogueTopic.ROGUE_5) {
-      localState.rougeTopic[RogueTopic.ROGUE_5] = {
-        tech: rogueInput[localState.topic].tech,
-        difficulty: rogueInput[localState.topic].difficulty,
-        zone: rogueInput[localState.topic].zone,
-        stage: stageId,
-        enemyName: enemyBase.id,
-        relics: selectedIds,
-        wraths: rogueInput[localState.topic].wraths,
-        coppers: rogueInput[localState.topic].coppers,
-        layer: rogueInput[localState.topic].layer,
-      };
-    }
-    // 保存傀影 / 水月 / 萨米主题状态（没有主题专属字段）
-    if (
-      localState.topic === RogueTopic.ROGUE_1 ||
-      localState.topic === RogueTopic.ROGUE_2 ||
-      localState.topic === RogueTopic.ROGUE_3
-    ) {
-      localState.rougeTopic[localState.topic] = {
-        tech: rogueInput[localState.topic].tech,
-        difficulty: rogueInput[localState.topic].difficulty,
-        zone: rogueInput[localState.topic].zone,
-        stage: stageId,
-        enemyName: enemyBase.id,
-        relics: selectedIds,
-        layer: rogueInput[localState.topic].layer,
-      };
-    }
-    // 保存黑流树海肉鸽主题状态
-    if (localState.topic === RogueTopic.ROGUE_6) {
-      localState.rougeTopic[RogueTopic.ROGUE_6] = {
-        tech: rogueInput[localState.topic].tech,
-        difficulty: rogueInput[localState.topic].difficulty,
-        zone: rogueInput[localState.topic].zone,
-        stage: stageId,
-        enemyName: enemyBase.id,
-        relics: selectedIds,
-        utopias: rogueInput[localState.topic].utopias,
-        scraps: rogueInput[localState.topic].scraps,
-        layer: rogueInput[localState.topic].layer,
-      };
-    }
+    if (writeTopic(localState, state, partial.current)) partial.current = undefined;
     calculatorStorage.write(localState);
-  }, [charInput, enemyBase, resultView, rogueInput, stageId, selectedIds]);
+  }, [charInput, enemyBase, enemySpec, engineScenario, genericTopicSpecItems, relicWrapperMap, resultView, rogueInput, specItemEdits, stageId]);
 
-  /** 初始化从本地恢复状态 */
+  /** 每次进这个页面都从本地恢复。离开再回来也要：`initStore` 会把关卡、藏品重置 */
   useEffect(() => {
-    if (localStateInited) return;
-    // 主题异步操作等待
-    async function init() {
+    let left = false;
+    async function restore() {
+      // 要在开始保存之前读，不然会被默认的盖掉
       const localState = calculatorStorage.read();
-      // 要在下面开始保存之前读回来，不然会被默认的盖掉
       if (localState?.resultView === "detail") setResultView("detail");
-      // 如果本地有保存的主题，则设置为当前主题
-      if (localState && localState.topic) {
-        await setRogueKey(localState.topic);
-      }
-      // 如果本地有保存的干员，则设置为当前干员
-      if (localState && localState.charName) {
-        setActiveCharName(localState.charName, skill_table, uniequip_table);
-      }
-      localStateInited = true;
+      const topic = localState?.topic;
+      const complete = !topic || !getTopicConfig(topic) || (await restoreTopic(topic, localState.rougeTopic[topic]));
+      if (left) return;
+      if (!complete) partial.current = JSON.stringify(snapshotTopic(useDamageCalculatorStore.getState()));
+      const charName = localState?.charName;
+      // 离开再回来时干员还在，不用重新选一遍
+      const current = useDamageCalculatorStore.getState().charData?.name;
+      if (charName && charName !== current && charList.some((charData) => charData?.name === charName))
+        setActiveCharName(charName, skill_table, uniequip_table, localState);
+      restored.current = true;
     }
-    init().then();
+    restore();
+    return () => {
+      left = true;
+    };
+    // 只在进页面时做一次
   }, []);
 
   return null;

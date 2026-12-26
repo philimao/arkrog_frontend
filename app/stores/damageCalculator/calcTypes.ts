@@ -24,6 +24,7 @@ import type {
   ZoneOfRogue,
 } from "~/types/gameData";
 import type { GameDataState } from "../gameDataStore";
+import type { CalculatorLocalState, SavedEdit, SavedTopic } from "./localStorage";
 import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
 import type { EngineCatalog, EnginePublicResult, ScenarioValue } from "~/modules/Tool/DamageCalculator/engine-api/types";
 import type { PanelPhase } from "~/modules/Tool/DamageCalculator/relics/on-panel";
@@ -152,6 +153,8 @@ export interface SlicedCalcGameDataState {
   rogue6_utopia_spec_items: ITopicSpecItem[];
   /** 黑流树海零件 */
   rogue6_scrap_spec_items: ITopicSpecItem[];
+  /** 上面几份列表里用户改过的，键是条目 id。列表会按难度重建，重建以后从这里补回来 */
+  specItemEdits: Record<string, SavedEdit>;
   /** 通用主题机制面板里选中的条目（rogue_1 / 2 / 3）；rogue_4 / 5 / 6 用上面各自的列表 */
   topicSpecItems: ITopicSpecItem[];
   /** 技能解包数据 */
@@ -176,8 +179,15 @@ export interface SlicedCalcGameDataState {
 
 export interface SlicedCalcGameDataActions {
   setRogueInput: (rogueInput: RogueInput) => void;
-  /** 设置肉鸽主题 */
-  setRogueKey: (rogueTopic: RogueTopic) => Promise<void>;
+  /** 设置肉鸽主题。带着存档的，用得了的部分换掉默认值。等关卡数据时又切了别的，这一次就作废，返回 false */
+  setRogueKey: (rogueTopic: RogueTopic, saved?: SavedTopic) => Promise<boolean>;
+  /** 从存档恢复主题。原样恢复了返回 true；有关卡数据取不到、只恢复了一部分的返回 false */
+  restoreTopic: (rogueTopic: RogueTopic, saved?: SavedTopic) => Promise<boolean>;
+  /**
+   * 回到默认，存档也跟着清。主题、干员和练度、看哪一版结果不动。
+   * 返回的函数把一切放回重置之前；没有重置成（等关卡数据时又切了别的）就没有返回
+   */
+  resetInputs: () => Promise<(() => void) | undefined>;
   /** 设置肉鸽难度 */
   setRogueDifficulty: (difficulty: number) => void;
   /** 设置肉鸽区域 */
@@ -211,6 +221,8 @@ export interface SlicedCalcGameDataActions {
   setRogue6UtopiaSpecItems: (callback: (utopias: ITopicSpecItem[]) => ITopicSpecItem[]) => void;
   setRogue6Scraps: (scraps: string | string[]) => void;
   setRogue6ScrapSpecItems: (callback: (scraps: ITopicSpecItem[]) => ITopicSpecItem[]) => void;
+  /** 改一个机制的层数、勾选、停用（通用面板的除外） */
+  editSpecItem: (id: string, edit: SavedEdit) => void;
   /** 设置肉鸽主题特殊效果列表 */
   setTopicSpecItems: (callback: (items: ITopicSpecItem[]) => ITopicSpecItem[]) => void;
 }
@@ -307,12 +319,15 @@ export interface SlicedCalcCharActions {
   addCharData: () => void;
   setCharData: (charData: CharData, i: number) => void;
   removeCharData: (i: number) => void;
-  /** 设置当前选中的干员 */
+  /** 设置当前选中的干员。`picked` 只在进页面时给：上次给这名干员选的场景选项和特殊配置 */
   setActiveCharName: (
     charName: string,
     skill_table: Record<string, SkillData>,
     uniequip_table: Record<string, UniEquipData>,
+    picked?: Pick<CalculatorLocalState, "scenario" | "charSpec">,
   ) => void;
+  /** 除了练度，都回到默认：手填的加成（每名干员的）、场景选项、特殊配置、伺烛客和化境地块 */
+  resetOperator: () => void;
   /** 移除当前选中的干员 */
   removeActiveCharName: () => void;
   /** 设置干员属性额外修改 */

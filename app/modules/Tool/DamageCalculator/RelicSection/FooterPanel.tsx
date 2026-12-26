@@ -1,4 +1,4 @@
-import { styled } from "styled-components";
+import { createGlobalStyle, styled } from "styled-components";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { Badge } from "@heroui/react";
 import BuffPanel from "~/modules/Tool/DamageCalculator/RelicSection/BuffPanel";
@@ -11,6 +11,7 @@ import {
 import { useShallow } from "zustand/react/shallow";
 import OperatorHpOption from "~/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption";
 import RelicItem from "~/modules/Tool/DamageCalculator/RelicSection/RelicItem";
+import ResetButton from "~/modules/Tool/DamageCalculator/RelicSection/ResetButton";
 import TopicSpecTrigger from "../TopicSpecSection/TopicSpecTrigger";
 
 const StyledFooterPanel = styled.footer`
@@ -33,6 +34,16 @@ const StyledCollapseButton = styled.div`
   //border-top: 2px solid rgba(255, 255, 255, 0);
   //border-bottom: 2px solid rgba(255, 255, 255, 0);
   //border-left: 2px solid rgba(255, 255, 255);
+`;
+
+/** 提示条默认贴着窗口底边，会盖住底栏。它下面还有一块看不见的，用来接住悬停，不关掉的话底栏的按钮点不到 */
+const ToastAboveFooter = createGlobalStyle`
+  body {
+    --toastify-toast-bottom: 6rem;
+  }
+  .Toastify__toast--stacked::before {
+    pointer-events: none;
+  }
 `;
 
 export default function FooterPanel() {
@@ -79,6 +90,7 @@ export default function FooterPanel() {
 
   return (
     <StyledFooterPanel>
+      <ToastAboveFooter />
       {showRelics ? (
         <>
           <StyledCollapseButton>
@@ -131,14 +143,19 @@ export default function FooterPanel() {
       )}
       <TopicSpecTrigger />
       <BuffPanel show={showBuff} setShow={setShowBuff} />
-      <StyledClearRelicsButton
-        onClick={() => {
-          setSelectedIds([]);
-          setTopicSpecItems(() => []);
-        }}
-      >
-        清空
-      </StyledClearRelicsButton>
+      {/* 上下叠着放，手机上不用再占宽度 */}
+      <div className="flex flex-col gap-1">
+        <StyledClearRelicsButton
+          className="!h-[1.875rem]"
+          onClick={() => {
+            setSelectedIds([]);
+            setTopicSpecItems(() => []);
+          }}
+        >
+          清空
+        </StyledClearRelicsButton>
+        <ResetButton />
+      </div>
     </StyledFooterPanel>
   );
 }

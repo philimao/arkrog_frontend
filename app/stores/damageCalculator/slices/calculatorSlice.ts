@@ -8,10 +8,13 @@ import type { RelicDataExt, RelicWrapper, RogueKey } from "~/types/gameData";
 import { applyAnyRelics } from "~/modules/Tool/DamageCalculator/calculator/debug/print-relics-info";
 import { getDisabledRelicIds } from "~/modules/Tool/DamageCalculator/relics/availability";
 
-export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedCalculatorActions> = (set, get) => ({
+export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedCalculatorActions> = (set, get) => {
+  let initRequest = 0;
+  return ({
   ...initialCalculatorState,
   initStore: async (gameDataStore) => {
     console.log("initStore", gameDataStore);
+    const request = ++initRequest;
     const { character_table, skill_table, uniequip_table, topics, zones, stages } = gameDataStore;
     const { rogueInput } = get();
     // const allowCharNames = Object.keys(
@@ -56,6 +59,8 @@ export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedC
       relics: [],
       stageId,
     });
+    // 等关卡数据的时候又进了一次页面：以后一次为准
+    if (request !== initRequest) return;
     set(
       (state) => {
         // 初始化干员列表
@@ -211,3 +216,4 @@ export const createCalculaotrSlice: SliceCreator<SlicedCalculatorState & SlicedC
     );
   },
 });
+};

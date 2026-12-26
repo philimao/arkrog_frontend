@@ -1,66 +1,59 @@
 import { getRogue6BossVariant, syncRogue6BossRelics, getRogue6BossRelic } from "../calcUtils/rogue6Ending";
-import type { RogueInput, SlicedCalcGameDataState } from "../calcTypes";
+import type { DCalculatorState, RogueInput, SlicedCalcGameDataState } from "../calcTypes";
 import type { SliceCreator, SlicedCalcGameDataActions } from "../calcTypes";
-import { initialCalcGameDataState } from "../calcConstants";
+import { dummy, initialCalcGameDataState } from "../calcConstants";
 
 import { getStageList, handleUpdateStageId } from "../calcUtils/gameDataUtils";
-import { RogueTopic, type RogueKey } from "~/types/gameData";
+import { wrapRelicData } from "../calcUtils/relicUtils";
+import { withoutInputs } from "../calcUtils/savedOperator";
+import { cleanEdit, usableDummy, usableInput, usableMechanics, usableStageId } from "../calcUtils/savedTopic";
+import { ALL_SPEC_LISTS, settleSpecItems, specListsOf, specListsWith, type SpecList } from "../calcUtils/specItems";
+import { calculatorStorage } from "../localStorage";
+import type { ITopicSpecItem } from "~/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector";
+import type { RogueKey, RogueTopic } from "~/types/gameData";
 import {
   getDefaultLayerForStage,
   getDefaultLayerForZone,
 } from "~/modules/Tool/DamageCalculator/EnemySection/enemyUtils";
 
+/** 用户在页面上摆的一切，和跟着它们换的关卡、敌人数据。撤销重置时整份放回去 */
+const INPUTS = [
+  ...["activeCharName", "charData", "charInput", "charSpecConfigs", "charsModifier", "engineScenario"],
+  ...["rogueInput", "renderStages", "stageId", "stageData", "levelData", "relicWrapperMap"],
+  ...["enemyData", "enemyBase", "enemySpec", "enemyConfig"],
+  ...["topicSpecItems", "specItemEdits", ...ALL_SPEC_LISTS],
+] as (keyof DCalculatorState)[];
+
 export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedCalcGameDataActions> = (set, get) => {
   let stageRequest = 0;
+  /** 面板建好时的样子，用户还没改过 */
+  const built: Partial<Record<SpecList, ITopicSpecItem[]>> = {};
+  /** 从建好时的样子起，把用户改过的补上去。改过的清掉以后，这样才回得到默认 */
+  const settleList = (state: DCalculatorState, list: SpecList) => {
+    state[list] = built[list] ?? state[list];
+    settleSpecItems(state, list);
+  };
+  /** 面板重建自己那份列表 */
+  const rebuildList = (list: SpecList, action: string) => (callback: (items: ITopicSpecItem[]) => ITopicSpecItem[]) => {
+    built[list] = callback(get()[list]);
+    set((state) => settleList(state, list), undefined, action);
+  };
   return ({
   ...initialCalcGameDataState,
-  setRogue4DisasterSpecItems: (callback) =>
+  setRogue4DisasterSpecItems: rebuildList("rogue4_disaster_spec_items", "setRogue4DisasterSpecItems"),
+  setRogue4InspirationSpecItems: rebuildList("rogue4_inspiration_spec_items", "setRogue4InspirationSpecItems"),
+  setRogue5WrathSpecItems: rebuildList("rogue5_wrath_spec_items", "setRogue5WrathSpecItems"),
+  setRogue6UtopiaSpecItems: rebuildList("rogue6_utopia_spec_items", "setRogue6UtopiaSpecItems"),
+  setRogue6ScrapSpecItems: rebuildList("rogue6_scrap_spec_items", "setRogue6ScrapSpecItems"),
+  setRogue5CopperSpecItems: rebuildList("rogue5_copper_spec_items", "setRogue5CopperSpecItems"),
+  editSpecItem: (id, patch) =>
     set(
       (state) => {
-        state.rogue4_disaster_spec_items = callback(state.rogue4_disaster_spec_items);
+        state.specItemEdits[id] = { ...state.specItemEdits[id], ...patch };
+        for (const list of specListsWith(state, id)) settleList(state, list);
       },
       undefined,
-      "setRogue4DisasterSpecItems",
-    ),
-  setRogue4InspirationSpecItems: (callback) =>
-    set(
-      (state) => {
-        state.rogue4_inspiration_spec_items = callback(state.rogue4_inspiration_spec_items);
-      },
-      undefined,
-      "setRogue4InspirationSpecItems",
-    ),
-  setRogue5WrathSpecItems: (callback) =>
-    set(
-      (state) => {
-        state.rogue5_wrath_spec_items = callback(state.rogue5_wrath_spec_items);
-      },
-      undefined,
-      "setRogue5WrathSpecItems",
-    ),
-  setRogue6UtopiaSpecItems: (callback) =>
-    set(
-      (state) => {
-        state.rogue6_utopia_spec_items = callback(state.rogue6_utopia_spec_items);
-      },
-      undefined,
-      "setRogue6UtopiaSpecItems",
-    ),
-  setRogue6ScrapSpecItems: (callback) =>
-    set(
-      (state) => {
-        state.rogue6_scrap_spec_items = callback(state.rogue6_scrap_spec_items);
-      },
-      undefined,
-      "setRogue6ScrapSpecItems",
-    ),
-  setRogue5CopperSpecItems: (callback) =>
-    set(
-      (state) => {
-        state.rogue5_copper_spec_items = callback(state.rogue5_copper_spec_items);
-      },
-      undefined,
-      "setRogue5CopperSpecItems",
+      "editSpecItem",
     ),
   setTopicSpecItems: (callback) =>
     set(
@@ -80,58 +73,27 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
       "setRogueInput",
     );
   },
-  setRogueKey: async (rogueTopic: RogueTopic) => {
+  setRogueKey: async (rogueTopic: RogueTopic, saved) => {
     const request = ++stageRequest;
     const state = get();
-    const rogueInput = JSON.parse(JSON.stringify(state.rogueInput));
-    rogueInput.topic = rogueTopic;
-
-    // 切换主题时使用默认值，不使用本地存储
-    const defaultValues = initialCalcGameDataState.rogueInput;
-
-    const topicDefaults = defaultValues[rogueTopic];
-    rogueInput[rogueTopic].zone = topicDefaults.zone;
-    rogueInput[rogueTopic].layer = topicDefaults.layer;
-    rogueInput[rogueTopic].difficulty = topicDefaults.difficulty;
-    rogueInput[rogueTopic].tech = topicDefaults.tech;
-    rogueInput[rogueTopic].relics = topicDefaults.relics;
-
-    // 设置主题特定属性
-    // 注意：默认值必须在收窄后的分支内重新索引 defaultValues[rogueTopic]——
-    // 分支外取的 topicDefaults 类型是「所有主题形状的联合」，TS 不会因后续收窄而回头重算它
-    if (rogueTopic === RogueTopic.ROGUE_4) {
-      const ro4Defaults = defaultValues[rogueTopic];
-      rogueInput[rogueTopic].thoughtLoad = ro4Defaults.thoughtLoad;
-      rogueInput[rogueTopic].inspiration = ro4Defaults.inspiration;
-      rogueInput[rogueTopic].disaster = ro4Defaults.disaster;
-    } else if (rogueTopic === RogueTopic.ROGUE_5) {
-      const ro5Defaults = defaultValues[rogueTopic];
-      rogueInput[rogueTopic].wraths = ro5Defaults.wraths;
-      rogueInput[rogueTopic].coppers = ro5Defaults.coppers;
-    } else if (rogueTopic === RogueTopic.ROGUE_6) {
-      const ro6Defaults = defaultValues[rogueTopic];
-      rogueInput[rogueTopic].utopias = ro6Defaults.utopias;
-      rogueInput[rogueTopic].scraps = ro6Defaults.scraps;
-    }
-
+    // 切换主题时使用默认值，不使用本地存储。进页面时才带着存档来
+    const input = saved ? usableInput(rogueTopic, saved, state) : { ...initialCalcGameDataState.rogueInput[rogueTopic] };
+    const rogueInput = { ...state.rogueInput, topic: rogueTopic, [rogueTopic]: input } as RogueInput;
     const renderStages = getStageList(state.zones, state.stages, rogueInput);
-    const stageId = renderStages[0].id;
+    const stageId = saved ? usableStageId(saved.stage, input.relics, renderStages, state.stages[rogueTopic]) : renderStages[0].id;
     const { stageData, levelData, levels, enemyData, enemyBase } = await handleUpdateStageId({
       rogueInput,
       stages: state.stages,
       levels: state.levels,
-      relics: topicDefaults.relics,
+      relics: input.relics,
       stageId,
     });
-    if (request !== stageRequest) return;
+    if (request !== stageRequest) return false;
     set(
       (state) => {
         state.rogueInput.topic = rogueTopic;
-        state.rogueInput[rogueTopic].difficulty = topicDefaults.difficulty!;
-        state.rogueInput[rogueTopic].zone = topicDefaults.zone!;
-        state.rogueInput[rogueTopic].layer = topicDefaults.layer;
-        state.rogueInput[rogueTopic].tech = topicDefaults.tech;
-        state.rogueInput[rogueTopic].relics = topicDefaults.relics;
+        // 整份换掉：主题专属的几项也要重置，不然上次的选择会继续参与计算
+        Object.assign(state.rogueInput, { [rogueTopic]: input });
         state.renderStages = renderStages;
         state.stageId = stageId;
         state.stageData = stageData;
@@ -139,28 +101,74 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         state.levels = levels;
         state.enemyData = enemyData as never;
         state.enemyBase = enemyBase;
-        // 通用面板选中的主题机制属于上一个主题，切换时清掉
-        state.topicSpecItems = [];
-
-        // 设置主题特定属性（同上：默认值需在收窄分支内重新索引）
-        if (rogueTopic === RogueTopic.ROGUE_4) {
-          const ro4Defaults = defaultValues[rogueTopic];
-          state.rogueInput[rogueTopic].thoughtLoad = ro4Defaults.thoughtLoad;
-          state.rogueInput[rogueTopic].inspiration = ro4Defaults.inspiration;
-          state.rogueInput[rogueTopic].disaster = ro4Defaults.disaster;
-        } else if (rogueTopic === RogueTopic.ROGUE_5) {
-          const ro5Defaults = defaultValues[rogueTopic];
-          state.rogueInput[rogueTopic].wraths = ro5Defaults.wraths;
-          state.rogueInput[rogueTopic].coppers = ro5Defaults.coppers;
-        } else if (rogueTopic === RogueTopic.ROGUE_6) {
-          const ro6Defaults = defaultValues[rogueTopic];
-          state.rogueInput[rogueTopic].utopias = ro6Defaults.utopias;
-          state.rogueInput[rogueTopic].scraps = ro6Defaults.scraps;
-        }
+        // 选中的主题机制和改过的地方属于上一个主题，切换时清掉
+        state.topicSpecItems = saved ? usableMechanics(rogueTopic, saved, input.difficulty) : [];
+        state.specItemEdits = Object.fromEntries(Object.entries(saved?.edits ?? {}).map(([id, edit]) => [id, cleanEdit(edit)]));
+        for (const list of specListsOf(rogueTopic)) settleList(state, list);
       },
       undefined,
       "setRogueKey",
     );
+    if (!saved) return true;
+
+    const { relicWrapperMap, setRelicLayer, updateRelic, setEnemyData, setEnemyBase } = get();
+    for (const id of input.relics) {
+      const { layer, ...rest } = cleanEdit(saved.edits?.[id]);
+      if (layer !== undefined && relicWrapperMap[rogueTopic][id].hasLayer) setRelicLayer(id, String(layer));
+      for (const [key, value] of Object.entries(rest)) updateRelic(id, key, value);
+    }
+    const enemy = levelData?.enemies.find(({ id }) => id === saved.enemyName);
+    if (!enemy) return true;
+    if (enemy.id !== dummy.id) setEnemyData(enemy);
+    else {
+      // 没选敌人时存的也是木桩的 id，靠有没有这一项分清
+      if (!saved.dummy) return true;
+      const custom = usableDummy(enemy, saved.dummy);
+      setEnemyData(custom.enemyData);
+      setEnemyBase(custom.enemyBase);
+    }
+    get().enemyConfig.selects.forEach((select, index) => {
+      const key = saved.enemySpec?.[index];
+      if (key !== undefined && select.options.some((option) => String(option.key) === key)) get().updateEnemySpec(index, select.apply(key));
+    });
+    return true;
+  },
+  restoreTopic: async (rogueTopic, saved) => {
+    // 存的那一关取不到，先换成这个区域的第一关，别的照样恢复；还不行就用默认的
+    for (const attempt of [saved, saved && { ...saved, stage: "" }, undefined]) {
+      try {
+        await get().setRogueKey(rogueTopic, attempt);
+        return attempt === saved;
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    return false;
+  },
+  resetInputs: async () => {
+    const before = get();
+    const { topic } = before.rogueInput;
+    const saved = calculatorStorage.read();
+    // 先换主题这一侧：取不到关卡会抛错，这时什么都还没动
+    if (!(await before.setRogueKey(topic))) return;
+    if (saved) calculatorStorage.write(withoutInputs(saved, topic));
+    // 层数、勾选、停用记在每件藏品上，没选着的也要回到默认
+    const relicWrapperMap = Object.fromEntries(
+      Object.entries(before.relicWrapperMap).map(([key, wrappers]) => [
+        key,
+        Object.fromEntries(
+          Object.entries(wrappers).map(([id, { disabled }]) => [id, { ...wrapRelicData(before.relicDataMap[key as RogueKey][id]), disabled }]),
+        ),
+      ]),
+    );
+    // 上一个敌人的词条也清掉，没选敌人时它还会算进「敌方加成」
+    set((state) => void Object.assign(state, { relicWrapperMap, enemySpec: undefined, enemyConfig: undefined }), undefined, "resetInputs");
+    get().resetOperator();
+    return () => {
+      ++stageRequest;
+      if (saved) calculatorStorage.write(saved);
+      set((state) => void Object.assign(state, Object.fromEntries(INPUTS.map((key) => [key, before[key]]))), undefined, "undoReset");
+    };
   },
   setRogueDifficulty: (difficulty) => {
     return set(

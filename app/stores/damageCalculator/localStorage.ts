@@ -1,57 +1,55 @@
 import { VersionLocalStorage } from "~/components/VersionLocalStoarge";
-import type { RogueTopic } from "~/types/gameData";
-import type { ResultViewMode } from "./calcTypes";
+import type { CharAttributeModifier, EnemyInput, OperatorHp, RogueTopic } from "~/types/gameData";
+import type { ScenarioValues } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
+import type { CharSpec, ResultViewMode, RogueInput } from "./calcTypes";
 
-export interface RougeBaseState {
-  /** 科技 */
-  tech: string;
-  /** 难度 */
-  difficulty: number;
-  /** 区域 */
-  zone: string;
-  /** 层数选择 */
-  layer: string;
-  /** 关卡 */
-  stage: string;
-  /** 敌人 */
-  enemyName: string;
-  /** 藏品 */
-  relics: string[];
+/** 选中的一件藏品、一个机制上，用户改过的。没改过的不记：以后默认值变了，才跟得上 */
+export interface SavedEdit {
+  /** 层数、人数、投出次数 */
+  layer?: number;
+  /** 勾选项 */
+  conditionOn?: boolean;
+  /** 停用：选着，但不算 */
+  userActive?: boolean;
+  /** 干员当前生命。只有藏品有 */
+  hpState?: OperatorHp;
 }
 
-/** 萨卡兹主题状态 */
-export interface Rouge4State extends RougeBaseState {
-  /** 思维负荷状态 */
-  thoughtLoad: "NORMAL" | "CONFUSION" | "STAGNATION";
-  /** 当前生效灵感 */
-  inspiration?: string;
-  /** 年代 */
-  disaster?: string;
+/** 木桩身上自己填的、从别的敌人那里复制来的 */
+export interface SavedDummy extends Pick<EnemyInput, "levelType" | "enemyTags" | "applyWay" | "rangedRadius" | "attributes"> {
+  /** 地面还是飞行 */
+  motion?: string;
 }
 
-/** 黑流树海主题状态 */
-export interface Rouge6State extends RougeBaseState {
-  /** 理想域（解包 weather 模块，难度描述中称「实托邦」） */
-  utopias: string[];
-  /** 零件（引擎配件） */
-  scraps: string[];
+/** 不在 `rogueInput` 里的几样。都是后加的，旧存档没有 */
+export interface SavedDetails {
+  /** 选了木桩才有。没选敌人时 `enemyName` 也是木桩的 id，靠这一项分清 */
+  dummy?: SavedDummy;
+  /** 敌人词条各选了哪一项 */
+  enemySpec?: string[];
+  /** 通用面板选中的机制 */
+  mechanics?: string[];
+  /** 改过的，键是藏品、机制的 id */
+  edits?: Record<string, SavedEdit>;
 }
 
-/** 界园主题状态 */
-export interface Rouge5State extends RougeBaseState {
-  /** 岁时 */
-  wraths: string[];
-  /** 通宝 */
-  coppers: string[];
-}
+/**
+ * 一个主题存的：`rogueInput` 里它的那一份，`stage`、`enemyName` 换成现在的关卡 id、敌人 id，再加上 `SavedDetails`。
+ * 怎么存、怎么读回来见 `calcUtils/savedTopic.ts`
+ */
+export type SavedTopic<T extends RogueTopic = RogueTopic> = RogueInput[T] & SavedDetails;
 
 /**
  * 计算器本地状态
  * 将存储计算器相关的输入数据，恢复到上次计算状态，避免重复输入
  */
-interface CalculatorLocalState {
+export interface CalculatorLocalState {
   /** 当前选中干员 */
   charName?: string;
+  /** 给 `charName` 选的场景选项，只有改过的。换干员就回到默认，所以不放进 `charStates` */
+  scenario?: ScenarioValues;
+  /** 给 `charName` 选的特殊配置，只有改过的。同上 */
+  charSpec?: Pick<CharSpec, "label" | "key">[];
   /** 当前选中主题 */
   topic?: RogueTopic;
   /** 伤害结果看哪一版。以前没有这一项，没有的当成简洁版 */
@@ -84,24 +82,13 @@ interface CalculatorLocalState {
         candleHolder: boolean;
         /** 是否在化境地块上 */
         dygmnyTile: boolean;
+        /** 手填的加成。都是 0 的不记 */
+        attributeModifier?: CharAttributeModifier;
       }
     >
   >;
   /** 主题状态 */
-  rougeTopic: Partial<{
-    /** 傀影肉鸽 */
-    [RogueTopic.ROGUE_1]: RougeBaseState;
-    /** 水月肉鸽 */
-    [RogueTopic.ROGUE_2]: RougeBaseState;
-    /** 萨米肉鸽 */
-    [RogueTopic.ROGUE_3]: RougeBaseState;
-    /** 萨卡兹肉鸽 */
-    [RogueTopic.ROGUE_4]: Rouge4State;
-    /** 界园肉鸽 */
-    [RogueTopic.ROGUE_5]: Rouge5State;
-    /** 黑流树海肉鸽 */
-    [RogueTopic.ROGUE_6]: Rouge6State;
-  }>;
+  rougeTopic: { [T in RogueTopic]?: SavedTopic<T> };
 }
 
 export function createBaseState(): CalculatorLocalState {
@@ -113,7 +100,7 @@ export function createBaseState(): CalculatorLocalState {
   };
 }
 
-// v2：新增 Rouge6State（黑流树海理想域）。CalculatorLocalState 结构变更需 bump，
+// v2：新增黑流树海的理想域。CalculatorLocalState 结构变更需 bump，
 // 版本不一致时 VersionLocalStorage 会清空存储——这是有意的取舍。
-// 干员状态里的 `level`、最外层的 `resultView` 是后加的可选字段，旧存档仍然读得进来，所以没有升版本。
+// 干员状态里的 `level`、`attributeModifier`，最外层的 `resultView`、`scenario`、`charSpec`，`SavedDetails` 里的几项是后加的可选字段，旧存档仍然读得进来，所以没有升版本。
 export const calculatorStorage = new VersionLocalStorage<CalculatorLocalState>("calculator-local-state", 2);

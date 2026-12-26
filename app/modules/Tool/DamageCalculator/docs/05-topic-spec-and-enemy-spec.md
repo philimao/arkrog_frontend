@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
@@ -55,7 +55,7 @@ sources:
 2. 用户的选中状态另存于 `rogueInput`：rogue_4 为单选字段 `rogue_4.inspiration` / `rogue_4.disaster`；rogue_5 为多选数组 `rogue_5.wraths` / `rogue_5.coppers`，rogue_6 为 `rogue_6.utopias` / `rogue_6.scraps`（toggle 逻辑在 `app/stores/damageCalculator/slices/gameDataSlice.ts` 的 `setRogue5Wraths` 等 action）。
 3. `calculator/CalcCenter.tsx` 的 `topicSpecItems` useMemo 按 `rogueInput.topic` 分支组装：ROGUE_5 取 wraths + coppers，ROGUE_4 取 inspiration + disaster，ROGUE_6 取 utopias + scraps；配置里写了 `mechanics` 的主题直接取 store 的 `topicSpecItems`；**其余返回空数组**（新的专用面板必须在此新增分支）。同时过滤掉 `userActive === false` 的项。
 4. `calculator/helper.ts` 的 `CalculatorHelper.analyzeTopicSpec` 把每个 `ITopicSpecItem` 强转为 `RelicDataExt & RelicWrapper`，逐个调用 `CalculatorHelper.applyRelic`——从这一步起与藏品共用同一套黑板分发。
-5. 底栏的 `TopicSpecSection/TopicSpecTrigger.tsx` 展示当前已选项的图标，点击可单独切换每项的 `userActive`（半透明 = 关闭）。入口文案在 `triggerConfigs`（按 `RogueTopic` 全键枚举）；配置里有 `mechanics` 或在 `allowedRogueKeys` 名单里的主题才显示入口。
+5. 底栏的 `TopicSpecSection/TopicSpecTrigger.tsx` 展示当前已选项的图标，点击可单独切换每项的 `userActive`（半透明 = 关闭），走 `editSpecItem`。入口文案在 `triggerConfigs`（按 `RogueTopic` 全键枚举）；配置里有 `mechanics` 或在 `allowedRogueKeys` 名单里的主题才显示入口。
 
 两点容易踩空的机制：
 
@@ -90,7 +90,7 @@ sources:
 
 带层数的通宝（`hasLayer`）在 `Rogue5Selector` 的卡片上有"共计投出"输入框（`LayerInput`），更新 `rogue5_copper_spec_items` 中对应项的 `layer`。
 
-改层数时 `updateLayer` 返回新数组和新对象，所以 `CalcCenter` 的 `topicSpecItems` 会重算。`test/DamageCalculator/copper-layer.test.ts` 锁定「层数按倍数放大增益」。
+层数、勾选、停用都用 `editSpecItem` 改：它记在 store 的 `specItemEdits` 里，再补到列表上。列表会按难度重建，直接改列表的话重建以后就没了，也存不进存档。`test/DamageCalculator/copper-layer.test.ts` 锁定「层数按倍数放大增益」。
 
 ### 1.4 rogue_6：理想域 / 零件
 

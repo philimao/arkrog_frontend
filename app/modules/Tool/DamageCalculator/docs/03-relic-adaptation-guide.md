@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 sources:
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
@@ -324,7 +324,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 写成函数的只管用户没动过的时候。用户自己勾过，换干员、换场景选项都不再变。
 
-限制：一件藏品只能有一个勾选项；勾选不存本地，刷新后回到默认值，和层数一样；同名藏品按各自的 id 存，互不联动。
+限制：一件藏品只能有一个勾选项；同名藏品按各自的 id 存，互不联动。用户动过的勾选和层数会存在浏览器里，刷新后还在；没动过的不存，照当时的默认值来。
 
 **默认值的口径**：项目负责人的要求是「可开关的内容先按最高档设」。怎么落到藏品上是执行时的解读，不是原话：勾选项照上表；战斗里自己叠上去的层数默认叠满；「干员当前生命」不动。层数逐类：
 

@@ -1,6 +1,6 @@
 import type { CharData, EnemyData, LevelDataRune, RelicBuff, RelicDataExt, RelicWrapper, StageData } from "~/types/gameData";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
-import { cappedLayer, commonEnemyRelicBlackboard, matchesDeclaredPlace } from "../../calculator/blackboard";
+import { cappedLayer, commonEnemyRelicBlackboard, matchesDeclaredPlace, residentLayer } from "../../calculator/blackboard";
 import { getRelicBlackboard, isRelicBlackboard } from "../../calculator/impls";
 import { isStageAttributeRune } from "../../calculator/stage-rune";
 import {
@@ -17,6 +17,7 @@ import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions"
 import { OPERATOR_HP_LABEL, operatorHpInactiveNote, UNCOUNTED_EFFECTS } from "../../relics/notes";
 import { offPanelReason } from "../../relics/on-panel";
 import { bestOperatorHp, isActiveAtOperatorHp } from "../../relics/operator-hp";
+import { supersededBy } from "../../relics/same-key";
 
 /**
  * 给藏品、主题机制、关卡词条的每条效果分类。
@@ -103,6 +104,8 @@ const IRRELEVANT_BLACKBOARD_KEYS = new Set([
  * 构想的负荷、商店涨价。和别的属性写在一起的，说不定是那项属性的条件，照旧算不认识
  */
 const IRRELEVANT_ALONE_KEYS = new Set(["mass_level", "prob", "deploy_cost", "deploy", "load", "price"]);
+/** 写条件用的，不是属性。没有勾选项、又只改和输出无关的那几项的（原始痕迹：没用灵感时部署费用 -6），成不成立都不用提 */
+const CONDITION_PARAMS = new Set(["condition_key", "condition_value"]);
 
 /** 全局 buff（`global_buff_*` 等）的 `key` 条目：常驻数值，乘区写法在 `calculator/blackboard.ts` */
 const PERMANENT_VALUE_STRS = new Set([
@@ -129,12 +132,22 @@ const PERMANENT_VALUE_STRS = new Set([
   "rogue_5_character_in_candle_holder_buff[battle_god]",
   "rogue_5_relic_fight_14", // 化境地块：母鼎、嫰竹
   "rogue_6_relic_inventory_value", // 树海贵宾套餐
+  "rogue_6_relic_inventory", // 悲伤的红
   "rogue6_relic_fight_63", // 仇名录
 ]);
-/** 带条件、但按条件成立算的效果 → 假设里「<藏品名>按……算」的中间那段。职业限制、层数封顶都在 `calculator/blackboard.ts` 里 */
-const CONDITIONAL_VALUE_STRS: Record<string, (buff: RelicBuff, relic: Relic) => string> = {
+/**
+ * 带条件、但按条件成立算的效果 → 假设里「<藏品名>按……算」的中间那段。职业限制、层数封顶都在 `calculator/blackboard.ts` 里。
+ * 页面上能勾的不写在这里，登记在 `relics/conditions.ts`，假设里写勾选框后面的字
+ */
+const CONDITIONAL_VALUE_STRS: Record<string, (buff: RelicBuff, relic: Relic, ctx: EffectContext) => string> = {
   rogue_6_pioneer_skill: (buff, relic) => `已经叠了 ${cappedLayer({ buff, relic })} 层`, // 钝爪-新典训
   rogue_6_caster_attack: (buff, relic) => `已经叠了 ${cappedLayer({ buff, relic })} 层`, // 断杖-新典训
+  "rogue_2_atk_up_on_output_damage[stack]": (buff, relic) => `已经叠了 ${cappedLayer({ buff, relic })} 层`, // 碎靶之手、轰鸣之手
+  "atk_up_on_skill_start[stacked]": (buff, relic) => `已经开过 ${cappedLayer({ buff, relic })} 次技能`, // 《拳经三问》
+  rogue_5_attribute_up_when_take_damage: (buff, relic) => `已经受到 ${cappedLayer({ buff, relic })} 次伤害`, // 老磨盘
+  "rogue_4_special_hand[time]": (buff, relic, { relics }) => `已经叠了 ${residentLayer({ buff, relic, relics })} 层`, // 久居之手
+  // 开着技能时不涨、技能结束就清零，这里当作一直有
+  rogue_5_attack_speed_up_not_in_skill: (buff, relic) => `攻速一直加着 ${cappedLayer({ buff, relic })} `, // 鸣脊兽
   // 支柱-新典训给的是当前这名辅助；支柱-枯法给所有辅助，当前干员不是辅助时靠场上别的辅助
   "defdown[support]": (_, relic) => `敌人在${isAssignedRelic(relic.id) ? "这名" : ""}辅助的攻击范围内`,
   rogue_6_atk_up_first_time: () => "首次部署期间", // “老妈的鼓励”
@@ -148,6 +161,8 @@ const CONDITIONAL_VALUE_STRS: Record<string, (buff: RelicBuff, relic: Relic) => 
   rogue_3_relic_book_4: (_, { layer }) => `场上有 ${layer} 名近卫`, // 折戟-战吼、折戟-裂岩
   rogue_3_relic_book_6: (_, { layer }) => `场上有 ${layer} 名狙击`, // 残弩-连珠
   rogue_3_rangedATKUp: (_, { layer }) => `周围 4 格有 ${layer} 名别的干员`, // 岩角号
+  rogue_3_rangedATKSpeedUp: (_, { layer }) => `周围 4 格有 ${layer} 名别的干员`, // 不灭的火炬
+  rogue_5_token_attri_up_aura: (buff, relic) => `场上有 ${cappedLayer({ buff, relic })} 名召唤物`, // 电弧的掌机，只给召唤物
   rogue_2_atk_up_in_range: (_, { layer }) => `在 ${layer} 名辅助的攻击范围里`, // 支柱-援护
   rogue_6_char_invisible_aura: (_, { layer }) => `在 ${layer} 名别的干员的攻击范围里`, // 犬植浆
   "rogue_5_character_in_candle_holder_common_buff[stack]": (_, { layer }) => `编队里有 ${layer} 名伺烛客`, // “岁花”、飞驮客运
@@ -203,7 +218,6 @@ const UNSUPPORTED_VALUE_STRS: Record<string, string> = {
   rogue_6_random_damage_on_born: "部署时的那一下伤害", // 垂降劫掠装置
   rogue_2_relic_fight_131: "按击败敌人数提高的攻击力、攻击速度和生命上限", // 刻勋之手
   "rogue_4_pioneer_hand[skill]": "每开一次技能提高的攻击力和防御力", // 掠食之手
-  "rogue_4_special_hand[pair]": "叠加层数的上限提高", // 久居之手配锈刃-久居
   rogue_6_damage_scale_in_range: "对周围四格敌人的伤害提高", // 诛戮之手
   rogue_6_enemy_layer_multi: "敌人的攻击力和生命上限提高", // 探测先锋
 };
@@ -213,12 +227,6 @@ const UNSUPPORTED_KEYS: Record<string, string> = {
 };
 /** 没有登记过的效果 */
 export const UNKNOWN_EFFECT = "有一部分效果没有算进结果";
-/** 不算，但用户要知道是按哪种情况算的 → 假设里「<藏品名>按……」后面那段 */
-const NOT_ASSUMED_VALUE_STRS: Record<string, (buff: RelicBuff) => string> = {
-  // 厉-无皎之昧：同一件的攻速加成照算
-  env_001_storm: (buff) =>
-    `干员不在沙尘暴里算（在沙尘暴里攻击力 −${Math.round(Math.abs(buff.blackboard.find((bb) => bb.key === "atk")?.value ?? 0) * 100)}%，没有算）`,
-};
 /**
  * 前端手写的主题机制里，按某种情况算、光看名字看不出来的：条目 id → 假设里「<名字>按……」后面那段。
  */
@@ -230,8 +238,8 @@ const MECHANIC_ASSUMPTIONS: Record<string, string> = {
   rogue_4_fragment_F_26: "给了这名干员算", // 死斗
   rogue_6_weather_2: "部署方向和沙尘暴不同算",
 };
-/** 套装标记：本身没有效果，由同一套里数件数的那件去全部藏品里数 */
-const SUIT_MARKS = new Set([KING_SUIT_MARK, LORD_OF_FIENDS_SUIT_MARK]);
+/** 本身没有效果的：套装标记，由同一套里数件数的那件去全部藏品里数；久居之手配锈刃-久居时放宽的层数上限，写在那条效果里（`residentLayer`） */
+const HELPER_VALUE_STRS = new Set([KING_SUIT_MARK, LORD_OF_FIENDS_SUIT_MARK, "rogue_4_special_hand[pair]"]);
 /** 同上，但不影响站桩单体输出 */
 const IRRELEVANT_VALUE_STRS: Record<string, string> = {
   "evade[physical]": "我方闪避",
@@ -241,6 +249,17 @@ const IRRELEVANT_VALUE_STRS: Record<string, string> = {
   "hp_recovery_per_sec[mul]": "生命回复",
   "hp_recovery_per_sec_by_max_hp_ratio[mul]": "生命回复",
   element_resistance: "我方元素抗性",
+  // 要触发的，触发了也只加防御、法抗、生命上限、阻挡数
+  "attr_up_on_trigger[def&mag_resist]": "我方防御、法抗", // 古堡的子嗣
+  rogue_3_increaseMaxHPWhenHavingShield: "我方生命上限", // 湖中神盾
+  rogue_3_relic_fight_35: "我方生命上限", // 黑洞协议
+  "rogue_4_finalDefense[end_tile]": "我方生命上限、阻挡数", // 城墙之子
+  "rogue_4_def_up[life_point]": "我方防御、法抗", // 魔王的床榻
+  "rogue_4_magic_resistance_up[life_point]": "我方防御、法抗",
+  attri_up_filter_level_cost: "我方生命上限、阻挡数", // 奔兽战车
+  rogue_5_attribute_up_when_in_range: "我方防御、法抗", // 虚实线团
+  rogue_5_max_hp_when_in_range: "我方生命上限", // 绸锁
+  rogue_5_buff_when_get_abnormal_flag: "我方防御、法抗", // “万灵方”
   first_deploy_char_element_damage_resistance: "我方元素抗性", // 长明灯引
   "damage_block[stack]": "我方护盾",
   damage_block_once: "我方护盾",
@@ -420,7 +439,7 @@ const UNSUPPORTED_RUNE_MESSAGES: Record<string, string> = {
   char_skill_blackb_mul: "关卡词条改了技能的数值，没有算进结果",
 };
 
-/** `assumption`：按某种情况算的，要告诉用户。`use` 是按条件成立收的，`skip` 是按条件不成立没有收 */
+/** `assumption`：按某种情况算的，要告诉用户。`skip` 带着它的，是同一种加成已经算了更高的一件 */
 type Verdict = { kind: "use" | "skip"; assumption?: string } | { kind: "ignored" | "unsupported"; reason: string };
 
 /** 不收的：没有算的是哪一样 */
@@ -476,16 +495,19 @@ export function classifyBuff(buff: RelicBuff, relic: Relic, ctx: EffectContext):
   // 国王的护戒、国王的铠甲、王命凡形
   if (buff.key === "count_a_to_b") return { kind: "ignored", reason: "把目标生命换成护盾，和伤害无关" };
 
+  const condition = getRelicCondition({ buffs: [buff] });
+  if (condition) {
+    if (!isRelicConditionMet(buff, relic)) return { kind: "ignored", reason: `条件没有勾选：${condition.label}` };
+    // 公式不算的只有伤害倍率
+    if (condition.notComputed) return lost("伤害倍率");
+    const winner = supersededBy(buff, relic, ctx.relics);
+    if (winner) return { kind: "skip", assumption: `${relic.name}按不和${winner.name}叠加算` };
+    return { kind: "use", assumption: `${relic.name}按『${condition.label}』一直成立算${condition.note ? `，${condition.note}` : ""}` };
+  }
+
   const keys = numericKeys(buff);
   if (valueStr !== null) {
-    if (SUIT_MARKS.has(valueStr)) return { kind: "skip" };
-    const condition = getRelicCondition({ buffs: [buff] });
-    if (condition) {
-      if (!isRelicConditionMet(buff, relic)) return { kind: "ignored", reason: `条件没有勾选：${condition.label}` };
-      // 公式不算的只有伤害倍率
-      if (condition.notComputed) return lost("伤害倍率");
-      return { kind: "use", assumption: `${relic.name}按『${condition.label}』一直成立算` };
-    }
+    if (HELPER_VALUE_STRS.has(valueStr)) return { kind: "skip" };
     const bestHp = bestOperatorHp({ buffs: [buff] });
     if (bestHp)
       return isActiveAtOperatorHp(buff, ctx.relics)
@@ -500,9 +522,7 @@ export function classifyBuff(buff: RelicBuff, relic: Relic, ctx: EffectContext):
     }
     if (SINGLE_TARGET_VALUE_STRS.has(valueStr)) return { kind: "use", assumption: `${relic.name}按给了这名干员算` };
     if (Object.hasOwn(CONDITIONAL_VALUE_STRS, valueStr))
-      return { kind: "use", assumption: `${relic.name}按${CONDITIONAL_VALUE_STRS[valueStr](buff, relic)}算` };
-    if (Object.hasOwn(NOT_ASSUMED_VALUE_STRS, valueStr))
-      return { kind: "skip", assumption: `${relic.name}按${NOT_ASSUMED_VALUE_STRS[valueStr](buff)}` };
+      return { kind: "use", assumption: `${relic.name}按${CONDITIONAL_VALUE_STRS[valueStr](buff, relic, ctx)}算` };
     if (Object.hasOwn(UNSUPPORTED_VALUE_STRS, valueStr)) return lost(UNSUPPORTED_VALUE_STRS[valueStr]);
     if (PERMANENT_VALUE_STRS.has(valueStr)) return counted(relic);
     if (valueStr in IRRELEVANT_VALUE_STRS) return { kind: "ignored", reason: IRRELEVANT_VALUE_STRS[valueStr] };
@@ -513,8 +533,9 @@ export function classifyBuff(buff: RelicBuff, relic: Relic, ctx: EffectContext):
   // 子武剑另写了层数先乘还是后乘
   if (FINAL_SCALER_KEYS.has(buff.key) && keys.every((k) => IRRELEVANT_BLACKBOARD_KEYS.has(k) || k === "roguelike_final_scale_layer_first"))
     return { kind: "ignored", reason: "不影响站桩输出：再部署时间" };
-  if ((PERMANENT_KEYS.has(buff.key) || buff.key === "global_buff_normal") && keys.length > 0 && keys.every((k) => IRRELEVANT_BLACKBOARD_KEYS.has(k) || IRRELEVANT_ALONE_KEYS.has(k)))
-    return { kind: "ignored", reason: `不影响站桩输出：${keys.join("、")}` };
+  const changed = keys.filter((k) => !CONDITION_PARAMS.has(k));
+  if ((PERMANENT_KEYS.has(buff.key) || buff.key === "global_buff_normal") && changed.length > 0 && changed.every((k) => IRRELEVANT_BLACKBOARD_KEYS.has(k) || IRRELEVANT_ALONE_KEYS.has(k)))
+    return { kind: "ignored", reason: `不影响站桩输出：${changed.join("、")}` };
   if (Object.hasOwn(UNSUPPORTED_KEYS, buff.key)) return lost(UNSUPPORTED_KEYS[buff.key]);
   // 苦难年代
   if (buff.key === "char_attribute_mul" && keys.length === 1 && keys[0] === "max_hp_loss") return lost("部署时损失的生命");

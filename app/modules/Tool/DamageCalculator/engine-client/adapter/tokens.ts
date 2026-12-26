@@ -13,8 +13,8 @@ export function pickTokenFrame({ phases }: CharData, phaseLevel: number, level: 
 
 type Relic = RelicDataExt & RelicWrapper;
 
-/** 说的是干员本人站在哪、旁边有谁：支柱-援护、丝契之谜 */
-const ABOUT_THE_OPERATOR = new Set(["rogue_2_atk_up_in_range", "AttackSpeedUp[NoCharInRange]"]);
+/** 说的是干员本人站在哪、旁边有谁（支柱-援护、丝契之谜），或者层数填的是他自己受了几次伤害、隔了多久没开技能（老磨盘、鸣脊兽） */
+const ABOUT_THE_OPERATOR = new Set(["rogue_2_atk_up_in_range", "AttackSpeedUp[NoCharInRange]", "rogue_5_attribute_up_when_take_damage", "rogue_5_attack_speed_up_not_in_skill"]);
 const isAboutTheOperator = (buff: Relic["buffs"][number]) =>
   RANDOM_TARGET_KEYS.has(buff.key) ||
   !!getRelicCondition({ buffs: [buff] }) ||

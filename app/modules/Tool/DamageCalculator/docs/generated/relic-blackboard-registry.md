@@ -51,37 +51,41 @@ sources:
 | 36 | `rogue_2_atk_up_on_output_damage[stack]` | 轰鸣之手 / 碎靶之手（同键不同子职业；攻击力 +15% × 层数，上限 10 层） | calculator/blackboard.ts |
 | 37 | `rogue_5_attack_speed_up_not_in_skill` | 鸣脊兽（技能未开启时每秒攻速 +1，层数填已经过了几秒，上限 40） | calculator/blackboard.ts |
 | 38 | `rogue_5_attribute_up_when_take_damage` | 老磨盘（每次受到伤害攻速 +6，层数填受伤次数，上限 10） | calculator/blackboard.ts |
-| 39 | `rogue_6_pioneer_skill` | 钝爪-新典训（每次开启技能后攻击力 +10% × 层数，上限 6 层；给当前这名先锋） | calculator/blackboard.ts |
-| 40 | `rogue_6_caster_attack` | 断杖-新典训（攻击时敌方法抗 -5 × 层数，上限 5 层；给当前这名术师） | calculator/blackboard.ts |
-| 41 | `rogue_4_caster_hand[pair]` | 波纹之手 | calculator/blackboard.ts |
-| 42 | `rogue_2_atk_up_in_range` | 支柱-援护 | calculator/blackboard.ts |
-| 43 | `rogue_3_increaseMaxHPWhenHavingShield` | 湖中神盾 | calculator/blackboard.ts |
-| 44 | `rogue_4_finalDefense[end_tile]` | 城墙之子 | calculator/blackboard.ts |
-| 45 | `rogue_3_relic_book_4` | 折戟-裂岩 | calculator/blackboard.ts |
-| 46 | `AtkUp[BlockJustOne]` | 荣耀绶带 | calculator/blackboard.ts |
-| 47 | `rogue_5_get_atk_when_blocked[stack]` | 手镯轮——阻挡敌人时攻击力 +50%（最佳情况：视为一直阻挡着敌人；按解包的层数上限计，目前是 1 层） | calculator/blackboard.ts |
-| 48 | `AttackSpeedUp[NoCharInRange]` | 丝契之谜 | calculator/blackboard.ts |
-| 49 | `rogue_4_attack_speed_up[life_point]` | 丝契之谜 | calculator/blackboard.ts |
-| 50 | `defdown[support]` | 支柱-枯法、支柱-新典训（敌方防御、法抗按比例降低） | calculator/blackboard.ts |
-| 51 | `rogue_5_attri_down[unbalance]` | “见衡”（失衡的敌人防御、法抗 -30%） | calculator/blackboard.ts |
-| 52 | `rogue_6_start_3` | 襁褓巨龙（前两个探索区域的普通、紧急作战里敌方生命 ×0.5） | calculator/blackboard.ts |
-| 53 | `atkdown[support]` | 支柱-破兵（敌方攻击力 -15%，写敌方乘区） | calculator/blackboard.ts |
-| 54 | `rogue_1_encore_relic_c01` | 乌萨斯弯刀（重铸）（敌方攻防血 ×(1.35 + 0.05 × 层数)，层数 0~6） | calculator/blackboard.ts |
-| 55 | `rogue_2_relic_fight_155` | 断杖-破解（敌方法抗 -12，按场上 1 名术师计） | calculator/blackboard.ts |
-| 56 | `rogue_3_relic_book_6` | 残弩-连珠（全体攻速 +12 × 层数，层数 = 场上狙击干员数，上限 8） | calculator/blackboard.ts |
-| 57 | `attr_up_on_trigger[def&mag_resist]` | — | calculator/blackboard.ts |
-| 58 | `rune_mul_enemy_max_hp` | — | calculator/blackboard.ts |
-| 59 | `rogue_5_character_in_candle_holder_common_buff[stack]` | 编队中每有一名【伺烛客】属性增加 (岁花,飞驮客运) | calculator/blackboard.ts |
-| 60 | `rogue_5_character_in_candle_holder_common_buff` | 【伺烛客】属性增加 (岁衡,难闻的止血剂,未知仪器) | calculator/blackboard.ts |
-| 61 | `rogue_6_enemy_hp_savage` | 厄运火杆（“居民”据点关卡里敌方生命 ×0.6） | calculator/blackboard.ts |
-| 62 | `rogue_6_medic_book_2` | 医者-地缘策略（地面干员阻挡数 +1 × 层数，层数填罩住该干员的医疗人数） | calculator/blackboard.ts |
-| 63 | `rogue_5_character_in_candle_holder_buff[respawn_time]` | 契心聆铃 - 再部署时间减少 | calculator/blackboard.ts |
-| 64 | `rogue_5_character_sp_zone_attri_up` | 画人间 - 岁兽残识 | calculator/blackboard.ts |
-| 65 | `env_001_storm` | 厉-无皎之昧 - 投出时，战斗中刮起随机方向的沙尘暴，位于沙尘暴中的我方单位攻击力降低60％。所有我方单位攻击速度 | calculator/blackboard.ts |
-| 66 | `rogue_5_left_or_right_most_tile_col[attri_up]` | 最左、最右一列化境地块上的干员加成（苦寒、匪风、霖雨、霹雳、旱热、虹霓、雾凇、霜雪、花-驰道长；左右都给的只算一侧） | calculator/blackboard.ts |
-| 67 | `attri_up_filter_level_cost` | 奔兽战车 - 部署费用上限+30，部署费用达到99以及以上时，所有干员局内生命+50%，阻挡数+1 | calculator/blackboard.ts |
-| 68 | `topic_enemy_damage_resistance` | 主题机制：敌人局内减伤（可按敌人级别限定） | calculator/blackboard.ts |
-| 69 | `topic_char_atk` | 主题机制：干员局内攻击力（“倾斜沙丘”） | calculator/blackboard.ts |
-| 70 | `char_attribute_final_scaler` | 主题机制：干员攻击力最终乘算（血肉畸变等） | calculator/blackboard.ts |
+| 39 | `rogue_3_rangedATKSpeedUp` | 不灭的火炬（攻速 +30 × 层数，层数填周围 4 格的干员数） | calculator/blackboard.ts |
+| 40 | `rogue_5_atk_up_when_skill_start[global]` | 后土残片（化境地块上有人开技能后，全场攻击力 +40%，30 秒） | calculator/blackboard.ts |
+| 41 | `rogue_5_token_attri_up_aura` | 电弧的掌机（召唤物攻击力、防御 +100 × 层数，层数填场上有几名召唤物，上限 10） | calculator/blackboard.ts |
+| 42 | `rogue_2_attr_up[evade]` | 闪避后攻击力提高（界园的《归来》、设计师量尺、“法术杀手”，水月、萨米、萨卡兹的《光耀卡西米尔》） | calculator/blackboard.ts |
+| 43 | `rogue_6_pioneer_skill` | 钝爪-新典训（每次开启技能后攻击力 +10% × 层数，上限 6 层；给当前这名先锋） | calculator/blackboard.ts |
+| 44 | `rogue_6_caster_attack` | 断杖-新典训（攻击时敌方法抗 -5 × 层数，上限 5 层；给当前这名术师） | calculator/blackboard.ts |
+| 45 | `rogue_4_caster_hand[pair]` | 波纹之手 | calculator/blackboard.ts |
+| 46 | `rogue_2_atk_up_in_range` | 支柱-援护 | calculator/blackboard.ts |
+| 47 | `rogue_3_increaseMaxHPWhenHavingShield` | 湖中神盾 | calculator/blackboard.ts |
+| 48 | `rogue_4_finalDefense[end_tile]` | 城墙之子 | calculator/blackboard.ts |
+| 49 | `rogue_3_relic_book_4` | 折戟-裂岩 | calculator/blackboard.ts |
+| 50 | `AtkUp[BlockJustOne]` | 荣耀绶带 | calculator/blackboard.ts |
+| 51 | `rogue_5_get_atk_when_blocked[stack]` | 手镯轮——阻挡敌人时攻击力 +50%（算不算由勾选项决定；按解包的层数上限计，目前是 1 层） | calculator/blackboard.ts |
+| 52 | `AttackSpeedUp[NoCharInRange]` | 丝契之谜 | calculator/blackboard.ts |
+| 53 | `rogue_4_attack_speed_up[life_point]` | 魔王的旗帜 | calculator/blackboard.ts |
+| 54 | `defdown[support]` | 支柱-枯法、支柱-新典训（敌方防御、法抗按比例降低） | calculator/blackboard.ts |
+| 55 | `rogue_5_attri_down[unbalance]` | “见衡”（失衡的敌人防御、法抗 -30%） | calculator/blackboard.ts |
+| 56 | `rogue_6_start_3` | 襁褓巨龙（前两个探索区域的普通、紧急作战里敌方生命 ×0.5） | calculator/blackboard.ts |
+| 57 | `atkdown[support]` | 支柱-破兵（敌方攻击力 -15%，写敌方乘区） | calculator/blackboard.ts |
+| 58 | `rogue_1_encore_relic_c01` | 乌萨斯弯刀（重铸）（敌方攻防血 ×(1.35 + 0.05 × 层数)，层数 0~6） | calculator/blackboard.ts |
+| 59 | `rogue_2_relic_fight_155` | 断杖-破解（敌方法抗 -12，按场上 1 名术师计） | calculator/blackboard.ts |
+| 60 | `rogue_3_relic_book_6` | 残弩-连珠（全体攻速 +12 × 层数，层数 = 场上狙击干员数，上限 8） | calculator/blackboard.ts |
+| 61 | `attr_up_on_trigger[def&mag_resist]` | — | calculator/blackboard.ts |
+| 62 | `rune_mul_enemy_max_hp` | — | calculator/blackboard.ts |
+| 63 | `rogue_5_character_in_candle_holder_common_buff[stack]` | 编队中每有一名【伺烛客】属性增加 (岁花,飞驮客运) | calculator/blackboard.ts |
+| 64 | `rogue_5_character_in_candle_holder_common_buff` | 【伺烛客】属性增加 (岁衡,难闻的止血剂,未知仪器) | calculator/blackboard.ts |
+| 65 | `rogue_6_enemy_hp_savage` | 厄运火杆（“居民”据点关卡里敌方生命 ×0.6） | calculator/blackboard.ts |
+| 66 | `rogue_6_medic_book_2` | 医者-地缘策略（地面干员阻挡数 +1 × 层数，层数填罩住该干员的医疗人数） | calculator/blackboard.ts |
+| 67 | `rogue_5_character_in_candle_holder_buff[respawn_time]` | 契心聆铃 - 再部署时间减少 | calculator/blackboard.ts |
+| 68 | `rogue_5_character_sp_zone_attri_up` | 画人间 - 岁兽残识 | calculator/blackboard.ts |
+| 69 | `env_001_storm` | 厉-无皎之昧 - 投出时，战斗中刮起随机方向的沙尘暴，位于沙尘暴中的我方单位攻击力降低60％。所有我方单位攻击速度 | calculator/blackboard.ts |
+| 70 | `rogue_5_left_or_right_most_tile_col[attri_up]` | 最左、最右一列化境地块上的干员加成（苦寒、匪风、霖雨、霹雳、旱热、虹霓、雾凇、霜雪、花-驰道长；左右都给的只算一侧） | calculator/blackboard.ts |
+| 71 | `attri_up_filter_level_cost` | 奔兽战车 - 部署费用上限+30，部署费用达到99以及以上时，所有干员局内生命+50%，阻挡数+1 | calculator/blackboard.ts |
+| 72 | `topic_enemy_damage_resistance` | 主题机制：敌人局内减伤（可按敌人级别限定） | calculator/blackboard.ts |
+| 73 | `topic_char_atk` | 主题机制：干员局内攻击力（“倾斜沙丘”） | calculator/blackboard.ts |
+| 74 | `char_attribute_final_scaler` | 主题机制：干员攻击力最终乘算（血肉畸变等） | calculator/blackboard.ts |
 
-**已注册总数：70**
+**已注册总数：74**

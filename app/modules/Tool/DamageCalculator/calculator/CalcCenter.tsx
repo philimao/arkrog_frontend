@@ -13,6 +13,7 @@ import type { ITopicSpecItem } from "../TopicSpecSection/TopicSpecSelector";
 import { getTopicConfig } from "../topics";
 import { hasFormula } from "../skill-status";
 import { panelRelics, type PanelPhase } from "../relics/on-panel";
+import { useSelectedRelics } from "../RelicSection/use-selected-relics";
 import { buildEngineInput, findCharId } from "../engine-client/adapter";
 import { cancelEngineRun, EngineRequestError, loadEngineCatalog, runEngineLatest } from "../engine-client/client";
 import { resolveScenario, scenarioOptionsOf } from "../engine-client/scenario";
@@ -59,19 +60,8 @@ export default function CalcCenter() {
     setActiveCharName,
   } = useDamageCalculatorStore();
   const selectedIds = useDamageCalculatorStore(useShallow((state) => state.rogueInput[state.rogueInput.topic].relics));
-  const relicWrappers = useDamageCalculatorStore((state) => state.relicWrapperMap[state.rogueInput.topic]);
-  const relicData = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic]);
-
-  /** 选择的藏品 */
-  const selectedRelics = useMemo(() => {
-    return selectedIds
-      .map((id) => relicWrappers[id])
-      .filter((r) => r?.userActive)
-      .map((relicWrapper) => ({
-        ...relicData[relicWrapper.id],
-        ...relicWrapper,
-      }));
-  }, [relicData, relicWrappers, selectedIds]);
+  /** 选中并且生效的藏品 */
+  const selectedRelics = useSelectedRelics();
 
   /** 主题加成列表 */
   const topicSpecItems = useMemo(() => {

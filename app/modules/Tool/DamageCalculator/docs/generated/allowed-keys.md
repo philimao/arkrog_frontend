@@ -18,10 +18,10 @@ sources:
 | allowedBlackboardKeyMap | 通用黑板 key 白名单兼 UI 中文翻译表：isBlackboardActiveForChar 据此判定 buff 是否含可识别词条，getActiveBlackboard 据此筛选生效词条，parseBlackboardEntry 取中文值做界面展示 | 67 |
 | allowedBlackboardValueStrs | 源码注释为“buff.key 以 global 开头的，注册的 valueStr”；当前仓库内没有代码消费方（疑似预留/遗留，仅登记备查） | 7 |
 | blackboardValueStrsForEnemy | 名义挂在 char/layer_char 前缀 buff 上、实际作用于敌人的 valueStr；isBuffForChar 用它把这类 buff 从干员侧排除 | 2 |
-| layerValueStrs | 带层数效果的 valueStr；relicHasLayer（app/stores/damageCalculator/calcUtils/relicUtils.ts）据此（连同 layer_char / char_squad 前缀与 key 含 stack）判定藏品是否提供层数输入 | 12 |
+| layerValueStrs | 带层数效果的 valueStr；relicHasLayer（app/stores/damageCalculator/calcUtils/relicUtils.ts）据此（连同 layer_char / char_squad 前缀与 key 含 stack）判定藏品是否提供层数输入 | 14 |
 | inGameRelicNames | 局内生效藏品名单（按藏品中文名匹配）；commonCharRelicBlackboard.apply（calculator/blackboard.ts）把名单内藏品的属性增益计入局内乘区 in_game_buff_mul 而非局外 relic_rune_mul | 24 |
 | disallowedRelicNames | 藏品黑名单（价值低或难以计入）；isRelicInBlacklist 按藏品中文名整体禁用 | 16 |
-| disallowedValueStrs | valueStr 黑名单；isBuffInBlacklist 按单条 buff 禁用 | 8 |
+| disallowedValueStrs | valueStr 黑名单；isBuffInBlacklist 按单条 buff 禁用 | 9 |
 | gin_layer_sync | 层数联动组：relicSlice（app/stores/damageCalculator/slices/relicSlice.ts）更新某一藏品层数时，把同组藏品的层数同步为同一值（金酒之杯系列） | 3 |
 | assertions_layer_sync | 层数联动组：relicSlice（app/stores/damageCalculator/slices/relicSlice.ts）更新某一藏品层数时，把同组藏品的层数同步为同一值（论断系列） | 8 |
 | thought_layer_sync | 层数联动组：relicSlice（app/stores/damageCalculator/slices/relicSlice.ts）更新某一藏品层数时，把同组藏品的层数同步为同一值（思绪系列） | 3 |
@@ -141,6 +141,7 @@ sources:
 | 条目 | 类型 | 源码行内注释 |
 |---|---|---|
 | `rogue_3_rangedATKUp` | 字符串 | 岩角号 |
+| `rogue_3_rangedATKSpeedUp` | 字符串 | 不灭的火炬：层数填周围 4 格的干员数 |
 | `rogue_3_relic_book_4` | 字符串 | 裂岩 |
 | `rogue_3_relic_book_7` | 字符串 | 波纹 |
 | `rogue_3_relic_book_10` | 字符串 | 久居 |
@@ -151,9 +152,10 @@ sources:
 | `rogue_2_atk_up_in_range` | 字符串 | 支柱-援护 |
 | `rogue_6_char_invisible_aura` | 字符串 | 犬植浆：层数填攻击范围能罩住该干员的其他干员数 |
 | `rogue_6_relic_inventory_value` | 字符串 | 树海贵宾套餐：层数填「零件仓库估值 ÷ 5」，上限 50 |
+| `rogue_6_relic_inventory` | 字符串 | 悲伤的红：层数填零件箱里有几个零件 |
 | `rogue_6_medic_book_2` | 字符串 | 医者-地缘策略：层数填攻击范围能罩住该干员的医疗干员数 |
 
-共 12 项。另有 1 条被注释停用的条目未计入。
+共 14 项。另有 1 条被注释停用的条目未计入。
 
 ## inGameRelicNames
 
@@ -227,8 +229,9 @@ valueStr 黑名单；isBuffInBlacklist 按单条 buff 禁用。
 | `rogue_6_tank_book` | 字符串 | 坚御之手：部署时和技能结束后攻击、生命 +100%，60 秒内递减 |
 | `rogue_6_sniper_book` | 字符串 | 慑空之手：开启技能时攻击力 +150%，只持续 5 秒 |
 | `rogue_6_caster_book` | 字符串 | 波纹之手（rogue_6）：要有断杖-同调，造成伤害后 3 秒内攻击力 +20%（最高 +100%） |
+| `rogue_6_fly_aura` | 字符串 | 翱翼：起飞的单位才有。现在能选的干员里只有司霆惊蛰会起飞，而且是没开技能的时候，那时几乎打不出伤害。收了出手时在飞的干员再接 |
 
-共 8 项。
+共 9 项。
 
 ## 层数联动组（*_layer_sync）
 

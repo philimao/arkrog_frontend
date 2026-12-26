@@ -16,6 +16,7 @@ export const UNCOUNTED_EFFECTS: Record<string, string> = {
   rogue_6_tank_book: "攻击力、生命",
   rogue_6_sniper_book: "攻击力",
   rogue_6_caster_book: "攻击力",
+  rogue_6_fly_aura: "攻击力",
 };
 
 /** 「干员当前生命」的两头。逐帧引擎的适配层接在「按」字后面用，所以「30%」前面留了空格 */

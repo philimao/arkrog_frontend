@@ -19,6 +19,7 @@ import type { EngineCatalog, EngineInput, ScenarioValue } from "~/modules/Tool/D
 import type { ITopicSpecItem } from "~/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector";
 import type { EnemyData, RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { clampManual, MANUAL_LIMITS, parseCharModifier, parseCopperLayer } from "~/modules/Tool/DamageCalculator/manual-input";
+import { getRelicCondition } from "~/modules/Tool/DamageCalculator/relics/conditions";
 import { copperLayerLimit, relicLayerLimit } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 import catalogJson from "../data/engine-catalog.json";
 import { createCalculator } from "./harness";
@@ -263,7 +264,8 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
   const resetRelics = async () => {
     await store().setSelectedIds([]);
     for (const { id, hasLayer } of Object.values(initialWrappers[topic()])) if (hasLayer) store().updateRelic(id, "layer", initialWrappers[topic()][id].layer);
-    for (const { id, conditionOn } of Object.values(initialWrappers[topic()])) if (conditionOn !== undefined) store().updateRelic(id, "conditionOn", conditionOn);
+    // 没动过勾选项的样子
+    for (const { id, conditionOn } of Object.values(wrappers())) if (conditionOn !== undefined) store().updateRelic(id, "conditionOn", undefined as never);
   };
   const initialWrappers = structuredClone(store().relicWrapperMap);
   /** 选中这些藏品，有层数的填满，勾选项全勾上 */
@@ -272,7 +274,7 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
     for (const id of ids) {
       const relic = relicOf(id);
       if (relic.hasLayer) store().setRelicLayer(id, String(relicLayerLimit(relic).max));
-      if (relic.conditionOn !== undefined) store().updateRelic(id, "conditionOn", true);
+      if (getRelicCondition(relic)) store().updateRelic(id, "conditionOn", true);
     }
   };
   const setHp = (hp: "full" | "low") =>
@@ -293,7 +295,7 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
   const shownCoppers = () => usable(store().rogue5_copper_spec_items).filter(({ name }) => /^[厉花衡]/.test(name));
   const fillCoppers = () =>
     store().setRogue5CopperSpecItems((items) =>
-      items.map((item) => (item.hasLayer ? { ...item, layer: copperLayerLimit(item).max } : item)),
+      items.map((item) => ({ ...item, ...(item.hasLayer && { layer: copperLayerLimit(item).max }), ...(getRelicCondition(item) && { conditionOn: true }) })),
     );
   /** 这个主题的每一种选法：单独一个，和「能一起选的全部选上」。单选的分组逐个列 */
   function mechanicChoices(): { label: string; select: () => void }[] {
@@ -499,7 +501,7 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
         if (!(await step(`选藏品 ${id}`, () => store().setSelectedIds([id])))) continue;
         const relic = relicOf(id);
         const show = (what?: string) => emit(["单件藏品", `${relic.name}（${id}）`, ...(what ? [what] : [])]);
-        if (relic.conditionOn !== undefined)
+        if (getRelicCondition(relic))
           for (const on of [true, false]) {
             store().updateRelic(id, "conditionOn", on);
             show(on ? "勾上" : "不勾");

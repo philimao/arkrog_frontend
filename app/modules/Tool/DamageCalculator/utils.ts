@@ -131,6 +131,7 @@ export const blackboardValueStrsForChar = [/enemy_damage_scale/];
  */
 export const layerValueStrs = [
   "rogue_3_rangedATKUp", // 岩角号
+  "rogue_3_rangedATKSpeedUp", // 不灭的火炬：层数填周围 4 格的干员数
   // "rogue_2_atk_up_on_output_damage[stack]", // 轰鸣手
   "rogue_3_relic_book_4", // 裂岩
   "rogue_3_relic_book_7", // 波纹
@@ -142,6 +143,7 @@ export const layerValueStrs = [
   "rogue_2_atk_up_in_range", // 支柱-援护
   "rogue_6_char_invisible_aura", // 犬植浆：层数填攻击范围能罩住该干员的其他干员数
   "rogue_6_relic_inventory_value", // 树海贵宾套餐：层数填「零件仓库估值 ÷ 5」，上限 50
+  "rogue_6_relic_inventory", // 悲伤的红：层数填零件箱里有几个零件
   "rogue_6_medic_book_2", // 医者-地缘策略：层数填攻击范围能罩住该干员的医疗干员数
 ];
 
@@ -236,6 +238,7 @@ export const disallowedValueStrs = [
   "rogue_6_tank_book", // 坚御之手：部署时和技能结束后攻击、生命 +100%，60 秒内递减
   "rogue_6_sniper_book", // 慑空之手：开启技能时攻击力 +150%，只持续 5 秒
   "rogue_6_caster_book", // 波纹之手（rogue_6）：要有断杖-同调，造成伤害后 3 秒内攻击力 +20%（最高 +100%）
+  "rogue_6_fly_aura", // 翱翼：起飞的单位才有。现在能选的干员里只有司霆惊蛰会起飞，而且是没开技能的时候，那时几乎打不出伤害。收了出手时在飞的干员再接
 ];
 
 /**

@@ -10,7 +10,7 @@ import type { RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { CalculatorHelper } from "../calculator";
 import { useShallow } from "zustand/react/shallow";
 import { manualRangeText } from "../manual-input";
-import { relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
+import { layerLabel, relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
 import { useDraftText } from "../use-draft-text";
 import { getRelicNotes } from "../relics/notes";
 import { isInactiveAtOperatorHp } from "../relics/operator-hp";
@@ -191,11 +191,11 @@ function RelicBlock({
         <RelicConditionCheckbox relic={relic} />
         {relicWrapper.hasLayer && !relicWrapper.disabled && (
           <StyledLayerRow onClick={(evt) => evt.stopPropagation()}>
-            <span>层数</span>
+            <span>{layerLabel(relic)}</span>
             <ToolInput
               // 输入框自带的样式是 3rem 高的大框，这里压成一行字高；宽度放得下三位数，再宽的话窗口 1024px 时会伸出卡片
               style={{ width: "2rem", height: "1.25rem", padding: 0, background: "#333333", textAlign: "center", fontSize: "inherit" }}
-              aria-label="层数"
+              aria-label={layerLabel(relic)}
               title={manualRangeText(relicLayerLimit(relic))}
               value={layer.text}
               setValue={layer.setText}

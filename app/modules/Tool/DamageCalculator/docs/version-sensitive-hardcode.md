@@ -85,9 +85,10 @@ sources:
 | calculator/blackboard.ts 中按藏品写死的上限与假设 | 乌萨斯弯刀（重铸）6 层、断杖-破解按 1 名术师；刻勋之手与残弩-连珠读解包上限，缺省 99 / 8 | 藏品数值或叠层规则变化 | `relic-routing.test.ts` 用的是截取的旧 buff，**上游变化不报警** |
 | calculator/stage-rune.ts 的 `STAGE_ATTRIBUTE_RUNE_KEYS` | 现有关卡文件里改敌我面板的五个键 | 新增属性类键，或给全体干员的加值词条 | `stage-rune.test.ts` 锁定现有键；**新键没有测试** |
 | relics/assigned-buffs.ts 的 `ASSIGNED_CHAR_BUFFS` | 黑流树海「给了某一名干员」的 7 件藏品的数值与职业限制，抄自解包 `charBuffData` | 数值调整；新增这类藏品 | `relic-assigned-buffs.test.ts` 对照本地解包（设 `DATA_PATH`；读不到就跳过）；**新增的不报警** |
-| relics/conditions.ts 的 `RELIC_CONDITIONS`、relics/operator-hp.ts 的 `OPERATOR_HP_BUFFS` | 按效果键登记的条件、生命阈值 | 上游改 key；新增同类藏品 | `relic-options.test.ts` 锁定现有 key；新增的不报警 |
+| relics/conditions.ts 的 `RELIC_CONDITIONS`、relics/operator-hp.ts 的 `OPERATOR_HP_BUFFS` | 按效果键登记的条件、生命阈值 | 上游改 key；新增同类藏品 | `relic-options.test.ts`、`engine/triggered-relics.test.ts` 锁定现有 key；新增的不报警 |
+| relics/same-key.ts 的 `ONE_AT_A_TIME` | 几件一起触发时只有一份起作用的效果键 | 新主题里又有几件藏品用同一个触发键（《归来》每个主题的键不一定相同） | `engine/triggered-relics.test.ts` 锁定现有的；**新增的不报警** |
 | app/stores/damageCalculator/calcUtils/relicUtils.ts 的 `zeroInitLayerRelicNames` | 层数表示「已经叠了几层」的藏品，按**中文名**登记 | 新增这类藏品；藏品改名 | **没有** |
-| utils.ts 的 `disallowedRelicNames`（“噤声”）与 `disallowedValueStrs`（支柱-次要战场、范式中和仪、坚御之手、慑空之手、波纹之手的 rogue_6 版） | 加到干员身上会算错对象，或属于时间窗口型（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md)） | 藏品改名或换 buff key，会重新被当成常驻加成 | `relic-routing.test.ts` 锁定现有 key；上游改 key 不报警 |
+| utils.ts 的 `disallowedRelicNames`（“噤声”）与 `disallowedValueStrs`（支柱-次要战场、范式中和仪、坚御之手、慑空之手、翱翼、波纹之手的 rogue_6 版） | 加到干员身上会算错对象，或属于时间窗口型（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md)） | 藏品改名或换 buff key，会重新被当成常驻加成 | `relic-routing.test.ts` 锁定现有 key；上游改 key 不报警 |
 | app/stores/damageCalculator/calcUtils/gameDataUtils.ts 的 `getStageFinalLevelId` | 游戏里的选法：`levelReplaceIds` 不为空时用最后一项 | 游戏改选法，或后端不再下发该字段（会退回 `levelId`，漏掉拓展加入的敌人） | `stage-level-file.test.ts` 只锁定规则；**没有**对照真实数据的检查 |
 | EnemySection/StageSelector.tsx 的 `ignoreEnemyNames`、`ignoreEnemyIds` | 不能打的占位单位，按中文名或 id 隐藏 | 新增占位单位；改名 | **没有** |
 

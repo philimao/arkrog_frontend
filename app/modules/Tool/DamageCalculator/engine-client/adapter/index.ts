@@ -258,10 +258,13 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       charSpec: [],
     };
     const tokenContext: EffectContext = { charData: tokenData, charInput: tokenInput, enemyData, stageData, relics: state.relics };
+    const tokenRelics = filterRelics("relic", dropSpEffects(state.relics, filteredRelics.withoutSp).map(asTokenRelic), tokenContext);
+    // 只给召唤物的（电弧的掌机），按什么情况算只有这一遍说得出来；干员那一遍说过的不重复
+    for (const note of tokenRelics.assumptions) if (!assumptions.some(({ id }) => id === note.id)) assumptions.push(note);
     const gains = contextFor({
       charData: tokenData,
       charInput: tokenInput,
-      relics: filterRelics("relic", dropSpEffects(state.relics, filteredRelics.withoutSp).map(asTokenRelic), tokenContext).used,
+      relics: tokenRelics.used,
       topicItems: filterRelics("topic", dropSpEffects(allTopicItems, filteredTopicItems.withoutSp).map(asTokenRelic), tokenContext).used,
     });
     const skillId = tokenData.skills?.[0]?.skillId;

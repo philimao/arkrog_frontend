@@ -19,6 +19,7 @@ import { debugRelic } from "./helper";
 import { CHAR_ATTRIBUTE_FINAL_SCALER, TOPIC_CHAR_ATK, TOPIC_ENEMY_DAMAGE_RESISTANCE } from "../topics/shared";
 import { isAssignedRelic } from "../relics/assigned-buffs";
 import { isActiveAtOperatorHp } from "../relics/operator-hp";
+import { supersededBy } from "../relics/same-key";
 import type { CharData, RelicBuff } from "~/types/gameData";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
 
@@ -511,6 +512,19 @@ registerRelicBlackboard("rogue_6_damage_scale_in_range", {
   },
 });
 
+/**
+ * 久居之手叠了几层。单独带最多 5 层；萨卡兹那件配着锈刃-久居能到 8 层，放宽的上限写在同一件的另一条效果里。
+ * 那条效果自己没有数值，逐帧引擎的适配层会先滤掉，所以从全部选中的藏品（`relics`）里找原文
+ */
+export function residentLayer({ buff, relic, relics }: { buff: RelicBuff; relic: { id: string; layer: number }; relics: { id: string; buffs: RelicBuff[] }[] }): number {
+  const pair = relics
+    .find(({ id }) => id === relic.id)
+    ?.buffs.find(({ blackboard }) => getByKey(blackboard, "key")?.valueStr === "rogue_4_special_hand[pair]")?.blackboard;
+  const partner = pair && getByKey(pair, "reliance_relics")?.valueStr;
+  const raised = partner && relics.some(({ id }) => id === partner) ? getByKey(pair, "max_stack_cnt_override")?.value : undefined;
+  const max = raised ?? getByKey(buff.blackboard, "max_stack_cnt")?.value ?? Infinity;
+  return Math.min(Math.max(Number(relic.layer) || 0, 0), max);
+}
 /** 久居之手 */
 registerRelicBlackboard("rogue_4_special_hand[time]", {
   isActive(input) {
@@ -524,9 +538,9 @@ registerRelicBlackboard("rogue_4_special_hand[time]", {
     return true;
   },
   apply(input): void {
-    const { context, buff, relic } = input;
+    const { context, buff, relic, relics } = input;
     const atk = getByKeySafe(buff.blackboard, "atk");
-    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(atk.value * relic.layer, relic.name));
+    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(atk.value * residentLayer({ buff, relic, relics }), relic.name));
   },
 });
 
@@ -564,6 +578,41 @@ const attackSpeedPerLayer: RelicBlackboard = {
 registerRelicBlackboard("rogue_5_attack_speed_up_not_in_skill", attackSpeedPerLayer);
 /** 老磨盘（每次受到伤害攻速 +6，层数填受伤次数，上限 10） */
 registerRelicBlackboard("rogue_5_attribute_up_when_take_damage", attackSpeedPerLayer);
+
+// 「周围 4 格每有一名干员」：和岩角号一样，层数填周围有几名别的干员。
+/** 不灭的火炬（攻速 +30 × 层数，层数填周围 4 格的干员数） */
+registerRelicBlackboard("rogue_3_rangedATKSpeedUp", { ...attackSpeedPerLayer, isActive: (input) => matchProfession(input) });
+
+// 说明里的「位于化境地块上的干员」说的是谁开技能，加成给全场，所以不看当前干员站不站化境地块。
+// 走通用黑板会被 `matchesDeclaredPlace` 当成只给站在化境地块上的。
+/** 后土残片（化境地块上有人开技能后，全场攻击力 +40%，30 秒） */
+registerRelicBlackboard("rogue_5_atk_up_when_skill_start[global]", {
+  isActive: (input) => matchProfession(input),
+  apply({ context, buff, relic }): void {
+    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(getByKeySafe(buff.blackboard, "atk").value, relic.name));
+  },
+});
+
+// 只给召唤物。职业写的是 token，通用黑板遇到带召唤物的干员会算到他本人头上。
+/** 电弧的掌机（召唤物攻击力、防御 +100 × 层数，层数填场上有几名召唤物，上限 10） */
+registerRelicBlackboard("rogue_5_token_attri_up_aura", {
+  isActive: ({ charData }) => !charData || (charData.profession as string) === "TOKEN",
+  apply({ context, buff, relic }): void {
+    const layer = cappedLayer({ buff, relic });
+    context.in_game_buff_add.atk.addChild(new NumericLiteralNode(getByKeySafe(buff.blackboard, "atk").value * layer, relic.name));
+    context.in_game_buff_add.def.addChild(new NumericLiteralNode(getByKeySafe(buff.blackboard, "def").value * layer, relic.name));
+  },
+});
+
+// 界园的《归来》、设计师量尺、“法术杀手”是同一个键，一起触发时只有最高的一份起作用（`relics/same-key.ts`）。
+/** 闪避后攻击力提高（界园的《归来》、设计师量尺、“法术杀手”，水月、萨米、萨卡兹的《光耀卡西米尔》） */
+registerRelicBlackboard("rogue_2_attr_up[evade]", {
+  isActive: (input) => matchProfession(input),
+  apply({ context, buff, relic, relics }): void {
+    if (supersededBy(buff, relic, relics)) return;
+    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(getByKeySafe(buff.blackboard, "atk").value, relic.name));
+  },
+});
 
 /** 钝爪-新典训（每次开启技能后攻击力 +10% × 层数，上限 6 层；给当前这名先锋） */
 registerRelicBlackboard("rogue_6_pioneer_skill", {
@@ -672,7 +721,7 @@ registerRelicBlackboard("AtkUp[BlockJustOne]", {
   },
 });
 
-/** 手镯轮——阻挡敌人时攻击力 +50%（最佳情况：视为一直阻挡着敌人；按解包的层数上限计，目前是 1 层） */
+/** 手镯轮——阻挡敌人时攻击力 +50%（算不算由勾选项决定；按解包的层数上限计，目前是 1 层） */
 registerRelicBlackboard("rogue_5_get_atk_when_blocked[stack]", {
   isActive: (input) => matchProfession(input),
   apply({ context, buff, relic }): void {
@@ -694,7 +743,7 @@ registerRelicBlackboard("AttackSpeedUp[NoCharInRange]", {
   },
 });
 
-/** 丝契之谜 */
+/** 魔王的旗帜 */
 registerRelicBlackboard("rogue_4_attack_speed_up[life_point]", {
   isActive(input) {
     const { buff } = input;
@@ -953,6 +1002,7 @@ registerRelicBlackboard("rogue_5_character_sp_zone_attri_up", {
   },
 });
 
+// 和“倾斜沙丘”一样，减的攻击力和天赋、藏品的局内百分比相加，不是最后另乘。
 /** 厉-无皎之昧 - 投出时，战斗中刮起随机方向的沙尘暴，位于沙尘暴中的我方单位攻击力降低60％。所有我方单位攻击速度 */
 registerRelicBlackboard("env_001_storm", {
   isActive() {
@@ -961,7 +1011,7 @@ registerRelicBlackboard("env_001_storm", {
   apply(input): void {
     const { context, buff, relic } = input;
     const atk = getByKeySafe(buff.blackboard, "atk");
-    context.in_game_buff_final_mul.atk.addChild(new NumericLiteralNode(atk.value, relic.name));
+    context.in_game_buff_mul.atk.addChild(new NumericLiteralNode(atk.value, relic.name));
   },
 });
 

@@ -100,7 +100,7 @@ sources:
 
 | 键 | operator | 基数 | 语义 | 典型写入者 |
 |---|---|---|---|---|
-| atk | `+` | 1 | 攻击力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；主题机制 `topic_char_atk`（“倾斜沙丘”）；大量独立黑板（诸王的冠冕、轰鸣之手、岩角号、未叙魔王残片、支柱-援护、久居之手、折戟-裂岩、荣耀绶带、伺烛客系列等）；`analyzeRelics`（用户修正 atkInPercent，血怒） |
+| atk | `+` | 1 | 攻击力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；主题机制 `topic_char_atk`（“倾斜沙丘”）；`env_001_storm`（厉-无皎之昧）；大量独立黑板（诸王的冠冕、轰鸣之手、岩角号、未叙魔王残片、支柱-援护、久居之手、折戟-裂岩、荣耀绶带、伺烛客系列等）；`analyzeRelics`（用户修正 atkInPercent，血怒） |
 | max_hp | `+` | 1 | 最大生命值局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；独立黑板（湖中神盾、城墙之子、奔兽战车、刻勋之手、伺烛客系列） |
 | def | `+` | 1 | 防御力局内百分比 | `commonCharRelicBlackboard.apply`（inGame 分支）；伺烛客系列独立黑板 |
 
@@ -115,7 +115,7 @@ sources:
 
 | 键 | operator | 基数 | 语义 | 典型写入者 |
 |---|---|---|---|---|
-| atk | `+` | 1 | 攻击力最终百分比 | 独立黑板 `env_001_storm`（厉-无皎之昧）、`char_attribute_final_scaler`（血肉畸变） |
+| atk | `+` | 1 | 攻击力最终百分比 | 独立黑板 `char_attribute_final_scaler`（血肉畸变） |
 | atk_scale | **`*`** | 1 | "攻击力提升**至**"类倍率（真乘） | `analyzeChar`（干员特殊配置 `charSpecConfigs`，key=`atk_scale`） |
 | evade_physical | **`union`** | **0** | 物理闪避率（概率并集） | `commonCharRelicBlackboard.apply`（`prob` + `evade[physical]`/`evade[non_pure]`） |
 | evade_magical | **`union`** | **0** | 法术闪避率（概率并集） | `commonCharRelicBlackboard.apply`（`prob` + `evade[magical]`/`evade[non_pure]`） |

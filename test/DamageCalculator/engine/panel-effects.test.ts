@@ -74,8 +74,19 @@ describe("每一种效果都归了类", () => {
   });
 
   test("上面板的，四项和算伤害用的一样；不上面板的，面板不动；刚部署完才有的只上局内面板", () => {
-    /** 按条件成立算进伤害的 */
-    const onlyDamage = ["AtkUp[BlockJustOne]", "passive_hp_ratio_to_attr_add[atk]", "rogue_2_hp_ratio_to_attr_add[attack_speed]", "rogue_6_pioneer_skill"];
+    /** 打起来才触发、伤害按触发着算的 */
+    const onlyDamage = [
+      "AtkUp[BlockJustOne]", "AtkAndDefUp[BlockTwoOrMore]", "AtkSpeedUpAndEvade[BlockThreeOrMore]", "rogue_5_get_atk_when_blocked[stack]",
+      "rogue_2_attr_up[evade]", "rogue_2_attr_up_2[evade]", "rogue_5_attr_up[evade]", "rogue_3_atk_speed_boost[when_take_dmg]", "rogue_5_attribute_up_when_take_damage",
+      "passive_hp_ratio_to_attr_add[atk]", "rogue_2_hp_ratio_to_attr_add[attack_speed]", "rogue_3_relic_fight_34", "rogue_6_char_ep_break_fix[anger]",
+      "rogue_2_atk_up_on_output_damage[stack]", "atk_up_on_skill_start[stacked]", "rogue_6_pioneer_skill", "rogue_5_atk_up_when_skill_start[global]",
+      "rogue_4_special_hand[time]", "rogue_5_attack_speed_up_not_in_skill",
+    ];
+    /** 触发了也只加防御、法抗、生命上限的：和伤害无关，不报没有算 */
+    const onlySurvival = [
+      "attr_up_on_trigger[def&mag_resist]", "rogue_3_increaseMaxHPWhenHavingShield", "rogue_3_relic_fight_35", "rogue_4_finalDefense[end_tile]", "rogue_4_def_up[life_point]",
+      "rogue_4_magic_resistance_up[life_point]", "attri_up_filter_level_cost", "rogue_5_attribute_up_when_in_range", "rogue_5_max_hp_when_in_range", "rogue_5_buff_when_get_abnormal_flag",
+    ];
     /** 只上面板的：引擎还算不了「不能使用技能」；刚部署完有、后来就没的 */
     const onlyPanel: Record<string, object> = {
       rogue_6_skill_forbidden: { atk: 1, attackSpeed: 50 },
@@ -93,14 +104,16 @@ describe("每一种效果都归了类", () => {
       const [base, skill] = [isOnPanel(entry.buff, entry, "base"), isOnPanel(entry.buff, entry, "skill")];
       expect([key, base !== skill]).toEqual([key, BASE_ONLY_EFFECTS.has(key)]);
       const gain = onlyPanel[key] ?? used;
-      // 没有算进伤害的，说得出什么时候才有，而且就是给用户看的那一句。厉-无皎之昧不算「没有算」，另有一条假设
+      // 没有算进伤害的，说得出什么时候才有，而且就是给用户看的那一句
       if (key in onlyPanel) want.push(line(gain, skill ? gain : {}, {}, when ? [`${when}，没有算进结果`] : lost));
       else if (base) want.push(line(gain, gain, used, []));
       else if (onlyDamage.includes(key)) want.push(line({}, {}, used, []));
-      else want.push(line({}, {}, {}, key === "env_001_storm" ? [] : [`${when}，没有算进结果`]));
-      if (onlyDamage.includes(key)) expect([key, Object.keys(used).length]).toEqual([key, 1]);
+      else want.push(line({}, {}, {}, onlySurvival.includes(key) ? [] : [`${when}，没有算进结果`]));
+      if (onlyDamage.includes(key)) expect([key, Object.keys(used).length > 0]).toEqual([key, true]);
     }
     expect(got).toEqual(want);
+    const known = new Set(EFFECTS.map(([key]) => key));
+    expect([...onlyDamage, ...onlySurvival].filter((key) => !known.has(key))).toEqual([]);
   });
 });
 

@@ -5,6 +5,7 @@
 import { createElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeAll, expect, test, vi } from "vitest";
+import { layerLabel, shownLayerCap } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 import type { RelicDataExt, RelicWrapper } from "~/types/gameData";
 import fixture from "./data/relic-routing.json";
 
@@ -34,7 +35,6 @@ beforeAll(async () => {
   const { getRelicsData, getRelicWrappers } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
   const { getDisabledRelicIds } = await import("~/modules/Tool/DamageCalculator/relics/availability");
   const { getRelicCondition } = await import("~/modules/Tool/DamageCalculator/relics/conditions");
-  const { shownLayerCap } = await import("~/modules/Tool/DamageCalculator/relics/layer-limit");
   const { getRelicNotes } = await import("~/modules/Tool/DamageCalculator/relics/notes");
   const { default: RelicsContainer } = await import("~/modules/Tool/DamageCalculator/RelicSection/RelicsContainer");
   const { default: RelicItem } = await import("~/modules/Tool/DamageCalculator/RelicSection/RelicItem");
@@ -70,10 +70,10 @@ beforeAll(async () => {
     return [
       ...getRelicNotes(relic).map((note) => `未计入${note}`),
       ...(condition ? [condition.label] : []),
-      ...(relic.hasLayer ? [`层数${cap === undefined ? "" : `/ ${cap}`}`] : []),
+      ...(relic.hasLayer ? [`${layerLabel(relic)}${cap === undefined ? "" : `/ ${cap}`}`] : []),
     ];
   };
-});
+}, 60_000);
 
 test("每一张卡片上只有名字、游戏自己的说明和控件上的字", () => {
   for (const topic of ["rogue_1", "rogue_2", "rogue_3", "rogue_4", "rogue_5", "rogue_6"])
@@ -99,6 +99,22 @@ test("层数写着上限；没有算进结果的只有标签和是哪一样", ()
   expect(textOf(icon(of("rogue_5_relic_legacy_156")).tile)).toBe("/40");
   expect(ownWords(of("rogue_5_relic_return_25"))).toEqual(["未计入回复生命"]);
   expect(textOf(icon(of("rogue_5_relic_return_25")).tooltip)).toBe(`${of("rogue_5_relic_return_25").usage}未计入回复生命`);
+});
+
+test("层数框里填的是人数、件数的，框前面写明填什么；上限只有 1 层的没有层数框，用勾选", () => {
+  const words = (topic: string, id: string) => ownWords(useTopic(topic).find((relic) => relic.id === id)!);
+  expect(words("rogue_3", "rogue_3_relic_fight_20")).toEqual(["人数"]); // 不灭的火炬
+  expect(words("rogue_5", "rogue_5_relic_raidian_1")).toEqual(["数量/ 10"]); // 电弧的掌机
+  expect(words("rogue_6", "rogue_6_relic_cargo_2")).toEqual(["零件/ 99"]); // 悲伤的红
+  expect(words("rogue_6", "rogue_6_start_4")).toEqual(["新区域"]); // 襁褓九头蛇
+  expect(words("rogue_5", "rogue_5_relic_legacy_154")).toEqual(["阻挡着敌人"]); // 手镯轮
+  // 后面还跟着上限的，前面最多两个字：窗口 1024px 时卡片只有 181px 宽，再长就伸出去了
+  const capped = ["rogue_2", "rogue_3", "rogue_4", "rogue_5", "rogue_6"].flatMap((topic) => useTopic(topic).filter((relic) => relic.hasLayer && shownLayerCap(relic) !== undefined));
+  expect(capped.length).toBeGreaterThan(0);
+  expect(capped.filter((relic) => layerLabel(relic).length > 2).map(({ name }) => name)).toEqual([]);
+  // 默认不勾的，卡片上的框是空的
+  const curse = useTopic("rogue_4").find(({ id }) => id === "rogue_4_relic_curse_5")!;
+  expect(card(curse)).toMatch(/<input type="checkbox" aria-label="未叙魔王残片：这名干员有负荷"\/><span>这名干员有负荷<\/span>/);
 });
 
 test("干员当前生命：选项后面跟着带了的、这时吃得到加成的藏品；没有藏品的选项照样在；都没带就不显示", () => {

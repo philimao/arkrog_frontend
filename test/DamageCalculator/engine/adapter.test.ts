@@ -121,8 +121,8 @@ describe("适配层：藏品、词条、干员", () => {
         relic("别的职业", "char_attribute_mul", { atk: 0.5, "selector.profession": "sniper" }),
         relic("减费", "char_attribute_add", { cost: -2 }),
         relic("奖励", "immediate_reward", { count: 1 }),
-        // 公式路径按「最佳情况」写进乘区的条件型效果
-        relic("《归来》", "global_buff_normal", { key: "rogue_2_attr_up_2[evade]", atk: 1.3, duration: 6 }),
+        // 公式路径按「最佳情况」写进乘区、又没有勾选项的条件型效果
+        relic("疗养体验卡", "global_buff_normal", { key: "rogue_2_attr_up[limited]", attack_speed: 40, duration: 10 }),
         relic("按资源叠层", "char_attribute_mul", { atk: 0.05, stack_by_res: "gold", stack_by_res_cnt: 10 }),
         relic("没见过的", "some_new_buff", { whatever: 1 }),
         relic("初始技力", "global_buff_stack", { key: "modify_sp[born]", sp: 18 }),
@@ -131,9 +131,9 @@ describe("适配层：藏品、词条、干员", () => {
     });
     const { outer } = plain.modifiers;
     expect(input.modifiers).toEqual({ ...plain.modifiers, outer: { ...outer, mul: { ...outer.mul, atk: 0.1 } } });
-    expect(input.notices.unsupported[0].message).toBe("触发闪避后的几秒里才有，没有算进结果");
+    expect(input.notices.unsupported[0].message).toBe("只在部署后的 10 秒里有，没有算进结果");
     expect(ids(input.notices.unsupported)).toEqual([
-      "relic:《归来》",
+      "relic:疗养体验卡",
       "relic:按资源叠层",
       "relic:没见过的",
       "relic:初始技力",
@@ -170,18 +170,22 @@ describe("适配层：藏品、词条、干员", () => {
     expect(king.notices.unsupported).toHaveLength(1);
   });
 
-  test("厉-无皎之昧：攻速照算；沙尘暴里的减攻击不算，写成假设，不报没有算", async () => {
+  test("厉-无皎之昧：攻速照算；沙尘暴里的减攻击默认不勾、不提，勾上才算", async () => {
     await calculator.prepare(svrash);
     const plain = calculator.build();
     const speed = relic("", "char_attribute_add", { trig_type: "TAKE_OUT", attack_speed: 80 });
     const storm = relic("", "misc_add_env_system", { trig_type: "TAKE_OUT", key: "env_001_storm", atk: -0.6, level: 1 });
-    const input = calculator.build({ topicItems: [{ ...speed, id: "x", name: "厉-无皎之昧", buffs: [...speed.buffs, ...storm.buffs] }] });
+    const copper = { ...speed, id: "x", name: "厉-无皎之昧", buffs: [...speed.buffs, ...storm.buffs] };
+    const input = calculator.build({ topicItems: [copper] });
     expect(input.operator.base.attackSpeed).toBe(plain.operator.base.attackSpeed + 80);
     expect(input.modifiers).toEqual({ ...plain.modifiers, relicAttackSpeedAdd: 80 });
-    expect(input.notices.unsupported).toEqual([]);
-    expect(input.notices.assumptions.map(({ message }) => message)).toEqual([
-      "厉-无皎之昧按干员不在沙尘暴里算（在沙尘暴里攻击力 −60%，没有算）",
-    ]);
+    expect([input.notices.unsupported, input.notices.assumptions]).toEqual([[], []]);
+    const inside = calculator.build({ topicItems: [{ ...copper, conditionOn: true }] });
+    // 和天赋、藏品的局内百分比相加，不是最后另乘
+    expect(inside.modifiers).toEqual({ ...plain.modifiers, relicAttackSpeedAdd: 80, atkMul: plain.modifiers.atkMul - 0.6 });
+    expect(inside.notices.assumptions.map(({ message }) => message)).toEqual(["厉-无皎之昧按『在沙尘暴里』一直成立算"]);
+    // 部署完就在里面的，面板上也看得到
+    expect(inside).not.toHaveProperty("panelModifiers");
   });
 
   test("经济、流程、层数怎么攒的说明：不报没有算；认不出来的键仍然报", async () => {

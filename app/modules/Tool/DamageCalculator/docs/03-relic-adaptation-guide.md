@@ -13,7 +13,11 @@ sources:
   - app/modules/Tool/DamageCalculator/relics/availability.ts
   - app/modules/Tool/DamageCalculator/relics/conditions.ts
   - app/modules/Tool/DamageCalculator/relics/notes.ts
+  - app/modules/Tool/DamageCalculator/relics/on-panel.ts
   - app/modules/Tool/DamageCalculator/relics/operator-hp.ts
+  - app/modules/Tool/DamageCalculator/relics/same-key.ts
+  - app/modules/Tool/DamageCalculator/relics/zone-buffs.ts
+  - app/modules/Tool/DamageCalculator/RelicSection/use-selected-relics.ts
   - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicItem.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicConditionCheckbox.tsx
@@ -24,6 +28,7 @@ sources:
   - test/DamageCalculator/relic-routing.test.ts
   - test/DamageCalculator/relic-options.test.ts
   - test/DamageCalculator/relic-assigned-buffs.test.ts
+  - test/DamageCalculator/engine/triggered-relics.test.ts
   - test/DamageCalculator/relic-cards.test.ts
   - test/DamageCalculator/relic-coverage.report.test.ts
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
@@ -132,11 +137,13 @@ inGame = inGameRelicNames.includes(relic.name)
 | `multiplier@atk` | `layer` | 是 |
 | `multiplier@max_hp` / `multiplier@def` | `relic.layer` | 否，无条件乘 |
 
-UI 是否显示层数输入由 `relicHasLayer`（`relicUtils.ts`：`buff.key` 以 `layer_char`/`char_squad` 开头，或 valueStr 在 `layerValueStrs`，或 key 含 `stack`）独立判定，**可能与计算层逻辑脱节**。给一个本不该叠层的藏品填了层数，会得到错误结果。
+UI 是否显示层数输入由 `relicHasLayer`（`relicUtils.ts`：`buff.key` 以 `layer_char`/`char_squad` 开头，或 valueStr 在 `layerValueStrs`，或 key 含 `stack`；数据里写的上限只有 1 层的不给）独立判定，**可能与计算层逻辑脱节**。给一个本不该叠层的藏品填了层数，会得到错误结果。
 
 > ⚠️ **通用黑板不封顶。** 层数填多少就乘多少，不看解包的 `max_stack_cnt`。封顶靠输入框：`relics/layer-limit.ts` 从数据里取这件自己的上限，`setRelicLayer` 照着夹，没写上限的夹到 999。新藏品用了别的键写上限时要在那里补（见 [known-issues.md](known-issues.md)）。需要上限的在独立黑板里用 `cappedLayer` 截断，参照轰鸣之手、老磨盘。
 >
-> ⚠️ **有层数框不等于层数起作用。** `relicHasLayer` 看到黑板里有 `stack` 字样就给层数框，通用黑板的攻速却只认上面两种前缀；`global_buff_normal` 这类叠层攻速要注册独立黑板（鸣脊兽、老磨盘）。手镯轮、录武官、子武剑现在仍是有框而层数不起作用。
+> ⚠️ **有层数框不等于层数起作用。** `relicHasLayer` 看到黑板里有 `stack` 字样就给层数框，通用黑板的攻速却只认上面两种前缀；`global_buff_normal` 这类叠层攻速要注册独立黑板（鸣脊兽、老磨盘）。录武官、子武剑现在仍是有框而层数不起作用。
+>
+> 「每进入新区域时加一次」（`zone_into_buff`，襁褓九头蛇）加载时由 `relics/zone-buffs.ts` 的 `withZoneLayers` 换成 `layer_…` 的写法，之后和别的带层数的一样，不用注册黑板。
 
 ### 3.5 数值正负双语义（敌人乘区）
 
@@ -218,7 +225,8 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 敌人减伤（局内，多个来源相乘合并） | `in_game_buff_final_mul.enemy_damage_resistance` | `topic_enemy_damage_resistance`（主题机制） |
 | 敌人减伤（局外取 max） | `relic_rune_mul.enemy_damage_resistance` | `enemy_damage_resistance[inf]` |
 | 敌人生命上限 ×（局外） | `relic_rune_mul.enemy_max_hp` | `rune_mul_enemy_max_hp` |
-| 最终乘区攻击（如沙暴减攻） | `in_game_buff_final_mul.atk` | `env_001_storm`（厉-无皎之昧） |
+| 沙尘暴里减的攻击力（和天赋、藏品的局内百分比相加，不是最后另乘） | `in_game_buff_mul.atk`，写负数 | `env_001_storm`（厉-无皎之昧）、`topic_char_atk`（“倾斜沙丘”） |
+| 干员攻击力最后另乘 | `in_game_buff_final_mul.atk` | `char_attribute_final_scaler`（血肉畸变） |
 
 ### 4.4 五个梯度案例（照着改）
 
@@ -245,8 +253,15 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 | 襁褓巨龙（`rogue_6_start_3`） | 敌人生命 -50% 被当成我方生命 +50% | 敌方生命 ×0.5，只在前两个区域的普通、紧急作战里（按关卡 id 判断） |
 | 花-驰道长等 9 件（`rogue_5_left_or_right_most_tile_col[attri_up]`） | 花-驰道长左右两列各写一份，被算了两遍 | 左右都有时只取一侧，其余转给通用黑板 |
 | 鸣脊兽、老磨盘（`rogue_5_attack_speed_up_not_in_skill`、`rogue_5_attribute_up_when_take_damage`） | 攻速不跟层数 | 攻速 × 层数，封顶是 `max_stack_cnt` |
+| 不灭的火炬（`rogue_3_rangedATKSpeedUp`） | 攻速不跟层数 | 攻速 +30 × 层数，层数填周围 4 格有几名干员 |
+| 界园的《归来》、设计师量尺、“法术杀手”（`rogue_2_attr_up[evade]`） | 三件相加 | 一起触发时只有最高的一份起作用（`relics/same-key.ts` 的 `supersededBy`）。别的主题里《归来》换了键（`rogue_2_attr_up_2[evade]`），和《光耀卡西米尔》相加 |
+| 久居之手（`rogue_4_special_hand[time]`） | 不封顶 | 攻击力 × 层数，单独带最多 5 层；萨卡兹那件带着锈刃-久居时最多 8 层（`residentLayer` 从选中的藏品里找） |
+| 后土残片（`rogue_5_atk_up_when_skill_start[global]`） | 选择器写的是「谁开技能」，被当成「对谁生效」 | 全体攻击力 +40%，条件由勾选项说明 |
+| 电弧的掌机（`rogue_5_token_attri_up_aura`） | 召唤物的加成给了干员本人 | 只给召唤物，层数填场上有几名召唤物 |
 | 断杖-新典训（`rogue_6_caster_attack`） | 会减成术师自己的法抗 | 敌方法抗 -5 × 层数，上限 5 层 |
 | 诛戮之手（`rogue_6_damage_scale_in_range`） | 漏掉增伤，反而把需要另一件藏品才触发的再部署 −50% 算了进去 | 物理、法术增伤 ×2，按最佳情况恒生效 |
+
+**几件藏品用同一个效果键**时，常驻的加成几份都算；由触发挂到干员身上的，要查同时是不是只启用一份。只启用一份的登记进 `relics/same-key.ts` 的 `ONE_AT_A_TIME`，黑板的 `apply` 里先问 `supersededBy`。
 
 **同一件藏品的两条 buff 写同一个槽位**也要当心：冰中火用 `enemy_damage_scale[ep]` 和 `enemy_take_element_damage_up[fix]` 分别表示元素损伤和元素伤害，计算器只有一个元素倍率，所以后一个 key 发现前一条已经写过就跳过。注册新 key 之后，重跑[覆盖探针](14-relic-triage.md#3-数据更新后怎么查漏)，对比前后的 `coverage-*.json`，确认没有牵连别的藏品。
 
@@ -286,34 +301,43 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 **时间窗口型**（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md) 第 2 条）如果带有 `atk`、`max_hp` 这类通用 key，不处理就会被当成常驻加成。做法是把它的 `valueStr` 登记进 `disallowedValueStrs`，行尾注释写清持续时间。现有例子：坚御之手（60 秒内递减）、慑空之手（5 秒）、rogue_6 的波纹之手（3 秒）。整件藏品只有这一个效果时，两张名单的结果一样，都会置灰；同名藏品在别的主题里是另一种效果的（波纹之手），只能用 `disallowedValueStrs`，按名字拉黑会误伤。
 
-同一张名单也用来停掉「加成对象不是干员本体」的 buff：支柱-次要战场（召唤物）、范式中和仪（敌人在【国度】里的攻速）、猎犬咖啡的「敌人 3% 概率生命 +100%」。
+同一张名单也用来停掉「加成对象不是干员本体」的 buff：支柱-次要战场（召唤物）、范式中和仪（敌人在【国度】里的攻速）、猎犬咖啡的「敌人 3% 概率生命 +100%」。翱翼也在里面：只有起飞的单位才有，能选的干员里没有出手时在飞的。
 
 能不能选由 `relics/availability.ts` 的 `getDisabledRelicIds` 统一判断：写进乘区的、带国王套标记的、带勾选项的可选，再加两张例外名单。
 
 ### 5.2 登记一个勾选项（条件成不成立由用户定）
 
-适合「条件清楚、只有成立和不成立两种」的藏品。选择列表的卡片上，勾选框和条件是游戏说明下面的一行；小图标没有地方放字，框在右下角，悬停提示里有同样的一行。状态是 `RelicWrapper.conditionOn`，已选栏、选择列表、页面底部读写的是 store 里同一个值。
+适合「条件清楚、只有成立和不成立两种」的藏品。选择列表的卡片上，勾选框和条件是游戏说明下面的一行；小图标没有地方放字，框在右下角，悬停提示里有同样的一行；界园的通宝在自己的卡片上。状态是 `RelicWrapper.conditionOn`，用户没动过时不带，已选栏、选择列表、页面底部读写的是 store 里同一个值。
 
-1. 找到带条件的那条 buff 的效果键（黑板里 `key` 那一项的 `valueStr`，同 4.1 节）。没有这一项的 buff 登记不了，要先注册独立黑板。
-2. 在 `relics/conditions.ts` 的 `RELIC_CONDITIONS` 加一行：键、条件 `label`、默认值 `defaultOn`。`label` 就是勾选框后面的字，写成「只阻挡着 1 名敌人」这样的短条件。`defaultOn` 一律取 `true`：2026-12-24 起能勾的默认都勾上，条件维持不住的（“见衡”每次失衡只有 10 秒，溃决之手的 +50% 只在击败前一瞬间）也一样，由用户取消。
-3. 不用改黑板：`applyRelic` 在分发之前统一检查，没勾的那条 buff 不算，同一件藏品的其他 buff 照算。
-4. 公式路径不算的效果也可以登记，写上 `notComputed: true`，界面标「未计入」。溃决之手就是这样。
-5. 把解包原文加进 `test/DamageCalculator/data/relic-routing.json`，在 `relic-options.test.ts` 的「没勾就不算」里加一行。
+1. 找到带条件的那条 buff 的效果键（黑板里 `key` 那一项的 `valueStr`，同 4.1 节）。没有这一项、条件写在 `condition_key` 里的（私人巫术终端），键写成 `buff.key[条件=取值]`。两样都没有的登记不了，要先注册独立黑板。
+2. 在 `relics/conditions.ts` 的 `RELIC_CONDITIONS` 加一行：键、条件 `label`、默认值 `defaultOn`。`label` 就是勾选框后面的字，写成「只阻挡着 1 名敌人」这样的短条件。`defaultOn` 怎么取见下表。
+3. 勾上时上不上面板，按 5.6 节登记：部署完就定下来的（站在哪、旁边有谁、这一局的状态）上，打起来才触发的不上。
+4. 不用改黑板：选中的藏品先由 `useSelectedRelics` 把没动过的勾选项按现在的处境定下来（`settleConditions`），`applyRelic` 在分发之前统一检查，没勾的那条 buff 不算，同一件藏品的其他 buff 照算。自己拼藏品列表的地方也要先过一遍 `settleConditions`。
+5. 公式路径不算的效果也可以登记，写上 `notComputed: true`，界面标「未计入」。溃决之手就是这样。条件成立时干员身上还会多出别的加成、又没有算进来的，写进 `note`，会接在假设后面（猎犬病特效药：爆发自己给的攻速）。
+6. 把解包原文加进 `test/DamageCalculator/data/relic-routing.json`，在 `engine/triggered-relics.test.ts` 里加一行：勾上、不勾各是多少，面板上有没有。
+
+| 哪一类 | `defaultOn` | 例子 |
+|---|---|---|
+| 加成 | `true`。条件维持不住的也一样，由用户取消 | 《归来》、封神令；“见衡”每次失衡只有 10 秒，溃决之手的 +50% 只在击败前一瞬间 |
+| 减成 | `false` | 未叙魔王残片、厉-无皎之昧 |
+| 看处境才知道成不成立得了的 | 写成函数，收 `ConditionSituation`，现在这样一定成立不了的返回 `false` | 要阻挡 n 名敌人的用 `canBlock(n)`：场景选项「阻挡敌人」选了否、远程位又没带洁白的舞鞋、自己的阻挡数（含模组）不够，都不勾。魔王的旗帜要目标生命是满的，带着按目标生命 1 算的国王套时不勾 |
+
+写成函数的只管用户没动过的时候。用户自己勾过，换干员、换场景选项都不再变。
 
 限制：一件藏品只能有一个勾选项；勾选不存本地，刷新后回到默认值，和层数一样；同名藏品按各自的 id 存，互不联动。
 
-**默认值的口径**：项目负责人的要求是「可开关的内容先按最高档设」。怎么落到藏品上是执行时的解读，不是原话：勾选项默认都勾上；战斗里自己叠上去的层数默认叠满；「干员当前生命」不动。层数逐类：
+**默认值的口径**：项目负责人的要求是「可开关的内容先按最高档设」。怎么落到藏品上是执行时的解读，不是原话：勾选项照上表；战斗里自己叠上去的层数默认叠满；「干员当前生命」不动。层数逐类：
 
 | 层数怎么来 | 初始 | 哪几件 |
 |---|---|---|
 | 战斗里自己叠上去的 | 满层 | 轰鸣之手、碎靶之手、断杖-新典训（5）、钝爪-新典训（6）、掠食之手（10）、久居之手（5） |
 | 同上，但多半叠不满，是最佳情况，要用户按实际改小 | 满层 | 鸣脊兽（40，技能转得快的叠不满）、老磨盘（10，要受到 10 次伤害）、《拳经三问》（40，一场很难用 40 次技能） |
 | 靠击败敌人永久累计的 | 1，**没有按最高档处理，等项目负责人定** | 刻勋之手、仇名录 |
-| 手里有几件、编队或场上有几个人、跨战斗累计 | 不变（多数是 1），**没有按最高档处理，等项目负责人定** | 投币玩具、突击协议、折戟-战吼、圆石祭坛、米诺斯颂诗等其余带层数的 |
+| 手里有几件、编队或场上有几个人、跨战斗累计 | 不变（多数是 1），**没有按最高档处理，等项目负责人定** | 投币玩具、突击协议、折戟-战吼、圆石祭坛、米诺斯颂诗、不灭的火炬、电弧的掌机、悲伤的红、襁褓九头蛇等其余带层数的 |
 
-层数框后面写着上限（`shownLayerCap`，如「/ 40」），看得出填的是不是满层；数据里没写上限或写 999 的不写。久居之手取单独带时的上限 5 层。萨卡兹那件带着锈刃-久居能到 8 层，要手动填。
+层数框后面写着上限（`shownLayerCap`，如「/ 40」），看得出填的是不是满层；数据里没写上限或写 999 的不写。框里填的其实是人数、件数的，框前面写明填什么（`layerLabel`：「人数」「数量」「零件」「新区域」；后面还跟着上限的最多两个字，不然窗口 1024px 时会伸出卡片），其余写「层数」。久居之手取单独带时的上限 5 层。萨卡兹那件带着锈刃-久居能到 8 层，要手动填，没带时填多了也只算 5 层。
 
-掠食之手、久居之手、鸣脊兽、老磨盘、《拳经三问》这五件都要打起来才叠，不上面板；初始层数只影响公式的估算。
+轰鸣之手、碎靶之手、掠食之手、久居之手、鸣脊兽、老磨盘、《拳经三问》都要打起来才叠，不上面板。
 
 ### 5.3 登记一件「加成随干员生命变化」的藏品
 
@@ -339,9 +363,9 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 面板表显示的是游戏里干员身上的数，只算部署完就有的。会改动面板的每一种效果，都要写进 `relics/on-panel.ts` 的一张表：
 
-1. **问一句**：只部署了他自己、没有敌人、满血、什么都没触发，他身上有没有这个加成？页面上填得了的处境（层数、人数、伺烛客、化境地块）当作已经满足。只给某一名干员的（随机一名、第 5 名部署的、待部署区最左侧的……），选中就当作给了当前这名：凝冰砥石、无惧之刃、长明灯引、四方绘料、四时丹青毫、艺影、商影、同行者都上面板。
+1. **问一句**：只部署了他自己、没有敌人、满血、什么都没触发，他身上有没有这个加成？页面上填得了的处境（层数、人数、伺烛客、化境地块，还有勾选项里部署完就定下来的那些）当作已经满足。只给某一名干员的（随机一名、第 5 名部署的、待部署区最左侧的……），选中就当作给了当前这名：凝冰砥石、无惧之刃、长明灯引、四方绘料、四时丹青毫、艺影、商影、同行者都上面板。
    - 有：键写进 `ON_PANEL_EFFECTS`；没有 `key` 条目、写的就是属性的，看 `ON_PANEL_KEYS` 有没有它的 `buff.key`。
-   - 没有，或者要看页面上没有地方填的东西：写进 `OFF_PANEL_EFFECTS`，值是「什么时候才有」，会原样给用户看，接在藏品名后面。
+   - 没有，或者要看页面上没有地方填的东西：带勾选项的也一样，勾上只影响伤害。写进 `OFF_PANEL_EFFECTS`，值是「什么时候才有」，会原样给用户看，接在藏品名后面。
    - 刚部署完一定有、开技能时已经没了：写进 `OFF_PANEL_EFFECTS`，再加进 `BASE_ONLY_EFFECTS`。
 2. 前端手写的主题机制看不出带条件，按条目 id 写进 `OFF_PANEL_MECHANICS`。
 3. 带 `DATA_PATH` 重新生成夹具（命令在 `panel-effects.report.test.ts` 文件头），再跑 `panel-effects.test.ts`。漏登记的、两张表都有的、说不出什么时候才有的，它会列出来。

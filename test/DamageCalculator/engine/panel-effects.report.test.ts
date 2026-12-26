@@ -32,8 +32,7 @@ test.skipIf(!RUN)("会改动面板的效果，每一种取一件", { timeout: 60
   const { useGameDataStore } = await import("~/stores/gameDataStore");
   const { CalculatorHelper } = await import("~/modules/Tool/DamageCalculator/calculator");
   const { ExpressionUtil } = (await import("~/modules/Tool/DamageCalculator/calculator/expression-util")) as Any;
-  const { withAssignedBuffs } = await import("~/modules/Tool/DamageCalculator/relics/assigned-buffs");
-  const { wrapRelicData } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
+  const { normalizeRelic, wrapRelicData } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
   const { details } = JSON.parse(fs.readFileSync(TABLE, "utf8")) as Any;
   const { skill_table, uniequip_table } = useGameDataStore.getState() as Any;
   const store = () => useDamageCalculatorStore.getState() as Any;
@@ -55,8 +54,9 @@ test.skipIf(!RUN)("会改动面板的效果，每一种取一件", { timeout: 60
   for (const topic of Object.keys(details).sort())
     for (const id of Object.keys(details[topic].relics).sort()) {
       const { relics, items } = details[topic];
-      const data = withAssignedBuffs({ ...items[id], ...relics[id], id, pinyin: "x" });
-      const relic = { ...data, ...wrapRelicData(data) };
+      const data = normalizeRelic({ ...items[id], ...relics[id], id, pinyin: "x" });
+      // 勾选项一律当作勾上：默认不勾的那几件勾上以后也会改动面板
+      const relic = { ...data, ...wrapRelicData(data), conditionOn: true };
       for (const buff of relic.buffs) {
         const key = buff.blackboard.find((bb: Any) => bb.key === "key")?.valueStr ?? buff.key;
         if (key in found || !operators.some(({ values, plain }: Any) => values([{ ...relic, buffs: [buff] }], [relic]) !== plain)) continue;

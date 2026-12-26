@@ -21,9 +21,8 @@ const OUT = path.resolve("test/DamageCalculator/data/relic-effects.json");
 test.skipIf(!RUN)("没有登记的效果，按藏品列出来", { timeout: 600_000 }, async () => {
   const calculator = await createCalculator();
   const { classifyBuff, UNKNOWN_EFFECT } = await import("~/modules/Tool/DamageCalculator/engine-client/adapter/effects");
-  const { withAssignedBuffs } = await import("~/modules/Tool/DamageCalculator/relics/assigned-buffs");
   const { getDisabledRelicIds } = await import("~/modules/Tool/DamageCalculator/relics/availability");
-  const { wrapRelicData } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
+  const { normalizeRelic, wrapRelicData } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
   await calculator.prepare(loadSample("银灰三技能打高普尼克"));
   const state = calculator.state() as Any;
   const { details } = JSON.parse(fs.readFileSync(TABLE, "utf8")) as Any;
@@ -33,7 +32,7 @@ test.skipIf(!RUN)("没有登记的效果，按藏品列出来", { timeout: 600_0
   for (const topic of Object.keys(details).sort()) {
     const { relics, items } = details[topic];
     const all: Any[] = Object.keys(relics).sort().map((id) => {
-      const data = withAssignedBuffs({ ...items[id], ...relics[id], id, pinyin: "x" } as Any);
+      const data = normalizeRelic({ ...items[id], ...relics[id], id, pinyin: "x" } as Any);
       return { ...data, ...wrapRelicData(data) };
     });
     const disabled = new Set(getDisabledRelicIds(all));

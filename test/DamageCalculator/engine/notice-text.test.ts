@@ -16,7 +16,7 @@ type Any = any; // 夹具是外部 JSON
 await import("~/modules/Tool/DamageCalculator/calculator");
 const { classifyBuff, filterRelics, filterStageRunes, UNKNOWN_EFFECT } = await import("~/modules/Tool/DamageCalculator/engine-client/adapter/effects");
 const { trimReason } = await import("~/modules/Tool/DamageCalculator/OperatorSection/result-notices");
-const { withAssignedBuffs } = await import("~/modules/Tool/DamageCalculator/relics/assigned-buffs");
+const { normalizeRelic } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
 
 interface Item { id: string; name: string; buffs: RelicBuff[] }
 const EFFECTS = effects as unknown as Record<string, { id: string; name: string; usage: string; buff: RelicBuff }>;
@@ -75,7 +75,7 @@ describe("提示里没有内部键名", () => {
     const all: [string, Any][] = [
       ...Object.entries(EFFECTS).map(([key, { buff, ...relic }]): [string, Any] => [key, open({ ...relic, buffs: [buff] })]),
       ...Object.entries(panelEffects as Any).map(([key, { buff, ...relic }]: [string, Any]): [string, Any] => [key, open({ ...relic, buffs: [buff] })]),
-      ...Object.entries(routing.relics as Any).map(([id, relic]): [string, Any] => [id, open(withAssignedBuffs(relic as Any) as Any)]),
+      ...Object.entries(routing.relics as Any).map(([id, relic]): [string, Any] => [id, open(normalizeRelic(relic as Any) as Any)]),
     ];
     expect(new Set(all.map(([, { id }]) => id.slice(0, 7))).size).toBe(6);
     const wrong = all.flatMap(([key, item]) => messagesOf("relic", item).filter((message) => KEY_NAME.test(message)).map((message) => `${item.name}（${key}）：${message}`));
@@ -160,7 +160,6 @@ test("和伤害有关、还没有算的：说清楚是哪一样；页面上去�
     rogue_3_relic_book_7: "按术师人数提高的法术伤害",
     "rogue_4_extra_aoe_damage[hand]": "攻击时概率发射的额外子弹",
     "rogue_4_pioneer_hand[skill]": "每开一次技能提高的攻击力和防御力",
-    "rogue_4_special_hand[pair]": "叠加层数的上限提高",
     rogue_5_enemy_damage_scale_by_distance: "离敌人越近越高的伤害",
     rogue_6_damage_scale_by_distance: "离敌人越近越高的伤害",
     "rogue_5_enemy_minus_magic_resistance[take_damage]": "敌人每次受伤降低的法术抗性",
@@ -177,4 +176,6 @@ test("和伤害有关、还没有算的：说清楚是哪一样；页面上去�
     expect([key, verdict(key)]).toEqual([key, `${what}没有算进结果`]);
     expect(trimReason(`${what}没有算进结果`)).toBe(what);
   }
+  // 久居之手配锈刃-久居放宽的层数上限，由层数框管，不另报
+  expect(verdict("rogue_4_special_hand[pair]")).toBe("skip");
 });

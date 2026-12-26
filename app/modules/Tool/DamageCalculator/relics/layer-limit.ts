@@ -37,5 +37,27 @@ export function shownLayerCap(relic: { buffs: RelicBuff[] }): number | undefined
   const { max } = relicLayerLimit(relic);
   return max < MANUAL_LIMITS.relicLayer.max ? max : undefined;
 }
+/** 层数框里填的其实是人数、件数的，框前面写明填什么。按效果键 */
+const LAYER_LABELS: Record<string, string> = {
+  rogue_3_rangedATKUp: "人数", // 岩角号：周围 4 格
+  rogue_3_rangedATKSpeedUp: "人数", // 不灭的火炬：周围 4 格
+  rogue_6_char_invisible_aura: "人数", // 犬植浆
+  rogue_2_atk_up_in_range: "辅助", // 支柱-援护
+  rogue_3_relic_book_4: "近卫", // 折戟-战吼、折戟-裂岩
+  rogue_3_relic_book_6: "狙击", // 残弩-连珠
+  rogue_6_medic_book_2: "医疗", // 医者-地缘策略
+  rogue_5_token_attri_up_aura: "数量", // 电弧的掌机：场上有几名召唤物。写三个字的话，窗口 1024px 时会伸出卡片
+  rogue_6_relic_inventory: "零件", // 悲伤的红
+};
+/** 效果写的是一般的属性、没有自己的键的，按藏品 id */
+const LAYER_LABELS_BY_ID: Record<string, string> = {
+  rogue_6_start_4: "新区域", // 襁褓九头蛇
+};
+export function layerLabel({ id, buffs }: { id: string; buffs: RelicBuff[] }): string {
+  if (Object.hasOwn(LAYER_LABELS_BY_ID, id)) return LAYER_LABELS_BY_ID[id];
+  const keys = buffs.map(({ blackboard }) => blackboard.find((bb) => bb.key === "key")?.valueStr ?? "");
+  const known = keys.find((key) => Object.hasOwn(LAYER_LABELS, key));
+  return known ? LAYER_LABELS[known] : "层数";
+}
 /** 通宝「共计投出」框的范围 */
 export const copperLayerLimit = (copper: { buffs: RelicBuff[] } | undefined): ManualLimit => limitOf(MANUAL_LIMITS.copperLayer, copper?.buffs);

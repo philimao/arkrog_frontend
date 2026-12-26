@@ -1376,7 +1376,7 @@
   "id": "rogue_3_relic_fight_20",
   "name": "不灭的火炬",
   "usage": "所有干员周围4格每有一名干员，攻击速度+30",
-  "hasLayer": false,
+  "hasLayer": true,
   "buff": {
    "key": "global_buff_normal",
    "blackboard": [
@@ -2327,7 +2327,7 @@
   "id": "rogue_5_relic_legacy_154",
   "name": "手镯轮",
   "usage": "我方干员阻挡敌人时，攻击力+50％",
-  "hasLayer": true,
+  "hasLayer": false,
   "buff": {
    "key": "global_buff_normal",
    "blackboard": [
@@ -2524,47 +2524,6 @@
    ]
   }
  },
- "rogue_5_token_attri_up_aura": {
-  "id": "rogue_5_relic_raidian_1",
-  "name": "电弧的掌机",
-  "usage": "场上每存在一名召唤物，使全体【召唤物】的攻击力+100，防御力+100（最高叠加10层）",
-  "hasLayer": true,
-  "buff": {
-   "key": "global_buff_normal",
-   "blackboard": [
-    {
-     "key": "key",
-     "value": 0,
-     "valueStr": "rogue_5_token_attri_up_aura"
-    },
-    {
-     "key": "selector.profession",
-     "value": 0,
-     "valueStr": "token"
-    },
-    {
-     "key": "atk",
-     "value": 100,
-     "valueStr": null
-    },
-    {
-     "key": "def",
-     "value": 100,
-     "valueStr": null
-    },
-    {
-     "key": "max_stack_cnt",
-     "value": 10,
-     "valueStr": null
-    },
-    {
-     "key": "src",
-     "value": 0,
-     "valueStr": "rogue_5_relic_raidian_1"
-    }
-   ]
-  }
- },
  "rogue_6_atk_up_first_time": {
   "id": "rogue_6_relic_assign_11",
   "name": "“老妈的鼓励”",
@@ -2634,27 +2593,6 @@
      "key": "selector.profession",
      "value": 0,
      "valueStr": "WARRIOR|SNIPER|TANK|MEDIC|SUPPORT|CASTER|SPECIAL|PIONEER"
-    }
-   ]
-  }
- },
- "rogue_6_fly_aura": {
-  "id": "rogue_6_relic_fight_18",
-  "name": "翱翼",
-  "usage": "我方每有1个起飞的单位，所有起飞的单位攻击力+25%",
-  "hasLayer": false,
-  "buff": {
-   "key": "char_ability_new_at_root",
-   "blackboard": [
-    {
-     "key": "key",
-     "value": 0,
-     "valueStr": "rogue_6_fly_aura"
-    },
-    {
-     "key": "atk",
-     "value": 0.25,
-     "valueStr": null
     }
    ]
   }
@@ -2808,7 +2746,7 @@
   "id": "rogue_6_relic_cargo_2",
   "name": "悲伤的红",
   "usage": "零件箱中每有1个零件，所有干员的生命和攻击力+8%",
-  "hasLayer": false,
+  "hasLayer": true,
   "buff": {
    "key": "global_buff_normal",
    "blackboard": [
@@ -2898,27 +2836,6 @@
      "key": "selector.profession",
      "value": 0,
      "valueStr": "warrior|sniper|tank|medic|support|caster|special|pioneer"
-    }
-   ]
-  }
- },
- "zone_into_buff": {
-  "id": "rogue_6_start_4",
-  "name": "襁褓九头蛇",
-  "usage": "所有敌人的攻击和生命+30%，每进入新区域时我方攻击力和生命+10%",
-  "hasLayer": false,
-  "buff": {
-   "key": "zone_into_buff",
-   "blackboard": [
-    {
-     "key": "buff",
-     "value": 0,
-     "valueStr": "char_attribute_mul"
-    },
-    {
-     "key": "atk",
-     "value": 0.1,
-     "valueStr": null
     }
    ]
   }

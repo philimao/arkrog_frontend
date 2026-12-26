@@ -16,7 +16,7 @@ import path from "node:path";
 import { test, expect } from "vitest";
 import { applyAnyRelics } from "~/modules/Tool/DamageCalculator/calculator/debug/print-relics-info";
 import type { ExpressionGroupNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
-import { withAssignedBuffs } from "~/modules/Tool/DamageCalculator/relics/assigned-buffs";
+import { normalizeRelic } from "~/stores/damageCalculator/calcUtils/relicUtils";
 import triage from "./data/relic-triage.json";
 import shouldCompute from "./data/relic-should-compute.json";
 
@@ -257,7 +257,7 @@ test.skipIf(!RUN)("relic & copper coverage scan", () => {
     for (const [id, it] of Object.entries<any>(items)) {
       if (it.type === "RELIC" && relics[id]) {
         // 和页面的 getRelicsData 一样，把「给了当前这名干员」的效果并进来
-        list.push({ ...withAssignedBuffs({ ...it, ...relics[id] }), _kind: "relic", layer: 1 });
+        list.push({ ...normalizeRelic({ ...it, ...relics[id] }), _kind: "relic", layer: 1 });
       }
     }
     for (const r of Object.values<any>(relics)) {

@@ -1,7 +1,11 @@
-import type { RogueKey, RelicData, ItemData, RelicDataExt, RelicWrapper } from "~/types/gameData";
+import type { RogueKey, RelicBuff, RelicData, ItemData, RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { layerValueStrs } from "~/modules/Tool/DamageCalculator/utils";
 import { withAssignedBuffs } from "~/modules/Tool/DamageCalculator/relics/assigned-buffs";
-import { getRelicCondition } from "~/modules/Tool/DamageCalculator/relics/conditions";
+import { declaredMaxLayer } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
+import { withZoneLayers } from "~/modules/Tool/DamageCalculator/relics/zone-buffs";
+
+/** 解包写法和计算器对不上的几件，进来时先整理好：给了某一名干员的，每进入新区域加一次的。别的原样返回 */
+export const normalizeRelic = <T extends { id: string; buffs: RelicBuff[] }>(relic: T): T => withZoneLayers(withAssignedBuffs(relic));
 
 /** 获取藏品列表 */
 
@@ -15,7 +19,7 @@ export function getRelicsData(
     if (item.type === "RELIC") {
       const relicData = relics[rogueKey][itemId];
       if (relicData) {
-        relicsData[itemId] = withAssignedBuffs({
+        relicsData[itemId] = normalizeRelic({
           ...item,
           ...relicData,
         });
@@ -33,8 +37,9 @@ export function getRelicWrappers(relicsData: Record<string, RelicDataExt>): Reco
   return relicWrappers;
 }
 
-/** 藏品是否可叠层 */
+/** 藏品是否可叠层。上限只有 1 层的（手镯轮）是有和没有的事，用勾选项 */
 export function relicHasLayer(relicDataExt: RelicDataExt): boolean {
+  if (declaredMaxLayer(relicDataExt.buffs) === 1) return false;
   return relicDataExt.buffs.some(
     (buff) =>
       buff.key.startsWith("layer_char") ||
@@ -76,7 +81,6 @@ function initialLayer(relicDataExt: RelicDataExt): number {
  */
 export function wrapRelicData(relicDataExt: RelicDataExt): RelicWrapper {
   const hasLayer = relicHasLayer(relicDataExt);
-  const condition = getRelicCondition(relicDataExt);
   return {
     id: relicDataExt.id,
     name: relicDataExt.name,
@@ -86,7 +90,6 @@ export function wrapRelicData(relicDataExt: RelicDataExt): RelicWrapper {
     isFavorite: false,
     hasLayer: hasLayer,
     layer: initialLayer(relicDataExt),
-    ...(condition ? { conditionOn: condition.defaultOn } : {}),
     pinyin: relicDataExt.pinyin.replace(/_/g, ""),
     initials: relicDataExt.pinyin
       .split("_")

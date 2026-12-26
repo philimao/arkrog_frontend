@@ -24,6 +24,8 @@ export interface ITopicSpecItem {
   disabled?: boolean;
   usage?: string;
   hasLayer?: boolean;
+  /** 勾选项：条件成不成立。用户没动过时不带（`relics/conditions.ts`） */
+  conditionOn?: boolean;
   /** 说明里有、但没有算进去的几样，悬停提示里接在「未计入」标签后面 */
   uncounted?: string;
 }

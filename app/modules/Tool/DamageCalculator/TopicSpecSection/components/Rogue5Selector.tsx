@@ -19,7 +19,9 @@ import { getRogue5Coppers, getRogue5Wraths, WRATH_LEVELS } from "./use-rogue5-to
 import { useShallow } from "zustand/react/shallow";
 import { getRogue5WrathLevel } from "../../topics/rogue_5";
 import { manualRangeText, parseCopperLayer, type ManualLimit } from "../../manual-input";
+import { getRelicCondition, isConditionOn } from "../../relics/conditions";
 import { copperLayerLimit } from "../../relics/layer-limit";
+import { ConditionCheckbox } from "../../RelicSection/RelicConditionCheckbox";
 import { useDraftText } from "../../use-draft-text";
 
 export default memo(function Rogue5Selector() {
@@ -119,6 +121,10 @@ export default memo(function Rogue5Selector() {
             {rogue5_copper_spec_items
               .filter((copperWrapper) => copperWrapper.name.startsWith(type))
               .map((copperWrapper) => {
+                const condition = getRelicCondition(copperWrapper);
+                // 返回新数组（新对象引用），确保 CalcCenter 的 topicSpecItems(useMemo) 重算
+                const update = (patch: { layer: number } | { conditionOn: boolean }) =>
+                  setRogue5CopperSpecItems((items) => items.map((item) => (item.id === copperWrapper.id ? { ...item, ...patch } : item)));
                 const buffStrs: string[] = [];
                 const showBuffs = false;
                 if (import.meta.env.DEV && showBuffs) {
@@ -155,6 +161,14 @@ export default memo(function Rogue5Selector() {
                           <span>{copperWrapper.name}</span>
                         </StyledGridItemTitle>
                         <div className="text-tiny">{copperWrapper.usage}</div>
+                        {condition && !copperWrapper.disabled && (
+                          <ConditionCheckbox
+                            name={copperWrapper.name}
+                            condition={condition}
+                            checked={isConditionOn(copperWrapper, condition, {})}
+                            onChange={(conditionOn) => update({ conditionOn })}
+                          />
+                        )}
                         {buffStrs.length > 0 && (
                           <div
                             className="text-tiny mt-2 pt-2 whitespace-pre-wrap"
@@ -168,13 +182,8 @@ export default memo(function Rogue5Selector() {
                         <LayerInput
                           value={copperWrapper.layer}
                           limit={copperLayerLimit(copperWrapper)}
-                          updateLayer={(layer: number) => {
-                            // 返回新数组（新对象引用），确保 CalcCenter 的 topicSpecItems(useMemo) 重算；
-                            // 层数经 topicSpecItems → analyzeTopicSpec → applyRelic 读取 item.layer 生效。
-                            setRogue5CopperSpecItems((items) =>
-                              items.map((item) => (item.id === copperWrapper.id ? { ...item, layer } : item)),
-                            );
-                          }}
+                          // 层数经 topicSpecItems → analyzeTopicSpec → applyRelic 读取 item.layer 生效
+                          updateLayer={(layer: number) => update({ layer })}
                         />
                       )}
                     </StyledGridItemInner>

@@ -626,6 +626,7 @@
     {"name": "范式中和仪", "category": "deferredBlacklisted", "topics": ["rogue_3"], "ids": ["rogue_3_relic_fight_33"], "reason": "效果 rogue_3_blackfog[random_tile] 在 disallowedValueStrs 里：是【国度】中敌人的攻速，另一条只是改它的参数"},
     {"name": "坚御之手", "category": "deferredBlacklisted", "topics": ["rogue_6"], "ids": ["rogue_6_relic_hand_3"], "reason": "唯一的效果 rogue_6_tank_book 在 disallowedValueStrs 里：部署时、技能结束后的加成在 60 秒内递减"},
     {"name": "慑空之手", "category": "deferredBlacklisted", "topics": ["rogue_6"], "ids": ["rogue_6_relic_hand_4"], "reason": "唯一的效果 rogue_6_sniper_book 在 disallowedValueStrs 里：开启技能后 5 秒"},
-    {"name": "波纹之手", "category": "deferredBlacklisted", "topics": ["rogue_6"], "ids": ["rogue_6_relic_hand_5"], "reason": "唯一的效果 rogue_6_caster_book 在 disallowedValueStrs 里：造成伤害后 3 秒，还要有断杖-同调；另有命中回技力，也没有算"}
+    {"name": "波纹之手", "category": "deferredBlacklisted", "topics": ["rogue_6"], "ids": ["rogue_6_relic_hand_5"], "reason": "唯一的效果 rogue_6_caster_book 在 disallowedValueStrs 里：造成伤害后 3 秒，还要有断杖-同调；另有命中回技力，也没有算"},
+    {"name": "翱翼", "category": "deferredBlacklisted", "topics": ["rogue_6"], "ids": ["rogue_6_relic_fight_18"], "reason": "唯一的效果 rogue_6_fly_aura 在 disallowedValueStrs 里：只有起飞的单位才有；能选的干员里只有司霆惊蛰会起飞，而且是没开技能的时候"}
   ]
 }

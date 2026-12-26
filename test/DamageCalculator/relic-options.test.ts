@@ -9,7 +9,7 @@ import { devtools } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 import { CalculatorHelper } from "~/modules/Tool/DamageCalculator/calculator";
 import { getDisabledRelicIds, isKingSuitRelic } from "~/modules/Tool/DamageCalculator/relics/availability";
-import { getRelicCondition, RELIC_CONDITIONS } from "~/modules/Tool/DamageCalculator/relics/conditions";
+import { getRelicCondition, isConditionOn, RELIC_CONDITIONS, settleConditions, type ConditionSituation } from "~/modules/Tool/DamageCalculator/relics/conditions";
 import { shownLayerCap } from "~/modules/Tool/DamageCalculator/relics/layer-limit";
 import { getRelicNotes, UNCOUNTED_EFFECTS } from "~/modules/Tool/DamageCalculator/relics/notes";
 import { bestOperatorHp, isInactiveAtOperatorHp, resolveOperatorHp } from "~/modules/Tool/DamageCalculator/relics/operator-hp";
@@ -142,10 +142,48 @@ describe("能不能选", () => {
 });
 
 describe("藏品上的勾选项", () => {
-  test("界面初始状态带默认值；没有登记条件的藏品不带这个字段", () => {
-    // 能勾的默认都勾上
-    for (const id of ["rogue_3_relic_hand_3", "rogue_5_relic_custog_7", "rogue_1_relic_q33", "rogue_4_relic_book_5"]) expect(relicOf(id).conditionOn, id).toBe(true);
-    expect("conditionOn" in relicOf("rogue_1_relic_n11")).toBe(false);
+  /** 没动过时勾不勾 */
+  const byDefault = (id: string, situation: ConditionSituation = {}) => isConditionOn({}, getRelicCondition(relicOf(id))!, situation);
+
+  test("没动过时：加成的勾上，减攻击力的不勾；store 里不记，动过才记", () => {
+    const off = Object.keys(raw).filter((id) => getRelicCondition(relicOf(id)) && !byDefault(id));
+    expect(off.map((id) => raw[id].name)).toEqual(["未叙魔王残片"]);
+    // 厉-无皎之昧是通宝，不在这份夹具里
+    expect(RELIC_CONDITIONS.env_001_storm.defaultOn).toBe(false);
+    expect(Object.keys(raw).filter((id) => "conditionOn" in relicOf(id))).toEqual([]);
+  });
+
+  test("要阻挡敌人的：挡不住的干员默认不勾，自己勾了照算", () => {
+    const [ribbon, ring, shoulder, gloves] = ["rogue_1_relic_q33", "rogue_5_relic_legacy_154", "rogue_3_relic_fight_16", "rogue_3_relic_fight_17"];
+    const unit = (position: string, blockCnt: number) => ({ charData: { position, phases: [{ attributesKeyFrames: [{ data: { blockCnt } }] }] } as unknown as CharData });
+    const on = (situation: ConditionSituation) => [ribbon, ring, shoulder, gloves].map((id) => byDefault(id, situation));
+    // 荣耀绶带、手镯轮要挡得住 1 个，霜牡的肩甲 2 个，雪牝的护手 3 个
+    expect([1, 2, 3].map((count) => on(unit("MELEE", count)))).toEqual([[true, true, false, false], [true, true, true, false], [true, true, true, true]]);
+    // 远程位的站在高台上，挡不住；带了洁白的舞鞋能放到低地。漆黑的舞鞋是反过来的，不算
+    expect(on(unit("RANGED", 1))).toEqual([false, false, false, false]);
+    expect(on({ ...unit("RANGED", 1), relics: [relicOf("rogue_6_relic_legacy_37")] })).toEqual([true, true, false, false]);
+    expect(on({ ...unit("RANGED", 1), relics: [relicOf("rogue_6_relic_legacy_36")] })).toEqual([false, false, false, false]);
+    // 场景选项里说了不阻挡敌人
+    expect(on({ ...unit("MELEE", 3), blocking: false })).toEqual([false, false, false, false]);
+    // 模组加的阻挡数算上
+    const charInput = { phase: unit("MELEE", 1).charData.phases[0], uniEquip: { attributeBlackboard: [{ key: "block_cnt", value: 1 }] } } as unknown as ConditionSituation["charInput"];
+    expect(on({ ...unit("MELEE", 1), charInput })).toEqual([true, true, true, false]);
+    const [settled] = settleConditions([relicOf(ribbon)], unit("RANGED", 1));
+    expect([settled.conditionOn, atkOf([settled])]).toEqual([false, 1]);
+    const [chosen] = settleConditions([relicOf(ribbon, { conditionOn: true })], unit("RANGED", 1));
+    expect([chosen.conditionOn, atkOf([chosen])]).toEqual([true, 2]);
+  });
+
+  test("魔王的旗帜要目标生命是满的，国王套要目标生命是 1：一起带时旗帜默认不勾", () => {
+    for (const [flag, crown] of [["rogue_4_relic_fight_15", "rogue_4_relic_legacy_154"], ["rogue_5_relic_return_28", "rogue_5_relic_return_26"]]) {
+      expect(byDefault(flag), flag).toBe(true);
+      expect(byDefault(flag, { relics: [relicOf(flag), relicOf(crown)] }), flag).toBe(false);
+    }
+    // 国王套里不看目标生命的（护戒把目标生命换成护盾）不影响
+    const ring = relicOf("rogue_2_relic_grace_77");
+    expect(byDefault("rogue_4_relic_fight_15", { relics: [ring] })).toBe(true);
+    const settled = settleConditions([relicOf("rogue_4_relic_fight_15"), relicOf("rogue_2_relic_fight_146")], {});
+    expect(settled.map(({ conditionOn }) => conditionOn)).toEqual([false, undefined]);
   });
 
   test("战斗里自己叠的初始就是满层，击败敌人累计的不动；层数框后面写着上限，数据里写 999 的等于没有上限，不写", () => {
@@ -172,27 +210,32 @@ describe("藏品上的勾选项", () => {
       ["锈刃-遗世独立", "rogue_4_relic_book_5", (relic) => atkOf([relic], char("SPECIAL")), 1.7, 1],
       ["“见衡”防御", "rogue_5_relic_custog_7", (relic) => analyze([relic]).in_game_buff_final_mul.enemy_def.calculate(), 0.7, 1],
       ["“见衡”法抗", "rogue_5_relic_custog_7", (relic) => analyze([relic]).in_game_buff_final_mul.enemy_magic_resistance.calculate(), 0.7, 1],
+      // 没有 key、条件另写的：私人巫术终端。默认不勾的：未叙魔王残片
+      ["私人巫术终端", "rogue_4_relic_fight_9", (relic) => analyze([relic]).relic_rune_add.attack_speed.calculate(), 35, 0],
+      ["未叙魔王残片", "rogue_4_relic_curse_5", (relic) => atkOf([relic]), 0.7, 1],
     ];
     for (const [name, id, read, on, off] of cases) {
-      const byDefault = getRelicCondition(relicOf(id))!.defaultOn ? on : off;
-      expect(read(relicOf(id)), name).toBeCloseTo(byDefault, 9);
+      // 不知道处境时按成立得了算
+      const initial = byDefault(id) ? on : off;
+      expect(read(relicOf(id)), name).toBeCloseTo(initial, 9);
       expect(read(relicOf(id, { conditionOn: true })), name).toBeCloseTo(on, 9);
       expect(read(relicOf(id, { conditionOn: false })), name).toBe(off);
-      expect(read(relicOf(id, { conditionOn: undefined })), name).toBeCloseTo(byDefault, 9);
+      expect(read(relicOf(id, { conditionOn: undefined })), name).toBeCloseTo(initial, 9);
     }
   });
 
   test("一件藏品只登记了一个条件，而且条件键在解包夹具里确实有", () => {
-    const keysOf = (relic: { buffs: Relic["buffs"] }) =>
-      relic.buffs.map((b) => b.blackboard.find((bb) => bb.key === "key")?.valueStr).filter((k) => k && k in RELIC_CONDITIONS);
-    const seen = new Set<string>();
+    const seen = new Set<unknown>();
     for (const relic of Object.values(raw) as unknown as Relic[]) {
-      const keys = keysOf(relic);
-      expect(keys.length, relic.name).toBeLessThan(2);
-      expect(!!getRelicCondition(relic)).toBe(keys.length === 1);
-      keys.forEach((k) => seen.add(k!));
+      const found = relic.buffs.map((buff) => getRelicCondition({ buffs: [buff] })).filter((condition) => condition);
+      expect(found.length, relic.name).toBeLessThan(2);
+      found.forEach((condition) => seen.add(condition));
     }
-    expect([...seen].sort()).toEqual(Object.keys(RELIC_CONDITIONS).sort());
+    // 厉-无皎之昧是通宝，不在这份夹具里
+    const missing = Object.entries(RELIC_CONDITIONS).filter(([, condition]) => !seen.has(condition)).map(([key]) => key);
+    expect(missing).toEqual(["env_001_storm"]);
+    // 同样写着「用没用灵感」，但只减部署费用的（原始痕迹）没有勾选项
+    expect(getRelicCondition(relicOf("rogue_4_relic_fight_10"))).toBeUndefined();
   });
 });
 

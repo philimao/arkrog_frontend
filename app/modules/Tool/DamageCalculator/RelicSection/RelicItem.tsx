@@ -5,7 +5,7 @@ import type { RelicWrapper } from "~/types/gameData";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { Tooltip } from "@heroui/react";
 import { manualRangeText } from "../manual-input";
-import { relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
+import { layerLabel, relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
 import { useDraftText } from "../use-draft-text";
 import { getRelicNotes } from "../relics/notes";
 import { isInactiveAtOperatorHp } from "../relics/operator-hp";
@@ -151,6 +151,7 @@ export default function RelicItem({
           <StyledLayerWrapper>
             <input
               type="text"
+              aria-label={`${relicWrapper.name}：${layerLabel(relic)}`}
               title={manualRangeText(relicLayerLimit(relic))}
               value={layer.text}
               onChange={(evt) => layer.setText(evt.target.value)}

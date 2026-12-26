@@ -1,12 +1,14 @@
 import type { RelicBuff, RelicDataExt, RelicWrapper } from "~/types/gameData";
 import { KING_SUIT_MARK, LORD_OF_FIENDS_SUIT_MARK } from "./availability";
+import { getRelicCondition } from "./conditions";
 import { bestOperatorHp } from "./operator-hp";
 
 /**
  * 一条效果上不上面板。
  *
  * 面板是游戏里干员身上显示的数：只部署了他自己、没有敌人、满血、什么都没触发。局内面板是刚部署完，技能面板是刚开技能时。
- * 用户在页面上说明过的处境照用户说的：层数、人数、是不是伺烛客、站不站化境地块、勾了哪些主题机制。
+ * 用户在页面上说明过的处境照用户说的：层数、人数、是不是伺烛客、站不站化境地块、勾了哪些主题机制，
+ * 以及藏品的勾选项里部署完就定下来的那些（站在哪、旁边有谁、这一局是什么状态，见 `conditions.ts`）。
  * 只给一名干员的（随机一名、第几名部署、待部署区最左侧……），选中就当作给了当前这名。
  * 要等触发的、页面上没有地方说明的，都不上面板，列在 `OFF_PANEL_EFFECTS`；其中刚部署完一定有、后来才没的（`BASE_ONLY_EFFECTS`）
  * 只上局内面板。
@@ -43,33 +45,20 @@ export const OFF_PANEL_EFFECTS: Record<string, string> = {
   "rogue_4_special_hand[time]": "在场越久越多，刚部署时没有", // 久居之手
   rogue_5_attack_speed_up_not_in_skill: "没开技能时慢慢涨，刚部署时没有", // 鸣脊兽
   "rogue_2_attr_up[limited]": "只在部署后的 10 秒里有", // 疗养体验卡 疗养特供卡
-  rogue_5_attri_up_limit_game_time: "只在开战后的 60 秒里有", // 钝爪-百战
-  rogue_6_relic_after_play_time: "只在开战后的 60 秒里有",
   // 站在特定的位置，或者旁边要有别人
-  "rogue_2_attribute_up_2[random_tile]": "站在随机的那一格上才有", // 遗落之帜
   "rogue_4_finalDefense[end_tile]": "部署在蓝色目标点周围才有", // 城墙之子
-  atk_up_locate_on_begin_tile: "部署在侵入点周围才有", // 封神令
-  env_001_storm: "在沙尘暴里才有", // 厉-无皎之昧
-  rogue_3_rangedATKSpeedUp: "周围 4 格有别的干员才有", // 不灭的火炬
   rogue_5_attribute_up_when_in_range: "周围 8 格有别的干员才有", // 虚实线团
   rogue_5_max_hp_when_in_range: "周围 8 格有别的干员才有", // 绸锁
   rogue_5_deploy_direction_buff: "看部署方向，对上了才有", // 捕风
-  rogue_3_tokenEvolution: "召唤物在场时才有", // 空羽兽
-  rogue_6_fly_aura: "起飞以后才有", // 翱翼
   // 平时轮不到当前这名干员
   rogue_5_last_character_get_buff: "只给最后部署的干员", // 分久必合
   rogue_5_host_in_candle_holder_common_buff: "平时的战斗里没有", // 追忆仪
-  "modify_fragment_carry_char_attribute[atk]": "只影响负荷的干员", // 未叙魔王残片
-  rogue_5_token_attri_up_aura: "只给召唤物", // 电弧的掌机
   // 页面上没有地方说明的状态
   rogue_3_increaseMaxHPWhenHavingShield: "战斗开始时有护盾值才有", // 湖中神盾
   rogue_3_relic_fight_35: "部署费用到上限才有", // 黑洞协议
   attri_up_filter_level_cost: "部署费用到 99 才有", // 奔兽战车
   "rogue_4_def_up[life_point]": "目标生命满的时候才有", // 魔王的床榻
   "rogue_4_magic_resistance_up[life_point]": "目标生命满的时候才有",
-  "rogue_4_attack_speed_up[life_point]": "目标生命满的时候才有", // 魔王的旗帜
-  rogue_6_relic_inventory: "看零件箱里有几个零件，页面上没有地方填", // 悲伤的红
-  zone_into_buff: "看进过几个新区域，页面上没有地方填", // 襁褓九头蛇
 };
 
 /** 刚部署完一定有、到开技能时已经没有的：上局内面板，不上技能面板。「什么时候才有」也写在上面那张表里 */
@@ -89,6 +78,7 @@ export const ON_PANEL_EFFECTS = new Set([
   "rogue_3_relic_fight_27", // 掌上楼阁：在场 60 秒后多出来的那 1 阻挡公式没有算
   "rogue6_relic_fight_63", // 仇名录
   "rogue_6_relic_inventory_value", // 树海贵宾套餐
+  "rogue_6_relic_inventory", // 悲伤的红：层数填零件箱里有几个零件
   "rogue_5_character_sp_zone_attri_up", // 厉-画人间，看是不是岁兽残识
   // 是不是伺烛客、站不站化境地块，页面上有开关
   "rogue_5_character_in_candle_holder_common_buff",
@@ -102,6 +92,7 @@ export const ON_PANEL_EFFECTS = new Set([
   "rogue_3_relic_book_4", // 折戟-战吼 折戟-裂岩
   "rogue_3_relic_book_6", // 残弩-连珠
   "rogue_3_rangedATKUp", // 岩角号
+  "rogue_3_rangedATKSpeedUp", // 不灭的火炬
   "rogue_2_atk_up_in_range", // 支柱-援护
   "rogue_6_char_invisible_aura", // 犬植浆
   "rogue_6_medic_book_2", // 医者-地缘策略
@@ -121,6 +112,15 @@ export const ON_PANEL_EFFECTS = new Set([
   "rogue_6_atk_up_first_time", // “老妈的鼓励”
   "rogue_1_encore_cost_buff", // 剧作家手稿：莱塔尼亚
   "max_hp_up_by_build_cnt", // 近卫军帽
+  // 部署完就定下来、由勾选项说明的（`conditions.ts`），没勾就不算
+  "rogue_2_attribute_up_2[random_tile]", // 遗落之帜
+  "atk_up_locate_on_begin_tile", // 封神令
+  "rogue_3_tokenEvolution", // 空羽兽
+  "rogue_5_attri_up_limit_game_time", // 钝爪-百战
+  "rogue_6_relic_after_play_time",
+  "rogue_4_attack_speed_up[life_point]", // 魔王的旗帜
+  "modify_fragment_carry_char_attribute[atk]", // 未叙魔王残片
+  "env_001_storm", // 厉-无皎之昧
   // 给了当前这名干员的
   "rogue_6_skill_forbidden", // 指中狼
   "first_deploy_char_attri_up", // 长明灯引：第一名部署的地面干员
@@ -164,8 +164,8 @@ export function offPanelReason(buff: RelicBuff, relic: { id: string }): string |
   if (Object.hasOwn(OFF_PANEL_MECHANICS, relic.id)) return OFF_PANEL_MECHANICS[relic.id];
   const key = effectKeyOf(buff) ?? buff.key;
   if (Object.hasOwn(OFF_PANEL_EFFECTS, key)) return OFF_PANEL_EFFECTS[key];
-  // 私人巫术终端：同样是加属性，另外写了一个条件
-  if (buff.blackboard.some((bb) => bb.key === "condition_key")) return "进战斗时用没用灵感决定有没有";
+  // 同样是加属性，另外写了一个条件，又没有勾选项可以说明的（原始痕迹）
+  if (buff.blackboard.some((bb) => bb.key === "condition_key") && !getRelicCondition({ buffs: [buff] })) return "进战斗时用没用灵感决定有没有";
   return undefined;
 }
 

@@ -299,6 +299,25 @@ export function buildEngineInput(state: AdapterState): EngineInput {
 
   /* ---------- 敌人最终面板 ---------- */
   const enemy = CalculatorHelper.calculateEnemyAttr({ enemyBase: state.enemyBase, context });
+  /**
+   * 防御的初始值：去掉藏品、难度、敌人词条的加成再算一遍，只留关卡自带的。
+   * 直接改敌人基础属性的藏品（`enemy_attribute_mul`，如雕词錾刀）算进初始值
+   */
+  const initialContext = CalculatorHelper.analyzeEnemySpec(
+    { enemySpec: undefined, enemyData, stageData, levelData: { ...levelData, runes } },
+    CalculatorHelper.analyzeRelics({
+      charData,
+      charInput,
+      relics: relics.filter(({ buffs }) => buffs.some(({ key }) => key === "enemy_attribute_mul")),
+      allRelics: state.relics,
+      enemyData,
+      stageData,
+    }),
+  );
+  const baseDef = CalculatorHelper.calculateEnemyAttr({ enemyBase: state.enemyBase, context: initialContext }).attributes.def;
+  const defMulOf = ({ relic_rune_mul: outer, in_game_buff_final_mul: inner }: BuffContext) => outer.enemy_def.calculate() * inner.enemy_def.calculate();
+  // 木桩的防御是手填的，什么加成都不吃
+  const defMul = state.enemyBase.name === "木桩" ? 1 : defMulOf(context) / defMulOf(initialContext);
 
   const { skill } = charInput;
 
@@ -352,6 +371,8 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       // 敌人是木桩时 enemyData 为空（或还是上一个敌人的），按地面单位算
       flying: !!enemyData && state.enemyBase.id === enemyData.id && enemyData.motion?.m_value === "FLY",
       ...attackInterval(enemy.attributes),
+      ...(baseDef === enemy.attributes.def ? {} : { baseDef }),
+      ...(Math.abs(defMul - 1) < 1e-9 || !Number.isFinite(defMul) ? {} : { defMul }),
     },
     scenario: { ...state.scenario },
     notices: { unsupported, ignored, assumptions },

@@ -472,6 +472,12 @@ export interface EnemySkillData {
   blackboard: BlackboardData[] | null;
 }
 
+/** 图鉴里的一条机制：普通的一条、小标题（各形态、各阶段）、能被沉默的一条 */
+export interface EnemyAbility {
+  text: string;
+  textFormat: "NORMAL" | "TITLE" | "SILENCE";
+}
+
 export interface EnemyData {
   id: string;
   level: 0 | 1 | 2;
@@ -527,6 +533,8 @@ export interface EnemyData {
   talentBlackboard: BlackboardData[] | null;
   skills: EnemySkillData[] | null;
   spData: null;
+  /** 图鉴里的机制说明。木桩、没写机制的敌人、以前缓存的关卡数据里都没有这一项 */
+  abilityList?: EnemyAbility[];
 }
 
 /** 敌人输入数据结构 */

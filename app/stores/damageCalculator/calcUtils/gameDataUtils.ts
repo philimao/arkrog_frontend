@@ -1,6 +1,7 @@
 import { getRogue6BossVariant } from "./rogue6Ending";
 import { getNavOfZone } from "~/modules/Tool/DamageCalculator/EnemySection/enemyUtils";
 import type { LevelData, RogueKey, StageOfRogue, EnemyData, StageData, ZoneOfRogue } from "~/types/gameData";
+import { levelUrl } from "~/stores/gameDataStore";
 import { _get } from "~/utils/tools";
 import { dummy } from "../calcConstants";
 import type { RogueInput } from "../calcTypes";
@@ -257,7 +258,7 @@ export function getStageFinalLevelId(stageData: Pick<StageData, "levelId" | "lev
 
 /** 加载关卡详细解包数据 */
 export async function loadLevelData(levelId: string) {
-  const levelData = await _get<LevelData>(`/gamedata/level/${levelId.toLowerCase().replace(/\//g, "&&")}`);
+  const levelData = await _get<LevelData>(await levelUrl(levelId));
   // 合并同名，同属性敌人，在加载时处理避免被freeze，以及减少运算
   const mergedEnemies: EnemyData[] = [];
   for (const enemy of levelData.enemies) {

@@ -179,6 +179,10 @@ export interface EngineEnemyInput {
   flying: boolean;
   /** 攻击间隔（秒），攻速已经算进去；旧页面没有这一项 */
   attackIntervalSec?: number;
+  /** 防御的初始值：藏品、难度、敌人词条的加成都还没有算，关卡自带的已经算进去。和 `def` 一样的不发 */
+  baseDef?: number;
+  /** 上面那些加成把防御一共乘了几倍。是 1 的不发 */
+  defMul?: number;
 }
 
 /** 场景选项的值 */

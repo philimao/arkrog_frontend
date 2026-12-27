@@ -750,6 +750,29 @@ describe("适配层：召唤物的数据", () => {
     expect(enemyOf({ baseAttackTime: 0 })).not.toHaveProperty("attackIntervalSec");
   });
 
+  test("防御的初始值和加成的倍率：藏品、难度不算进初始值，直接改基础属性的算进去；没有加成就不发", async () => {
+    await calculator.prepare(wisdel);
+    const state = calculator.state();
+    const enemyOf = (buffs: [string, Any][], enemy: Any = {}) => {
+      const extra = buffs.map(([key, bb], i) => ({ ...relic(`改防御的${i}`, key, bb), layer: 1 }));
+      return buildEngineInput({ ...state, relics: [...state.relics, ...extra] as Any, enemyBase: { ...state.enemyBase, ...enemy, attributes: { ...state.enemyBase.attributes, def: 450 } } }).enemy;
+    };
+    const down = ["global_buff_normal", { key: "enemy_def_down", def: -0.21 }] as [string, Any];
+    const plain = enemyOf([]);
+    expect(plain.def).toBe(450);
+    expect(plain).not.toHaveProperty("baseDef");
+    expect(plain).not.toHaveProperty("defMul");
+    const fish = enemyOf([down]);
+    expect(fish).toMatchObject({ def: 356, baseDef: 450 });
+    expect(fish.defMul).toBeCloseTo(0.79, 10);
+    // 木桩的防御是手填的，什么加成都不吃
+    const dummy = enemyOf([down], { name: "木桩" });
+    expect(dummy.def).toBe(450);
+    expect(dummy).not.toHaveProperty("baseDef");
+    expect(dummy).not.toHaveProperty("defMul");
+  });
+
+
   test("带哪几种召唤物由调用方给：没点名的不带，表里没有的跳过", async () => {
     await calculator.prepare(wisdel);
     const state = calculator.state();

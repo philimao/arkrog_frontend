@@ -1209,6 +1209,32 @@
    "tokenIds": [
     "token_10073_morphs_ghost"
    ]
+  },
+  {
+   "id": "char_4231_clemnt",
+   "name": "克莱门莎",
+   "skills": [
+    {
+     "id": "skchr_clemnt_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_clemnt_2",
+     "scenarioOptions": [
+      {
+       "key": "vortex",
+       "kind": "boolean",
+       "label": "敌人在漩涡里",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_clemnt_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
   }
  ],
  "noDamageSkills": {

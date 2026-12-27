@@ -40,6 +40,8 @@ const StyledCollapseButton = styled.div`
 const ToastAboveFooter = createGlobalStyle`
   body {
     --toastify-toast-bottom: 6rem;
+    /* 公共的 Drawer 读这个，停在底栏上面 */
+    --footer-height: 5rem;
   }
   .Toastify__toast--stacked::before {
     pointer-events: none;

@@ -174,6 +174,8 @@ export default function EnemyDisplay() {
       ...enemyData,
       id: "enemy_000_dummy",
       name: { m_value: "木桩", m_defined: true },
+      // 只抄面板，机制不跟着来
+      abilityList: undefined,
     });
     // 复制敌人数据(buff加成后)到enemyBase中, 当enemyBase敌人为木桩时, 敌人属性加成不会作用到木桩的enemyBase
     const copyEnemyInput: EnemyInput = JSON.parse(

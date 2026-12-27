@@ -105,14 +105,23 @@ let basicInflight: Promise<void> | null = null;
  * 拿不到版本号（老后端、接口抖动）就返回 null，调用方退回无版本号的老路由，
  * 行为与改造前完全一致。整个会话只解析一次。
  */
-type DataVersion = { bundle: string; bundleExt: string };
+type DataVersion = {
+  bundle: string;
+  bundleExt: string;
+  /** 全部关卡数据共用的一个。老后端没有，后端算不出来时是 null */
+  level?: string;
+};
 let versionPromise: Promise<DataVersion | null> | null = null;
 
 function resolveDataVersion(): Promise<DataVersion | null> {
   versionPromise ??= _get<Partial<DataVersion>>("/gamedata/version")
     .then((v) =>
       typeof v?.bundle === "string" && typeof v?.bundleExt === "string"
-        ? { bundle: v.bundle, bundleExt: v.bundleExt }
+        ? {
+            bundle: v.bundle,
+            bundleExt: v.bundleExt,
+            level: typeof v.level === "string" ? v.level : undefined,
+          }
         : null,
     )
     .catch((err) => {
@@ -123,10 +132,22 @@ function resolveDataVersion(): Promise<DataVersion | null> {
 }
 
 /** 版本号可用就走 immutable 路由，否则退回老路由 */
-async function bundleUrl(name: keyof DataVersion): Promise<string> {
+async function bundleUrl(name: "bundle" | "bundleExt"): Promise<string> {
   const base = name === "bundle" ? "/gamedata/bundle" : "/gamedata/bundle-ext";
   const version = await resolveDataVersion();
   return version ? `${base}/v/${version[name]}` : base;
+}
+
+/**
+ * 一关的数据在哪个地址。不带版本号的那个是一年强缓存，看过的关卡再也拿不到新数据，
+ * 所以版本号可用就带上；关卡数据更新了、加了字段，版本号会变。
+ */
+export async function levelUrl(levelId: string): Promise<string> {
+  const id = levelId.toLowerCase().replace(/\//g, "&&");
+  const version = await resolveDataVersion();
+  return version?.level
+    ? `/gamedata/level/v/${version.level}/${id}`
+    : `/gamedata/level/${id}`;
 }
 
 type GameDataAction = {

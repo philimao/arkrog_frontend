@@ -25,7 +25,7 @@ function MyInput({
       radius="none"
       classNames={{
         base: "data-[focus-visible=true]:!outline-none",
-        inputWrapper: "bg-black-gray h-14 w-[12rem] group-data-[focus-visible=true]:!ring-0",
+        inputWrapper: "bg-black-gray h-14 w-[12rem] max-md:w-full group-data-[focus-visible=true]:!ring-0",
         label: "text-light-gray text-[0.8rem] w-full",
         input: "font-bold",
       }}

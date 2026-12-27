@@ -8,6 +8,7 @@ import {
 import UploadCenterTrigger from "~/components/COS/UploadCenterTrigger";
 import { Tooltip } from "@heroui/react";
 import { useStorageStore } from "~/stores/storageStore";
+import { withTeamAvatar } from "./withTeamAvatar";
 
 interface TournamentTeamsAccordionItemProps {
   formData: TournamentData;
@@ -157,10 +158,9 @@ export default function TournamentTeamsAccordionItem({
                             formData.name.replace(/[!@#$%^&*()+\s]+/g, "_"),
                         );
                         setOnUploadedItemClick((item) => {
-                          setFormData((prev) => ({
-                            ...prev,
-                            avatar: item.url,
-                          }));
+                          setFormData((prev) =>
+                            withTeamAvatar(prev, index, item.url),
+                          );
                         });
                         return true;
                       }}

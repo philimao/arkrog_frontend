@@ -32,6 +32,7 @@ sources:
   - test/DamageCalculator/result-notices.test.ts
   - test/DamageCalculator/scenario-bar.test.ts
   - test/components/ui.test.ts
+  - test/Tournament/team-avatar.test.ts
   - test/DamageCalculator/operator-attributes.test.ts
   - test/DamageCalculator/engine-client.test.ts
   - test/DamageCalculator/engine-boundary.test.ts
@@ -88,13 +89,13 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-26 `pnpm test` 的运行结果：47 个测试文件中 40 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 629 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-27 `pnpm test` 的运行结果：48 个测试文件中 41 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 632 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
 ### 4.1 常规测试
 
-除了最后一行，都在 `test/DamageCalculator/` 下，输入来自仓库内的夹具或自构造数据，不联网。
+除了最后两行，都在 `test/DamageCalculator/` 下，输入来自仓库内的夹具或自构造数据，不联网。
 
 | 文件 | 测什么 |
 |---|---|
@@ -138,6 +139,7 @@ sources:
 | `engine/notice-text.test.ts` | 结果区「未计入」的理由里没有内部键名，和伤害无关的不列 |
 | `engine/panel-effects.test.ts` | 会改面板的效果逐种核对：上不上面板 |
 | `test/components/ui.test.ts` | `app/components/ui/` 的通用组件和区块标题的切换：分段按钮、标签、问号、折叠条、图标按钮、抽屉的语义 |
+| `test/Tournament/team-avatar.test.ts` | 赛事表单里给队伍上传头像：只改那支队伍的头像，赛事图标和别的队伍不变 |
 
 三个 `topic-*` 测试各自防什么、防不住什么，见[模块 11 第 6 节](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md#6-测试各防什么)。
 

@@ -1,9 +1,36 @@
-import { StyledModeOption } from "~/modules/Tool/components/Shared";
+import { Fragment } from "react";
+import { styled } from "styled-components";
+import { focusRing } from "~/components/ui/focus-ring";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import type { OperatorHp } from "~/types/gameData";
-import { OPERATOR_HP_LABEL } from "../relics/notes";
 import { bestOperatorHp, resolveOperatorHp } from "../relics/operator-hp";
 import { useSelectedRelics } from "./use-selected-relics";
+
+const StyledOption = styled.div`
+  padding: 6px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  background: #212121;
+  font-size: 13px;
+  color: var(--light-gray);
+  & > small {
+    font-size: 12px;
+  }
+`;
+const StyledChoice = styled.button`
+  min-width: 64px;
+  height: 30px;
+  padding: 0 14px;
+  font-weight: 700;
+  background: var(--black-gray);
+  &[aria-pressed="true"] {
+    background: var(--ak-blue);
+    color: black;
+  }
+  ${focusRing()}
+`;
 
 /**
  * 「干员当前生命」：带了加成随干员生命变化的藏品时才出现（relics/operator-hp.ts）。选择藏品的浮层和页面底栏用的是同一个组件，状态在 store 里。
@@ -32,27 +59,16 @@ export default function OperatorHpOption() {
     );
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2 text-[0.9rem]"
-      style={{ background: "rgba(24, 24, 24, 0.7)" }}
-    >
-      <span className="font-bold">干员当前生命</span>
+    <StyledOption role="group" aria-label="干员当前生命">
+      干员当前生命
       {(["full", "low"] as const).map((hp) => (
-        <button
-          key={hp}
-          type="button"
-          aria-pressed={current === hp}
-          className="flex items-baseline gap-2"
-          onClick={() => select(hp)}
-        >
-          <StyledModeOption $active={current === hp}>{OPERATOR_HP_LABEL[hp].trim()}</StyledModeOption>
-          {names(hp) && (
-            <span className="text-light-gray text-[0.8rem]" style={{ opacity: current === hp ? 1 : 0.5 }}>
-              {names(hp)}
-            </span>
-          )}
-        </button>
+        <Fragment key={hp}>
+          <StyledChoice type="button" aria-pressed={current === hp} onClick={() => select(hp)}>
+            {hp === "full" ? "满血" : "30%"}
+          </StyledChoice>
+          {names(hp) && <small style={{ opacity: current === hp ? 1 : 0.5 }}>{names(hp)}</small>}
+        </Fragment>
       ))}
-    </div>
+    </StyledOption>
   );
 }

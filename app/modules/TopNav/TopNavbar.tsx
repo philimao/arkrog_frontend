@@ -13,7 +13,7 @@ import UserOrLogin from "~/modules/TopNav/UserOrLogin";
 import { Link } from "react-router";
 import { SearchIcon } from "~/components/Icons";
 
-function SearchComp({ ...props }: React.ComponentPropsWithoutRef<"div">) {
+export function SearchComp({ ...props }: React.ComponentPropsWithoutRef<"div">) {
   const [searchOption, setSearchOption] = useState("全站");
   const [searchValue, setSearchValue] = useState("");
 

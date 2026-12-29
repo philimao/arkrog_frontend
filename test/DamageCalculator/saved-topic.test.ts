@@ -319,6 +319,8 @@ describe("木桩", () => {
     await stage("zone_5", "ro5_b_4");
     await restore();
     expect([store().enemyData, store().enemyBase.name]).toEqual([undefined, "木桩"]);
+    expect(store().enemySpec).toBeUndefined();
+    expect(store().enemyConfig).toBeUndefined();
 
     await typed();
     await restore({ dummy: { levelType: "?", enemyTags: 3, attributes: { def: "800", magicResistance: 999, 没见过: 1 } } });
@@ -493,6 +495,8 @@ describe("存档里用不了的退回默认，别的照样恢复", () => {
     expect(store().enemySpec.value.map(({ key }) => key)).toEqual(["0"]);
     await store().setRogueKey(RogueTopic.ROGUE_5, { ...saved, enemyName: "enemy_x" });
     expect([store().enemyData, store().enemyBase.name]).toEqual([undefined, "木桩"]);
+    expect(store().enemySpec).toBeUndefined();
+    expect(store().enemyConfig).toBeUndefined();
   });
 
   test("空的一份等于默认", async () => {

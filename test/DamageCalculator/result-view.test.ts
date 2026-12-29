@@ -3,6 +3,7 @@
  */
 import { describe, expect, test } from "vitest";
 import {
+  blankView,
   engineView,
   formatAttribute,
   formatExact,
@@ -230,11 +231,16 @@ describe("旧公式", () => {
   });
 });
 
-test("还没有结果时照平常的样子排，数字都是「…」", () => {
+test("还没有结果时照平常的样子排，数字都是「—」；换成空的以后摆法不变，本来没有的还是没有", () => {
   const usual = viewOf({});
   expect(PENDING_VIEW.tiles.map(({ key, label }) => [key, label])).toEqual(usual.tiles.map(({ key, label }) => [key, label]));
-  expect(PENDING_VIEW.tiles.map(({ value }) => formatRounded(value))).toEqual(["…", "…", "…", "…"]);
-  expect(PENDING_VIEW.phases.every(({ total, seconds, hits }) => [total, seconds, hits].every((value) => formatExact(value!) === "…"))).toBe(true);
+  expect(PENDING_VIEW.tiles.map(({ value }) => formatRounded(value))).toEqual(["—", "—", "—", "—"]);
+  expect(PENDING_VIEW.phases.every(({ total, seconds, hits }) => [total, seconds, hits].every((value) => formatExact(value!) === "—"))).toBe(true);
+  const blank = blankView(usual);
+  expect(blank.tiles.map(({ label, value, parts }) => [label, formatRounded(value), parts])).toEqual(usual.tiles.map(({ label }) => [label, "—", []]));
+  const formula = { ...usual, phases: usual.phases.map((phase) => ({ ...phase, seconds: null })), enemies: [{ first: 1, last: 2, attack: 1, skill: 2, cycle: 3, share: 0.5 }] };
+  expect(blankView(formula).phases.map(({ seconds }) => seconds)).toEqual([null, null, null]);
+  expect(blankView(formula).enemies).toEqual([{ first: 1, last: 2, attack: NaN, skill: NaN, cycle: NaN, share: 0 }]);
 });
 
 test("数字怎么写：千分位，详细版最多两位小数、去掉末尾的 0，简洁版取整；范围两头一样的只写一个", () => {

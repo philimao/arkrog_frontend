@@ -184,7 +184,11 @@ export const initialEnemyState: SlicedCalcEnemyState = {
 export const initialCalcUIState: SlicedCalcUIState = {
   showRelics: false,
   showTopicSpec: false,
+  summaryTop: false,
+  preferredMetric: "main",
   resultView: "simple",
+  restored: false,
+  baseline: null,
 };
 
 export const initialRelicState: SlicedCalcRelicState = {

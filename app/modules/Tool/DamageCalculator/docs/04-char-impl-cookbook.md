@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-25
+last-verified: 2026-12-29
 sources:
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
   - app/modules/Tool/DamageCalculator/calculator/index.ts
@@ -9,8 +9,8 @@ sources:
   - app/modules/Tool/DamageCalculator/black-list.ts
   - app/modules/Tool/DamageCalculator/skill-status.ts
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorConfig.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/EnemyCard.tsx
   - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/赫德雷.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/银灰.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/丰川祥子.ts
@@ -219,7 +219,7 @@ export const calculator: CalculatorImpl = (input: CalculatorInput): CalculatorOu
 - **局外攻击力**：两种取法当前运行时等价——`calculator/CalcCenter.tsx` 在核心计算 effect 中把 `CalculatorHelper.calculateOutsidePanel` 的结果注入 `charInput.attribute` 后才调用 `calculator()`。但 `attribute` 取法依赖调用方完成注入，headless 场景（测试内重建管线，见 [09-fixtures-and-baselines.md](./09-fixtures-and-baselines.md)）容易漏；自行调用 `calculateOutsidePanel` 自包含且与面板展示同源，故为推荐。许多旧文件两者都算了一遍而 `outsidePanel` 变量未使用，属抄写残留。
 - **mitigation**：`CalculatorHelper.calculateEnemyAttr` 已把上述组合公式的结果（四舍五入到 3 位小数）预先写入 `enemyInput.attributes.damageResistance`，因此对普通敌人两种取法数值等价（仅舍入差）。
 
-> ⚠️ **实现内自行组合 mitigation 会绕过木桩。** `calculateEnemyAttr` 对名为"木桩"的敌人直接原样返回用户输入，木桩的减伤是用户在敌人面板手填的（`EnemySection/EnemyDisplay.tsx` 的 `displayAttrKeys.damageResistance`，0~1）。从 `context` 自行组合的写法读不到这个用户值——打木桩且手填了减伤时数值会错。这也是本文不采纳 Mon3tr.ts 式组合取法的原因（Mon3tr.ts 中该 `mitigation` 变量甚至算而未用）。收敛方向如有异议，以 [02-buff-context-and-formulas.md](./02-buff-context-and-formulas.md) 的裁定为准。
+> ⚠️ **实现内自行组合 mitigation 会绕过木桩。** `calculateEnemyAttr` 对名为"木桩"的敌人直接原样返回用户输入，木桩的减伤是用户在敌人面板手填的（`EnemySection/EnemyCard.tsx` 的 `ATTRIBUTES.damageResistance`，0~1）。从 `context` 自行组合的写法读不到这个用户值——打木桩且手填了减伤时数值会错。这也是本文不采纳 Mon3tr.ts 式组合取法的原因（Mon3tr.ts 中该 `mitigation` 变量甚至算而未用）。收敛方向如有异议，以 [02-buff-context-and-formulas.md](./02-buff-context-and-formulas.md) 的裁定为准。
 
 - **DPH 公式的两类已知偏差**（读旧代码时务必识别，新代码禁止复制）：
   1. **技能分支把局内加算误放最终加算槽位**：赫德雷.ts、Mon3tr.ts、空弦.ts、银灰.ts 的技能 DPH 公式形如 `((atk + atkBuffInAdd) * (1 + skillBuffIn + atkBuffInMul) + atkBuffInAdd) * atkBuffFinalMul`——第二个加项是 `atkBuffInAdd` 而非 `atkBuffFinalAdd`，与同文件普攻段的 `commonDPH` 公式自相矛盾，属复制传播的疑似缺陷（登记见 [known-issues.md](./known-issues.md)）。
@@ -249,7 +249,7 @@ Mon3tr: {
 },
 ```
 
-消费方是 `skill-status.ts` 的 `skillStatus`：它把「公式路径有没有实现」（干员有脚本、技能不在这张名单里）和「后端能不能算」合在一起。`OperatorSection/OperatorDisplay.tsx` 的技能下拉只把**两条路径都没有**的技能置灰（`isSkillSelectable`）；公式路径没有实现、后端能算的技能照样能选。公式的结果全是 0 时，页面不摆「公式估算」（`OperatorSection/result-view.ts` 的 `formulaView` 返回 null），免得把全 0 当成真的没有伤害。所以这张名单现在的意思是「公式路径没有实现」，不等于「界面上选不了」。名单里的技能，`calculator/CalcCenter.tsx` 不调用公式脚本，直接给全 0 的结果。
+消费方是 `skill-status.ts` 的 `skillStatus`：它把「公式路径有没有实现」（干员有脚本、技能不在这张名单里）和「后端能不能算」合在一起。`OperatorSection/OperatorConfig.tsx` 的技能下拉只把**两条路径都没有**的技能置灰（`isSkillSelectable`）；公式路径没有实现、后端能算的技能照样能选。公式的结果全是 0 时，页面不摆「公式估算」（`OperatorSection/result-view.ts` 的 `formulaView` 返回 null），免得把全 0 当成真的没有伤害。所以这张名单现在的意思是「公式路径没有实现」，不等于「界面上选不了」。名单里的技能，`calculator/CalcCenter.tsx` 不调用公式脚本，直接给全 0 的结果。
 
 只实现了部分技能的干员，**实现文件里的空分支与黑名单条目必须成对出现**：黑名单让界面知道这个技能公式没有实现，空分支兜底防御。补全某个技能的实现后，记得同步从黑名单移除。
 

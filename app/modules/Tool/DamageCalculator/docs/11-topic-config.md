@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - app/modules/Tool/DamageCalculator/topics/types.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
@@ -12,8 +12,7 @@ sources:
   - app/modules/Tool/DamageCalculator/topics/rogue_5.ts
   - app/modules/Tool/DamageCalculator/topics/rogue_6.ts
   - app/modules/Tool/DamageCalculator/EnemySection/enemyUtils.ts
-  - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/Environment.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/GenericTopicSelector.tsx
@@ -57,7 +56,7 @@ sources:
 | `navigation` | `EnemySection/enemyUtils.ts` 的 `getNavOfZone`、`getDefaultLayerForZone`、`getDefaultLayerForStage` | 区域下拉、关卡归属、默认层数 |
 | `mechanics` | `TopicSpecSection/components/GenericTopicSelector.tsx` | 通用主题机制面板 |
 
-`topics/index.ts` 的 `TOPIC_CONFIGS` 登记全部主题。它是不带断言的 `Record<RogueTopic, TopicConfig>` 字面量，给 `RogueTopic` 加成员却不登记会编译失败。`getTopicConfig(topic)` 查不到时返回 `undefined`；主题下拉（`EnemySection/TopicSelector.tsx`）只列查得到配置的主题。
+`topics/index.ts` 的 `TOPIC_CONFIGS` 登记全部主题。它是不带断言的 `Record<RogueTopic, TopicConfig>` 字面量，给 `RogueTopic` 加成员却不登记会编译失败。`getTopicConfig(topic)` 查不到时返回 `undefined`；主题下拉（`EnemySection/Environment.tsx`）只列查得到配置的主题。
 
 ## 2. 难度：`difficulty` 与 `techTree`
 

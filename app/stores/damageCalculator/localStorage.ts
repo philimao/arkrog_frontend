@@ -54,6 +54,11 @@ export interface CalculatorLocalState {
   topic?: RogueTopic;
   /** 伤害结果看哪一版。以前没有这一项，没有的当成简洁版 */
   resultView?: ResultViewMode;
+  summaryTop?: boolean;
+  /** 最近选过的干员，新的在前。以前没有这一项 */
+  recent?: string[];
+  /** 每件藏品带上过几次，键是藏品 id。以前没有这一项 */
+  relicUse?: Record<string, { count: number; at: number }>;
   /** 干员状态 */
   charStates: Partial<
     Record<
@@ -102,5 +107,5 @@ export function createBaseState(): CalculatorLocalState {
 
 // v2：新增黑流树海的理想域。CalculatorLocalState 结构变更需 bump，
 // 版本不一致时 VersionLocalStorage 会清空存储——这是有意的取舍。
-// 干员状态里的 `level`、`attributeModifier`，最外层的 `resultView`、`scenario`、`charSpec`，`SavedDetails` 里的几项是后加的可选字段，旧存档仍然读得进来，所以没有升版本。
+// 干员状态里的 `level`、`attributeModifier`，最外层的 `resultView`、`scenario`、`charSpec`、`recent`、`relicUse`，`SavedDetails` 里的几项是后加的可选字段，旧存档仍然读得进来，所以没有升版本。
 export const calculatorStorage = new VersionLocalStorage<CalculatorLocalState>("calculator-local-state", 2);

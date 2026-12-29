@@ -1,15 +1,13 @@
 import { useGameDataStore } from "~/stores/gameDataStore";
 import React, { useEffect, useState } from "react";
 import Loading from "~/components/Loading";
-import OperatorDisplay from "~/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay";
-import RelicSelector from "~/modules/Tool/DamageCalculator/RelicSection/RelicSelector";
-import TopicSelector from "~/modules/Tool/DamageCalculator/EnemySection/TopicSelector";
-import OperatorSelector from "~/modules/Tool/DamageCalculator/OperatorSection/OperatorSelector";
+import RelicLibrary from "~/modules/Tool/DamageCalculator/RelicSection/RelicLibrary";
+import { Setup } from "./DamageCalculator/layout/Setup";
+import { useCompact } from "./DamageCalculator/layout/media";
+import { CalculatorLayout } from "~/modules/Tool/DamageCalculator/layout/CalculatorLayout";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import FooterPanel from "~/modules/Tool/DamageCalculator/RelicSection/FooterPanel";
 import { DamageResult } from "~/modules/Tool/DamageCalculator/OperatorSection/DamageResult";
-import { ScenarioOptions } from "~/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions";
-import EnemySelector from "~/modules/Tool/DamageCalculator/EnemySection/EnemySelector";
 import TopicSpecSelector from "./DamageCalculator/TopicSpecSection/TopicSpecSelector";
 import CalcCenter from "./DamageCalculator/calculator/CalcCenter";
 
@@ -37,24 +35,21 @@ export default function ToolIndexWrapper() {
 }
 
 function ToolIndex() {
-  const { activeCharName } = useDamageCalculatorStore();
-
+  const compact = useCompact();
   return (
-    <div className="min-h-screen">
+    <>
       <CalcCenter />
-      <OperatorSelector />
-      {activeCharName && (
-        <>
-          <OperatorDisplay />
-          <ScenarioOptions />
-          <DamageResult />
-        </>
-      )}
-      <TopicSelector />
-      <EnemySelector />
-      <DebugInfoWrapper />
-      <FooterPanel />
-      <RelicSelector />
+      <CalculatorLayout
+        setup={
+          <>
+            <Setup />
+            {!compact && <DebugInfoWrapper />}
+          </>
+        }
+        result={<DamageResult />}
+      />
+      {!compact && <FooterPanel />}
+      <RelicLibrary />
       <TopicSpecSelector />
       <svg width="0" height="0">
         <defs>
@@ -69,7 +64,7 @@ function ToolIndex() {
           </symbol>
         </defs>
       </svg>
-    </div>
+    </>
   );
 }
 

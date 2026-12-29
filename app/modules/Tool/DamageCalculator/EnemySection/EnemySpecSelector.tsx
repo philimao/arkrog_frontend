@@ -1,17 +1,24 @@
 import { styled } from "styled-components";
 import { SegmentedControl } from "~/components/ui/SegmentedControl";
+import { Stepper } from "~/components/ui/Stepper";
 import { Tag } from "~/components/ui/Tag";
+import type { DCalculatorState } from "~/stores/damageCalculator/calcTypes";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { cosHost } from "~/utils/tools";
-import ToolSelect from "../../components/ToolSelect";
+import { FieldSelect } from "../layout/parts";
 
-/** 贴着底边排，和头像的下沿对齐 */
+/** 在名字下面、属性上面，一行放得下几项就放几项 */
 const StyledSpecs = styled.div`
   min-width: 0;
+  padding: 8px 0;
   display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  /* 没有要选的就不占地方 */
+  &:empty {
+    display: none;
+  }
 `;
 
 /** 名字在左，按钮在右，放不下就换行 */
@@ -19,11 +26,9 @@ const StyledSpec = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  & > :first-child {
-    font-size: 0.875rem;
-    font-weight: 700;
-  }
+  gap: 4px 12px;
+  font-size: 13px;
+  color: var(--light-gray);
 `;
 
 export interface EnemySpec {
@@ -38,7 +43,7 @@ export interface EnemySpecConfig {
     /** 控件的标题，也是敌人面板的算式里标的来源。不存本地，不发给引擎 */
     label: string;
     /** 默认选第一项。减伤多少写在选项里 */
-    options: { label: string; key: number }[];
+    options: { label: string; key: number; count?: number }[];
     apply: (key: string) => EnemySpec["value"][number];
     img?: string;
   }[];
@@ -50,9 +55,20 @@ type SpecSelect = EnemySpecConfig["selects"][number];
 const ALWAYS_IN_MARK = ["trap_760_skztzs", "enemy_2073_skzrck"];
 
 /** 当前敌人的词条，和现在能选的几项。只剩一项的不用选，写成名字后面的标签 */
-function useSpecs(): { select: SpecSelect; index: number; options: SpecSelect["options"]; value: string }[] {
-  const { rogueInput, enemyData, enemyConfig, enemySpec } = useDamageCalculatorStore();
+export function currentSpecs({
+  rogueInput,
+  enemyData,
+  enemyConfig,
+  enemySpec,
+}: Pick<DCalculatorState, "rogueInput" | "enemyData" | "enemyConfig" | "enemySpec">): {
+  select: SpecSelect;
+  index: number;
+  options: SpecSelect["options"];
+  value: string;
+}[] {
   const { topic } = rogueInput;
+  // 还没选敌人（算的是木桩）
+  if (!enemyData || !enemyConfig || !enemySpec) return [];
   // 年代印痕从 N14 起才有
   const hasMark = topic === "rogue_4" && enemyData.name.m_value !== "木桩" && rogueInput[topic].difficulty >= 14;
 
@@ -66,11 +82,9 @@ function useSpecs(): { select: SpecSelect; index: number; options: SpecSelect["o
 
 /** 不用选的词条，跟在敌人名字后面 */
 export function FixedSpecTags() {
-  return useSpecs()
+  return currentSpecs(useDamageCalculatorStore())
     .filter(({ options }) => options.length === 1)
-    .map(({ select, options }) => (
-      <Tag key={select.label}>{select.options.length === 1 ? options[0].label : `${select.label} ${options[0].label}`}</Tag>
-    ));
+    .map(({ select, options }) => <Tag key={select.label}>{select.options.length === 1 ? options[0].label : `${select.label} ${options[0].label}`}</Tag>);
 }
 
 /** 选项不多、加起来一行放得下的并排摆开，其余的用下拉 */
@@ -80,33 +94,55 @@ const fitsOneLine = (options: SpecSelect["options"]) => options.length <= 6 && o
  * 敌人特殊词条：和站位、阶段、持有的源石锭有关的减伤和加成
  */
 export default function EnemySpecSelector() {
-  const updateEnemySpec = useDamageCalculatorStore((state) => state.updateEnemySpec);
+  const state = useDamageCalculatorStore();
   return (
     <StyledSpecs>
-      {useSpecs()
+      {currentSpecs(state)
         .filter(({ options }) => options.length > 1)
         .map(({ select, index, options, value }) => {
-          const pick = (key: string) => updateEnemySpec(index, select.apply(key));
+          const pick = (key: string) => state.updateEnemySpec(index, select.apply(key));
+          // 数量和写进配置的值不一定相同，例如攻击能量存的是减伤比例。
+          const counts = options.filter((option) => option.count !== undefined).sort((a, b) => a.count! - b.count!);
+          if (counts.length === options.length) {
+            const chosen = counts.find(({ key }) => String(key) === String(value)) ?? options[0];
+            const increment = counts[1].count! - counts[0].count!;
+            return (
+              <StyledSpec key={select.label}>
+                <span>{select.label}</span>
+                <Stepper
+                  label={select.label}
+                  min={counts[0].count!}
+                  max={counts[counts.length - 1].count!}
+                  value={chosen.count!}
+                  increment={increment}
+                  onChange={(next) => pick(String(counts.find(({ count }) => count === next)!.key))}
+                />
+                <span>{increment > 1 ? `每 ${increment} 锭一档` : chosen.label}</span>
+              </StyledSpec>
+            );
+          }
           return fitsOneLine(options) ? (
             <StyledSpec key={select.label}>
               <span>{select.label}</span>
               <SegmentedControl
                 label={select.label}
+                height={32}
                 options={options.map(({ label, key }) => ({ value: String(key), label }))}
                 value={value}
                 onChange={pick}
               />
             </StyledSpec>
           ) : (
-            <ToolSelect
-              key={select.label}
-              label={select.label}
-              array={options}
-              getKey={({ key }) => String(key)}
-              getValue={({ label }) => label}
-              selectedKeys={[value]}
-              onChange={(evt) => pick(evt.target.value)}
-            />
+            <div key={select.label} className="w-60 max-w-full">
+              <FieldSelect
+                label={select.label}
+                array={options}
+                getKey={({ key }) => String(key)}
+                getValue={({ label }) => label}
+                selectedKeys={[value]}
+                onChange={(evt) => pick(evt.target.value)}
+              />
+            </div>
           );
         })}
     </StyledSpecs>
@@ -114,11 +150,11 @@ export default function EnemySpecSelector() {
 }
 
 /** 拼一条词条。标题和算式里的来源是同一个名字，只写一处；`toBlackboard` 拿选项的值算出加成 */
-const spec = (
-  label: string,
-  options: SpecSelect["options"],
-  toBlackboard: (key: number) => { bbKey: string; value: number }[],
-): SpecSelect => ({ label, options, apply: (key) => ({ label, key, blackboard: toBlackboard(Number(key)) }) });
+const spec = (label: string, options: SpecSelect["options"], toBlackboard: (key: number) => { bbKey: string; value: number }[]): SpecSelect => ({
+  label,
+  options,
+  apply: (key) => ({ label, key, blackboard: toBlackboard(Number(key)) }),
+});
 
 /** 物法减伤。多数词条的选项值就是减伤的比例 */
 const resistance = (value: number) => [{ bbKey: "enemy_damage_resistance", value }];
@@ -184,17 +220,17 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
       spec(
         "源石锭",
         [
-          { label: "0", key: 0 },
-          { label: "3", key: 3 },
-          { label: "6", key: 6 },
-          { label: "9", key: 9 },
-          { label: "12", key: 12 },
-          { label: "15", key: 15 },
-          { label: "18", key: 18 },
-          { label: "21", key: 21 },
-          { label: "24", key: 24 },
-          { label: "27", key: 27 },
-          { label: "30 以上", key: 30 },
+          { label: "0", key: 0, count: 0 },
+          { label: "3", key: 3, count: 3 },
+          { label: "6", key: 6, count: 6 },
+          { label: "9", key: 9, count: 9 },
+          { label: "12", key: 12, count: 12 },
+          { label: "15", key: 15, count: 15 },
+          { label: "18", key: 18, count: 18 },
+          { label: "21", key: 21, count: 21 },
+          { label: "24", key: 24, count: 24 },
+          { label: "27", key: 27, count: 27 },
+          { label: "30 以上", key: 30, count: 30 },
         ],
         (count) => maxHpAndAtk(count * 0.05 + 1, count * 0.05 + 1),
       ),
@@ -219,9 +255,7 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
           ],
           resistance,
         ),
-        img:
-          cosHost +
-          "/images%2Frogue_4%2F%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF-%E5%87%8F%E4%BC%A4%E7%A4%BA%E6%84%8F%E5%9B%BE.png",
+        img: cosHost + "/images%2Frogue_4%2F%E7%89%B9%E9%9B%B7%E8%A5%BF%E6%96%AF-%E5%87%8F%E4%BC%A4%E7%A4%BA%E6%84%8F%E5%9B%BE.png",
       },
     ],
   },
@@ -237,10 +271,10 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
       spec(
         "攻击能量",
         [
-          { label: "3 颗 减伤 90%", key: 0.9 },
-          { label: "2 颗 减伤 60%", key: 0.6 },
-          { label: "1 颗 减伤 30%", key: 0.3 },
-          { label: "0 颗", key: 0 },
+          { label: "3 颗 减伤 90%", key: 0.9, count: 3 },
+          { label: "2 颗 减伤 60%", key: 0.6, count: 2 },
+          { label: "1 颗 减伤 30%", key: 0.3, count: 1 },
+          { label: "0 颗", key: 0, count: 0 },
         ],
         resistance,
       ),
@@ -268,12 +302,12 @@ export const EnemySpecConfigs: Record<string, EnemySpecConfig> = {
       spec(
         "尼卢火",
         [
-          { label: "0 个", key: 0 },
-          { label: "1 个 减伤 20%", key: 1 },
-          { label: "2 个 减伤 36%", key: 2 },
-          { label: "3 个 减伤 49%", key: 3 },
-          { label: "4 个 减伤 59%", key: 4 },
-          { label: "5 个 减伤 67%", key: 5 },
+          { label: "0 个", key: 0, count: 0 },
+          { label: "1 个 减伤 20%", key: 1, count: 1 },
+          { label: "2 个 减伤 36%", key: 2, count: 2 },
+          { label: "3 个 减伤 49%", key: 3, count: 3 },
+          { label: "4 个 减伤 59%", key: 4, count: 4 },
+          { label: "5 个 减伤 67%", key: 5, count: 5 },
         ],
         (count) => resistance(Math.round((Math.round((1 - Math.pow(0.8, count)) * 10000) / 10000) * 100) / 100),
       ),

@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - package.json
   - vite.config.ts
@@ -24,6 +24,9 @@ sources:
   - test/DamageCalculator/saved-operator.test.ts
   - test/DamageCalculator/operator-display.test.ts
   - test/DamageCalculator/relic-cards.test.ts
+  - test/DamageCalculator/relic-status.test.ts
+  - test/DamageCalculator/calculator-controls.test.ts
+  - test/DamageCalculator/scheme.test.ts
   - test/DamageCalculator/enemy-specs.test.ts
   - test/DamageCalculator/use-draft-text.test.ts
   - test/DamageCalculator/damage-result.test.ts
@@ -88,7 +91,7 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-28 `pnpm test` 的运行结果：47 个测试文件中 40 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 628 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-29 `pnpm test` 的运行结果：50 个测试文件中 43 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 660 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
@@ -104,10 +107,13 @@ sources:
 | `topic-mechanics.test.ts` | 通用主题机制面板：每条 buff 真的写进了乘区、数值、分组上限、按难度和主题清理、面板上只有原文和几个短的；子职业列表选择器 |
 | `relic-options.test.ts` | 藏品能不能选（国王套、被停掉效果的）、哪几样标「未计入」、勾选项、干员当前生命 |
 | `engine/triggered-relics.test.ts` | 要触发、要看处境的藏品逐种核对：勾上和不勾、填几层各加多少，面板上有没有，召唤物跟不跟着吃 |
-| `relic-cards.test.ts` | 藏品卡片、小图标和悬停提示、「干员当前生命」上写了什么字：只有名字、游戏自己的说明和控件上的字 |
+| `relic-cards.test.ts` | 藏品列表和集中模式、小图标和悬停提示、「干员当前生命」上写了什么字：只有名字、游戏自己的说明和控件上的字 |
+| `relic-status.test.ts` | 选中的藏品算没算进结果：停用、未计入、部分计入；适配层和后端说没有算的，每一件都标得出来 |
+| `calculator-controls.test.ts` | 资源清单识别、精简列表、窗口分界、摘要位置随重置保留、常用藏品排序、选干员、挑藏品、关卡难度、技能摘要、边填边生效 |
+| `scheme.test.ts` | 手机摘要的单目标、多目标、主指标切换与缺值，方案描述、对比、复制文字 |
 | `relic-assigned-buffs.test.ts` | 「给了当前这名干员」的 7 件：落在哪个乘区、对哪个职业生效；有本地解包（`DATA_PATH`）时与 `charBuffData` 对账 |
 | `relic-routing.test.ts` | 曾经「算得出但算错」或「该算而没算」的藏品，应当落在哪个乘区、对谁生效；两件探针看不出来但确实生效的藏品 |
-| `enemy-specs.test.ts` | 敌人词条：每个选项加多少、写的减伤和算的一致、用哪种控件；年代之刺、饮泣之刺跟着难度走 |
+| `enemy-specs.test.ts` | 敌人词条：每个选项加多少、写的减伤和算的一致、用哪种控件，步进后写入的值；年代之刺、饮泣之刺跟着难度走 |
 | `stage-rune.test.ts` | 关卡词条只改它该改的对象，先加后乘 |
 | `stage-level-file.test.ts` | 有替换文件的关卡取最后一项 |
 | `level-url.test.ts` | 关卡数据的地址带不带版本号，后端给不出版本号时退回去 |
@@ -120,7 +126,7 @@ sources:
 | `skill-status.test.ts` | 一个技能公式有没有实现、后端能不能算，下拉里哪些置灰、干员特殊配置什么时候显示 |
 | `operator-attributes.test.ts` | 干员区的面板表：四项用后端算的，还在算就占位，给不出来才用公式的；和后端差的数并进算式 |
 | `use-engine-panel.test.ts` | 上面那个占位的时限 |
-| `damage-result.test.ts` | 伤害结果这一块：简洁和详细各摆什么，还没有结果、给不出数、出错时摆什么说什么，公式的估算什么时候显示 |
+| `damage-result.test.ts` | 伤害结果这一块：简洁和详细各摆什么，旧数字禁止复制和锁定，还没有结果、给不出数、出错时摆什么说什么，公式的估算什么时候显示 |
 | `result-view.test.ts` | 后端的、公式的结果各换成哪几行、哪几块，数字怎么写 |
 | `result-notices.test.ts` | 「未计入」和「计算假设」：说的是哪一样，原因怎么缩短，重复的怎么并 |
 | `scenario-bar.test.ts` | 场景条照后端给的清单摆，什么时候整条不显示 |

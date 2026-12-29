@@ -45,6 +45,7 @@ export default memo(function GenericTopicSelector() {
               return (
                 <StyledGridItem
                   key={item.id}
+                  $text={[item.description, item.note, item.uncounted].join("")}
                   $selected={topicSpecItems.some((selected) => selected.id === item.id)}
                   $disabled={!available || !computed}
                   onClick={() => setTopicSpecItems((items) => toggleMechanic(items, group, item))}

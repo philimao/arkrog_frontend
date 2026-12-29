@@ -1,7 +1,7 @@
 import { getRogue6BossVariant, syncRogue6BossRelics, getRogue6BossRelic } from "../calcUtils/rogue6Ending";
 import type { DCalculatorState, RogueInput, SlicedCalcGameDataState } from "../calcTypes";
 import type { SliceCreator, SlicedCalcGameDataActions } from "../calcTypes";
-import { dummy, initialCalcGameDataState } from "../calcConstants";
+import { dummy, initialCalcGameDataState, initialEnemyState } from "../calcConstants";
 
 import { getStageList, handleUpdateStageId } from "../calcUtils/gameDataUtils";
 import { wrapRelicData } from "../calcUtils/relicUtils";
@@ -20,7 +20,7 @@ import {
 const INPUTS = [
   ...["activeCharName", "charData", "charInput", "charSpecConfigs", "charsModifier", "engineScenario"],
   ...["rogueInput", "renderStages", "stageId", "stageData", "levelData", "relicWrapperMap"],
-  ...["enemyData", "enemyBase", "enemySpec", "enemyConfig"],
+  ...["enemyData", "enemyBase", "enemySpec", "enemyConfig", "enemyIllust"],
   ...["topicSpecItems", "specItemEdits", ...ALL_SPEC_LISTS],
 ] as (keyof DCalculatorState)[];
 
@@ -37,6 +37,11 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
   const rebuildList = (list: SpecList, action: string) => (callback: (items: ITopicSpecItem[]) => ITopicSpecItem[]) => {
     built[list] = callback(get()[list]);
     set((state) => settleList(state, list), undefined, action);
+  };
+  /** 把用户摆的一切换回那时候的样子。正在等的关卡数据作废 */
+  const putBack = (before: DCalculatorState) => {
+    ++stageRequest;
+    set((state) => void Object.assign(state, Object.fromEntries(INPUTS.map((key) => [key, before[key]]))), undefined, "putBackInputs");
   };
   return ({
   ...initialCalcGameDataState,
@@ -99,8 +104,8 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         state.stageData = stageData;
         state.levelData = levelData as never;
         state.levels = levels;
-        state.enemyData = enemyData as never;
-        state.enemyBase = enemyBase;
+        // 换关先清掉上一名敌人的词条和插图，重新选中时再按新关卡填入。
+        Object.assign(state, initialEnemyState, { enemyData, enemyBase });
         // 选中的主题机制和改过的地方属于上一个主题，切换时清掉
         state.topicSpecItems = saved ? usableMechanics(rogueTopic, saved, input.difficulty) : [];
         state.specItemEdits = Object.fromEntries(Object.entries(saved?.edits ?? {}).map(([id, edit]) => [id, cleanEdit(edit)]));
@@ -161,14 +166,16 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         ),
       ]),
     );
-    // 上一个敌人的词条也清掉，没选敌人时它还会算进「敌方加成」
-    set((state) => void Object.assign(state, { relicWrapperMap, enemySpec: undefined, enemyConfig: undefined }), undefined, "resetInputs");
+    set((state) => void Object.assign(state, { relicWrapperMap }), undefined, "resetInputs");
     get().resetOperator();
     return () => {
-      ++stageRequest;
       if (saved) calculatorStorage.write(saved);
-      set((state) => void Object.assign(state, Object.fromEntries(INPUTS.map((key) => [key, before[key]]))), undefined, "undoReset");
+      putBack(before);
     };
+  },
+  captureInputs: () => {
+    const now = get();
+    return () => putBack(now);
   },
   setRogueDifficulty: (difficulty) => {
     return set(
@@ -226,8 +233,8 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         state.levelData = levelData as never;
         state.levels = levels;
         state.rogueInput[rogueKey].relics = relics;
-        state.enemyData = enemyData as never;
-        state.enemyBase = enemyBase;
+        // 换关先清掉上一名敌人的词条和插图，重新选中时再按新关卡填入。
+        Object.assign(state, initialEnemyState, { enemyData, enemyBase });
       },
       undefined,
       "setRogueZone",
@@ -278,8 +285,8 @@ export const createGameDataSlice: SliceCreator<SlicedCalcGameDataState & SlicedC
         state.rogueInput[rogueKey].relics = rogueKey === "rogue_6"
           ? syncRogue6BossRelics(stageId, state.rogueInput[rogueKey].relics)
           : [...new Set([...state.rogueInput[rogueKey].relics, ...addedRelics])];
-        state.enemyData = enemyData as never;
-        state.enemyBase = enemyBase;
+        // 换关先清掉上一名敌人的词条和插图，重新选中时再按新关卡填入。
+        Object.assign(state, initialEnemyState, { enemyData, enemyBase });
         state.rogueInput[rogueKey].layer = newLayer;
       },
       undefined,

@@ -37,11 +37,12 @@ const triggerConfigs: Record<RogueTopic, { text: string; background: string }> =
 };
 
 const StyledTopicSpecContainer = styled.div`
+  flex: none;
   display: flex;
   gap: 0.5rem;
 `;
 
-const StyledSpecTrigger = styled.div`
+const StyledSpecTrigger = styled.button`
   height: 4rem;
   display: flex;
   gap: 1rem;
@@ -54,8 +55,7 @@ const StyledSpecTrigger = styled.div`
 `;
 
 const StyledTopicSpecTriggerInfo = styled.div<{ $background: string }>`
-  background: #333333 ${({ $background }) => ($background ? `url("${cosHost + $background}")` : "none")} no-repeat center
-    center / contain;
+  background: #333333 ${({ $background }) => ($background ? `url("${cosHost + $background}")` : "none")} no-repeat center center / contain;
   aspect-ratio: 4/3;
   font-family: "NovecentoWide", sans-serif;
 `;
@@ -89,7 +89,7 @@ const StyledTopicSpecNodeWrapper = styled.div`
   gap: 0 0.5rem;
 `;
 
-export default memo(function TopicSpecTrigger() {
+export default memo(function TopicSpecTrigger({ compact = false }: { compact?: boolean }) {
   const {
     rogueInput,
     toggleShowTopicSpec,
@@ -126,9 +126,15 @@ export default memo(function TopicSpecTrigger() {
   const toggleActive = ({ id, userActive }: ITopicSpecItem) => editSpecItem(id, { userActive: !userActive });
 
   if (isGenericTopic || allowedRogueKeys.includes(rogueInput.topic)) {
+    if (compact)
+      return (
+        <button type="button" onClick={toggleShowTopicSpec}>
+          {triggerConfigs[rogueInput.topic].text} ›
+        </button>
+      );
     return (
       <StyledTopicSpecContainer>
-        <StyledSpecTrigger onClick={toggleShowTopicSpec}>
+        <StyledSpecTrigger type="button" onClick={toggleShowTopicSpec}>
           <StyledTopicSpecTriggerInfo $background={triggerConfigs[rogueInput.topic].background}>
             <StyledTopicSpecTriggerInfoInner>{triggerConfigs[rogueInput.topic].text}</StyledTopicSpecTriggerInfoInner>
           </StyledTopicSpecTriggerInfo>
@@ -138,52 +144,32 @@ export default memo(function TopicSpecTrigger() {
           {isGenericTopic && (
             <TopicSpecTriggerNode
               items={topicSpecItems}
-              onClick={({ id }) =>
-                setTopicSpecItems((items) => items.map((item) => (item.id === id ? { ...item, userActive: !item.userActive } : item)))
-              }
+              onClick={({ id }) => setTopicSpecItems((items) => items.map((item) => (item.id === id ? { ...item, userActive: !item.userActive } : item)))}
             />
           )}
           {/* 灵感 */}
           {rogueInput.topic === RogueTopic.ROGUE_4 && (
-            <TopicSpecTriggerNode
-              items={rogue4_inspiration_spec_items.filter((item) => item.id === rogueInput.rogue_4.inspiration)}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue4_inspiration_spec_items.filter((item) => item.id === rogueInput.rogue_4.inspiration)} onClick={toggleActive} />
           )}
           {/* 年代 */}
           {rogueInput.topic === RogueTopic.ROGUE_4 && (
-            <TopicSpecTriggerNode
-              items={rogue4_disaster_spec_items.filter((item) => item.id === rogueInput.rogue_4.disaster)}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue4_disaster_spec_items.filter((item) => item.id === rogueInput.rogue_4.disaster)} onClick={toggleActive} />
           )}
           {/* 岁时 */}
           {rogueInput.topic === RogueTopic.ROGUE_5 && (
-            <TopicSpecTriggerNode
-              items={rogue5_wrath_spec_items.filter((item) => rogueInput.rogue_5.wraths.includes(item.id))}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue5_wrath_spec_items.filter((item) => rogueInput.rogue_5.wraths.includes(item.id))} onClick={toggleActive} />
           )}
           {/* 理想域 */}
           {rogueInput.topic === RogueTopic.ROGUE_6 && (
-            <TopicSpecTriggerNode
-              items={rogue6_utopia_spec_items.filter((item) => rogueInput.rogue_6.utopias.includes(item.id))}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue6_utopia_spec_items.filter((item) => rogueInput.rogue_6.utopias.includes(item.id))} onClick={toggleActive} />
           )}
           {/* 零件 */}
           {rogueInput.topic === RogueTopic.ROGUE_6 && (
-            <TopicSpecTriggerNode
-              items={rogue6_scrap_spec_items.filter((item) => rogueInput.rogue_6.scraps.includes(item.id))}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue6_scrap_spec_items.filter((item) => rogueInput.rogue_6.scraps.includes(item.id))} onClick={toggleActive} />
           )}
           {/* 通宝 */}
           {rogueInput.topic === RogueTopic.ROGUE_5 && (
-            <TopicSpecTriggerNode
-              items={rogue5_copper_spec_items.filter((item) => rogueInput.rogue_5.coppers.includes(item.id))}
-              onClick={toggleActive}
-            />
+            <TopicSpecTriggerNode items={rogue5_copper_spec_items.filter((item) => rogueInput.rogue_5.coppers.includes(item.id))} onClick={toggleActive} />
           )}
         </StyledTopicSpecNodeWrapper>
       </StyledTopicSpecContainer>
@@ -193,13 +179,7 @@ export default memo(function TopicSpecTrigger() {
 });
 
 /** 主题加成 */
-export function TopicSpecTriggerNode({
-  items,
-  onClick,
-}: {
-  items: ITopicSpecItem[];
-  onClick: (item: ITopicSpecItem) => void;
-}) {
+export function TopicSpecTriggerNode({ items, onClick }: { items: ITopicSpecItem[]; onClick: (item: ITopicSpecItem) => void }) {
   return (
     <>
       {items.map((item) => (
@@ -214,13 +194,7 @@ export function TopicSpecTriggerNode({
             </div>
           }
         >
-          <StyledTopicSpecNode
-            onClick={() => onClick(item)}
-            $url={item.url}
-            $invert={item.invert}
-            $userActive={item.userActive}
-            $rows={item.rows}
-          >
+          <StyledTopicSpecNode onClick={() => onClick(item)} $url={item.url} $invert={item.invert} $userActive={item.userActive} $rows={item.rows}>
             {item.url === "#" && <div className="text-tiny font-bold text-center leading-tight">{item.name}</div>}
           </StyledTopicSpecNode>
         </Tooltip>

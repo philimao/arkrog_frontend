@@ -52,6 +52,8 @@ export default function CalcCenter() {
     engineCatalog,
     resultView,
     setResultView,
+    summaryTop,
+    setRestored,
     setEngineCatalog,
     setEngineState,
     restoreTopic,
@@ -369,10 +371,11 @@ export default function CalcCenter() {
     const localState = calculatorStorage.read() || createBaseState();
     const state = useDamageCalculatorStore.getState();
     writeOperator(localState, state);
+    localState.summaryTop = summaryTop;
     localState.resultView = resultView;
     if (writeTopic(localState, state, partial.current)) partial.current = undefined;
     calculatorStorage.write(localState);
-  }, [charInput, enemyBase, enemySpec, engineScenario, genericTopicSpecItems, relicWrapperMap, resultView, rogueInput, specItemEdits, stageId]);
+  }, [charInput, enemyBase, enemySpec, engineScenario, genericTopicSpecItems, relicWrapperMap, resultView, summaryTop, rogueInput, specItemEdits, stageId]);
 
   /** 每次进这个页面都从本地恢复。离开再回来也要：`initStore` 会把关卡、藏品重置 */
   useEffect(() => {
@@ -380,6 +383,7 @@ export default function CalcCenter() {
     async function restore() {
       // 要在开始保存之前读，不然会被默认的盖掉
       const localState = calculatorStorage.read();
+      useDamageCalculatorStore.getState().setSummaryTop(localState?.summaryTop === true);
       if (localState?.resultView === "detail") setResultView("detail");
       const topic = localState?.topic;
       const complete = !topic || !getTopicConfig(topic) || (await restoreTopic(topic, localState.rougeTopic[topic]));
@@ -391,10 +395,12 @@ export default function CalcCenter() {
       if (charName && charName !== current && charList.some((charData) => charData?.name === charName))
         setActiveCharName(charName, skill_table, uniequip_table, localState);
       restored.current = true;
+      setRestored(true);
     }
     restore();
     return () => {
       left = true;
+      setRestored(false);
     };
     // 只在进页面时做一次
   }, []);

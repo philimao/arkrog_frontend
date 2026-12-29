@@ -1,104 +1,82 @@
-import React from "react";
-import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { Input, type InputProps } from "@heroui/react";
 import { styled } from "styled-components";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
+import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import { Field, StyledLink, TextInput } from "../layout/parts";
 import { MANUAL_LIMITS, manualRangeText, parseCharModifier, type ManualLimit } from "../manual-input";
+import { useLiveText } from "../use-live-text";
 
-function MyInput({
-  value,
-  setValue,
-  label,
-  onBlur,
-  ...props
-}: {
-  value: string;
-  setValue: (value: string) => void;
-  label: string | React.ReactNode;
-  onBlur: () => void;
-} & InputProps) {
-  return (
-    <Input
-      value={value}
-      onChange={(evt) => setValue(evt.target.value)}
-      label={label}
-      radius="none"
-      classNames={{
-        base: "data-[focus-visible=true]:!outline-none",
-        inputWrapper: "bg-black-gray h-14 w-[12rem] group-data-[focus-visible=true]:!ring-0",
-        label: "text-light-gray text-[0.8rem] w-full",
-        input: "font-bold",
-      }}
-      onKeyDown={(evt) => {
-        if (evt.key === "Enter") {
-          onBlur();
-        }
-      }}
-      onBlur={onBlur}
-      {...props}
-    />
-  );
-}
-
-const StyledOperatorModifier = styled.div`
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 1rem;
-  gap: 0.5rem;
-  background: rgba(24, 24, 24, 0.7);
+const StyledModifier = styled.div`
+  margin-top: 10px;
+  & > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  & > div {
+    margin-top: 2px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px 12px;
+  }
 `;
 
 type Modifier = CharInput["attributeModifier"];
 
-const FIELDS: { key: keyof Modifier; label: string; limit: ManualLimit; unit?: string }[] = [
-  { key: "atkOutPercent", label: "攻击力变化百分比（局外藏品）", limit: MANUAL_LIMITS.atkPercent, unit: "%" },
-  { key: "atkInPercent", label: "攻击力变化百分比（局内血怒）", limit: MANUAL_LIMITS.atkPercent, unit: "%" },
-  { key: "atkFinal", label: "攻击力变化最终值（局内鼓舞）", limit: MANUAL_LIMITS.atkFinal },
-  { key: "atkSpd", label: "攻击速度变化值", limit: MANUAL_LIMITS.attackSpeed },
+const FIELDS: { key: keyof Modifier; label: string; limit: ManualLimit }[] = [
+  { key: "atkOutPercent", label: "局外攻击力 +%", limit: MANUAL_LIMITS.atkPercent },
+  { key: "atkInPercent", label: "局内攻击力（血怒）+%", limit: MANUAL_LIMITS.atkPercent },
+  { key: "atkFinal", label: "固定攻击力（鼓舞）", limit: MANUAL_LIMITS.atkFinal },
+  { key: "atkSpd", label: "攻击速度", limit: MANUAL_LIMITS.attackSpeed },
 ];
+const ZERO: Modifier = { atkOutPercent: 0, atkInPercent: 0, atkFinal: 0, atkSpd: 0 };
 
-/** 四个框显示的是 store 里当前干员的值，也就是实际参与计算的值。只有正在输入、还没提交的字留在组件里 */
+function ModifierInput({ label, limit, value, onCommit }: { label: string; limit: ManualLimit; value: number; onCommit: (text: string) => void }) {
+  const { text, setText, flush, leave } = useLiveText(value, onCommit);
+  return (
+    <Field label={label}>
+      <TextInput
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        aria-label={label}
+        title={manualRangeText(limit)}
+        value={text}
+        onChange={(evt) => setText(evt.target.value)}
+        onBlur={leave}
+        onKeyDown={(evt) => evt.key === "Enter" && flush()}
+      />
+    </Field>
+  );
+}
+
+/** 手填的加成。框里是 store 里当前干员的值，也就是实际参与计算的值 */
 export default function OperatorModifier() {
   const setCharsModifier = useDamageCalculatorStore((state) => state.setCharsModifier);
-  const activeCharName = useDamageCalculatorStore((state) => state.activeCharName);
-  const modifier = useDamageCalculatorStore((state) => state.charInput?.attributeModifier);
-  /** 记着是给谁填的：换了干员就作废 */
-  const [draft, setDraft] = React.useState<{ charName: string; text: Partial<Record<keyof Modifier, string>> }>({
-    charName: "",
-    text: {},
-  });
-  const typed = draft.charName === activeCharName ? draft.text : {};
-  const textOf = (key: keyof Modifier) => typed[key] ?? String(modifier?.[key] ?? 0);
+  const charName = useDamageCalculatorStore((state) => state.activeCharName);
+  const modifier = useDamageCalculatorStore((state) => state.charInput?.attributeModifier) ?? ZERO;
 
-  const handleBlur = () => {
-    if (Object.keys(typed).length === 0) return;
-    // 超出范围的会夹住。草稿清掉之后框里显示的就是夹过的数，让人看见实际按多少算
-    setCharsModifier(
-      activeCharName,
-      parseCharModifier({
-        atkOutPercent: textOf("atkOutPercent"),
-        atkInPercent: textOf("atkInPercent"),
-        atkFinal: textOf("atkFinal"),
-        atkSpd: textOf("atkSpd"),
-      }),
-    );
-    setDraft({ charName: "", text: {} });
+  /** 只换这一项，别的照 store 里现在的。超出范围的夹住 */
+  const commit = (key: keyof Modifier, text: string) => {
+    const now = useDamageCalculatorStore.getState().charInput?.attributeModifier ?? ZERO;
+    const texts = Object.fromEntries(FIELDS.map((field) => [field.key, field.key === key ? text : String(now[field.key] ?? 0)]));
+    setCharsModifier(charName, parseCharModifier(texts as Record<keyof Modifier, string>));
   };
-
   return (
-    <StyledOperatorModifier>
-      {FIELDS.map(({ key, label, limit, unit }) => (
-        <MyInput
-          key={key}
-          value={textOf(key)}
-          setValue={(value) => setDraft({ charName: activeCharName, text: { ...typed, [key]: value } })}
-          label={label}
-          title={manualRangeText(limit)}
-          onBlur={handleBlur}
-          endContent={unit && <span>{unit}</span>}
-        />
-      ))}
-    </StyledOperatorModifier>
+    <StyledModifier>
+      <header>
+        手动加成
+        <StyledLink type="button" disabled={!Object.values(modifier).some(Boolean)} onClick={() => setCharsModifier(charName, ZERO)}>
+          恢复默认
+        </StyledLink>
+      </header>
+      <div>
+        {/* 换了干员，正在输入的字作废 */}
+        {FIELDS.map(({ key, label, limit }) => (
+          <ModifierInput key={`${charName}-${key}`} label={label} limit={limit} value={modifier[key] ?? 0} onCommit={(text) => commit(key, text)} />
+        ))}
+      </div>
+    </StyledModifier>
   );
 }

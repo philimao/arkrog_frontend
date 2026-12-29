@@ -2,9 +2,10 @@
  * 表达式展示组件
  */
 import React, { useState } from "react";
-import { Chip, PopoverContent, PopoverTrigger, Popover, Tooltip } from "@heroui/react";
+import { Chip, Tooltip } from "@heroui/react";
 import { ExpressionGroupNode, NumericLiteralNode, BaseNode } from "../DamageCalculator/calculator/ast";
 import { mergeClassNameSafe } from "~/utils/tools";
+import SourceTip from "./SourceTip";
 
 interface ExpressionDisplayProps {
   mode: "out_game" | "in_game" | "skill";
@@ -12,6 +13,8 @@ interface ExpressionDisplayProps {
   className?: string;
   /** 显示这个数，不显示算式的结果；点开仍然是算式 */
   value?: string;
+  /** 只要数字，不要格子的底色和字号 */
+  plain?: boolean;
 }
 
 interface ExpressionItemProps {
@@ -121,26 +124,16 @@ const ExpressionStructure: React.FC<ExpressionStructureProps> = ({ node, default
 export const EXPRESSION_CLASS = "bg-black-gray px-3 leading-8 h-8 font-bold text-xl";
 
 // 表达式显示组件
-export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expression, className = "", value }) => {
+export const ExpressionDisplay: React.FC<ExpressionDisplayProps> = ({ mode, expression, className = "", value, plain }) => {
   if (!expression) {
     return null;
   }
 
   return (
-    <div className={mergeClassNameSafe(EXPRESSION_CLASS, className)}>
-      <Popover placement="top">
-        <PopoverTrigger>
-          <span className="cursor-pointer">
-            {value ??
-              (mode === "out_game" ? Math.round(expression.calculate()) : Math.round(expression.calculate() * 100) / 100)}
-          </span>
-        </PopoverTrigger>
-        <PopoverContent>
-          <div className="px-1 py-2">
-            <ExpressionStructure node={expression} defaultExpanded={true} />
-          </div>
-        </PopoverContent>
-      </Popover>
+    <div className={plain ? className : mergeClassNameSafe(EXPRESSION_CLASS, className)}>
+      <SourceTip content={() => <ExpressionStructure node={expression} defaultExpanded={true} />}>
+        {value ?? (mode === "out_game" ? Math.round(expression.calculate()) : Math.round(expression.calculate() * 100) / 100)}
+      </SourceTip>
     </div>
   );
 };

@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - app/types/gameData.ts
   - app/stores/damageCalculator/calcTypes.ts
@@ -15,16 +15,17 @@ sources:
   - app/stores/damageCalculator/calcUtils/specItems.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
   - app/modules/Tool/DamageCalculator/topics/types.ts
-  - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/Environment.tsx
   - app/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/utils.ts
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicLibrary.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorConfig.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/enemy-list.ts
+  - app/modules/Tool/DamageCalculator/RelicSection/relic-filter.ts
   - test/DamageCalculator/topic-mechanics.test.ts
   - test/DamageCalculator/topic-difficulty.test.ts
 ---
@@ -126,9 +127,9 @@ sources:
 | `slices/enemySlice.ts` 的 `setEnemyData` | rogue_4 给所有敌人追加年代印痕 | 整个主题共用的敌人状态 |
 | `calcUtils/gameDataUtils.ts` 的 `getStageList` | 无效关卡、rogue_6 的 DLC 关卡折叠、行商关排序 | 有占位关、重复关或版本替换关 |
 | `calcUtils/gameDataUtils.ts` 的 `handleUpdateStageId` | rogue_4 带船关自动带上阿纳萨 | 关卡固定携带某件藏品 |
-| `EnemySection/StageSelector.tsx` 的 `ignoreEnemyNames` / `ignoreEnemyIds` | 年代印痕、受符 | 敌人列表里有不能打的占位单位 |
-| `OperatorSection/OperatorDisplay.tsx` 与 `CharInput` | rogue_5 的伺烛客、化境地块 | 有干员级开关；存档的 `charStates` 类型与保存 effect 也要加字段 |
-| `RelicSection/RelicSelector.tsx` 的 `filterTagsMemo`、`filterFuncMap` | rogue_4「美愿」、rogue_5「化境」「伺烛」 | 想要主题专属的藏品筛选标签 |
+| `EnemySection/enemy-list.ts` 的 `ignoreEnemyNames` / `ignoreEnemyIds` | 年代印痕、受符 | 敌人列表里有不能打的占位单位 |
+| `OperatorSection/ThemeSwitches.tsx` 与 `CharInput` | rogue_5 的伺烛客、化境地块 | 有干员级开关；存档的 `charStates` 类型与保存 effect 也要加字段 |
+| `RelicSection/relic-filter.ts` 的 `TOPIC_TAGS`、`MATCHERS` | rogue_4「美愿」、rogue_5「化境」「伺烛」 | 想要主题专属的藏品筛选标签 |
 | `utils.ts` 的各组 `*_layer_sync` | 伺烛客系列 | 同系列藏品的层数要联动 |
 
 这些位置都登记在[版本敏感硬编码清单](version-sensitive-hardcode.md)的维护范围内，新增后同步登记。

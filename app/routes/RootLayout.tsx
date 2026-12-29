@@ -1,5 +1,7 @@
 import MyNavbar from "~/modules/TopNav/TopNavbar";
-import { Outlet } from "react-router";
+import PhoneNavbar from "~/modules/Tool/DamageCalculator/layout/PhoneNavbar";
+import { usePhone } from "~/modules/Tool/DamageCalculator/layout/media";
+import { Outlet, useMatch } from "react-router";
 import PageNavbar from "~/modules/PageNav/PageNavbar";
 import { ToastContainer } from "react-toastify";
 import React, { useEffect, useState } from "react";
@@ -42,7 +44,9 @@ export default function RootLayout() {
   // 赛事数据
   const { initTournamentData } = useTournamentDataStore();
   // 桌面端
-  const desktop = window.matchMedia("(min-width: 640px)").matches;
+  const phone = usePhone();
+  const calculatorPhone = !!useMatch("/tool") && phone;
+  const desktop = !calculatorPhone && typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
   const [loading, setLoading] = useState(true);
 
   // 根据首屏路由加载数据，避免多层同步加载数据，在切换路由时，再次检查是否已经加载
@@ -78,12 +82,11 @@ export default function RootLayout() {
           <Loading />
         ) : (
           <>
-            <MyNavbar />
-            <PageNavbar />
+            {calculatorPhone ? <PhoneNavbar /> : <><MyNavbar /><PageNavbar /></>}
             <Outlet />
             <Footer />
             <GlobalModals />
-            <ScrollToTop />
+            {!calculatorPhone && <ScrollToTop />}
             <UploadCenter />
           </>
         )}

@@ -54,14 +54,13 @@ sources:
   - app/modules/Tool/BlackFlowMap/index.tsx
   - app/modules/Tool/BlackFlowMap/mapCanvas.tsx
   - app/modules/Tool/DamageCalculator/EnemySection/EnemyAttributes.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyDisplay.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyMiniPreview.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/EnemyCard.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/Environment.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/DamageResult.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorConfig.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorModifier.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorSelector.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorPicker.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
@@ -69,8 +68,8 @@ sources:
   - app/modules/Tool/DamageCalculator/RelicSection/FooterPanel.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicItem.tsx
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicLibrary.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicCard.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
@@ -115,6 +114,8 @@ sources:
 ---
 
 # 组件库抽取计划
+
+> 2026-12-29：伤害计算器换了新界面，下面清点里提到的 `OperatorDisplay`、`OperatorSelector`、`StageSelector`、`EnemyDisplay`、`EnemyMiniPreview`、`RelicSelector`、`RelicsContainer` 都已经没有了，数目还是当时的。计算器现在的样子见 [DESIGN.md](../DESIGN.md) 的「伤害计算器」。
 
 这是规划，代码还没动。颜色、字号、尺寸、文案以 [DESIGN.md](../DESIGN.md) 为准，组件名也照它；这一份只说现在有哪些写法、重复多少、抽成什么、先后怎么排。
 

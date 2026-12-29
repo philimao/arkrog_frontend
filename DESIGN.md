@@ -2,8 +2,12 @@
 version: alpha
 name: 影语集
 description: 明日方舟集成战略工具站的界面规范：深灰底、直角、一种强调色，用标签、数字和状态说话，少写句子。
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
+  - app/modules/Tool/DamageCalculator/layout/Setup.tsx
+  - app/modules/Tool/DamageCalculator/layout/PhoneNavbar.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicPage.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/relic-use.ts
   - app/styles/variable.css
   - app/styles/app.css
   - app/routes/RootLayout.tsx
@@ -13,25 +17,32 @@ sources:
   - app/components/ui/Collapse.tsx
   - app/components/ui/HelpTip.tsx
   - app/components/ui/SegmentedControl.tsx
+  - app/components/ui/Stepper.tsx
   - app/components/ui/Tag.tsx
   - app/components/ui/focus-ring.ts
   - app/modules/Tool/components/Shared.tsx
+  - app/modules/Tool/components/SourceTip.tsx
   - app/modules/Tool/components/ToolButton.tsx
   - app/modules/Tool/components/ToolInput.tsx
   - app/modules/Tool/components/ToolSelect.tsx
   - app/modules/Tool/Autochess/components/BondTable.tsx
   - app/modules/Tool/BlackFlowMap/index.tsx
   - app/modules/Tool/DamageCalculator/utils.ts
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx
+  - app/modules/Tool/DamageCalculator/layout/CalculatorLayout.tsx
+  - app/modules/Tool/DamageCalculator/layout/media.ts
+  - app/modules/Tool/DamageCalculator/layout/parts.tsx
+  - app/modules/Tool/DamageCalculator/use-live-text.ts
+  - app/modules/Tool/DamageCalculator/OperatorSection/DamageResult.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorPicker.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/FooterPanel.tsx
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicCard.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicLibrary.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/ResetButton.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/Shared.tsx
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/TopNav/LoginModal.tsx
   - app/utils/date.ts
   - docs/glossary.md
@@ -343,18 +354,18 @@ components:
 - 页面背景是 `app/routes/RootLayout.tsx` 里的两张网格图，新页面不另外铺底色。
 - 不用 HeroUI 的 `default-*`、`danger`，不用 Tailwind 自带的 `gray-*`、`red-*`。
 
-**伤害类型**用一个小方块加一个字表示，数字紧跟在右边。
+**伤害类型**用一个色块加名字表示，数字紧跟在右边。
 
-| 类型 | 方块里的字 | 底色 |
-| --- | --- | --- |
-| 物理 | 物 | `ak-red` |
-| 法术 | 法 | `ak-purple` |
-| 真实 | 真 | `damage-true` |
-| 元素 | 元 | `damage-element` |
+| 类型 | 色块 |
+| --- | --- |
+| 物理 | `ak-red` |
+| 法术 | `ak-purple` |
+| 真实 | `damage-true` |
+| 元素 | `damage-element` |
 
-- 方块 1rem 见方、直角，字是 0.75rem 的黑色粗体。不能只靠颜色分辨，也不另外摆图例。
-- 几种类型各占多少，用一条色带表示：按占比分段、段间不留缝，顺序固定是物、法、真、元。主数下面的色带高 0.5rem，其余 0.25rem。
-- 实现：`app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx` 的 `DamageMark`（方块）、`DamageMarks`（一排方块加数字）、`DamageBar`（色带）。
+- 色块直角，主数下面的 10px，明细里的 6px。名字一定要写，不能只靠颜色分辨。
+- 几种类型各占多少，用一条色带表示：按占比分段、段间不留缝，顺序固定是物、法、真、元。主数下面的色带高 6px，其余 4px。
+- 实现：`app/modules/Tool/DamageCalculator/OperatorSection/result-parts.tsx` 的 `DamageType`（色块加名字）、`DamageBar`（色带）。
 
 ## Typography
 
@@ -443,7 +454,7 @@ components:
 | 规则 | 不要这样 | 这样 |
 | --- | --- | --- |
 | 能用标签、数字、颜色、位置、状态说清的，不写句子 | 头像格子上面写「点击选择敌人」 | 标题「敌人」，选中的描蓝边 |
-| 一个控件只有一个短标签，说清它是什么；不写怎么用、影响什么、不影响什么 | 「场景」后面写「只影响下面的伤害结果，不改局内面板」 | 「场景」 |
+| 一个控件只有一个短标签，说清它是什么；不写怎么用、影响什么、不影响什么 | 「输出条件」后面写「只影响伤害结果，不改局内面板」 | 「输出条件」 |
 | 标签写成名词，不带「选择」「是否」 | 「选择精英化阶段」「是否为伺烛客」 | 「精英化」「伺烛客」 |
 | 用不上的、没做好的控件不显示 | 「按干员」点了没反应，提示「开发中，敬请期待」 | 做好之前不放 |
 | 非解释不可的放标签旁的 `HelpTip`，一句话；正文里不放说明段落 | 上传框旁边用九十个字讲截图的要求 | 「整张地图界面的截图」加「示例」，其余进 `HelpTip` |
@@ -472,7 +483,7 @@ components:
 | 敌人 | 敌方（「敌方情报」除外） |
 | 生命上限、防御力、部署费用、再部署时间 | 最大生命值、防御、费用、再部署 |
 | 思维负荷 | 思绪负荷 |
-| 未计入（选了也不改变结果） | 暂未生效、没有算进结果 |
+| 未计入（整件没有算）；部分计入（只算了一部分）；已停用（自己关掉的） | 暂未生效、没有算进结果 |
 
 - 上面没写到的，属性名以 `app/modules/Tool/DamageCalculator/utils.ts` 的 `allowedBlackboardKeyMap` 为准，其余以 `docs/glossary.md` 为准。游戏里的原文照抄，不改词。
 - 伤害结果叫 DPS 和总伤。无藏的记录有「攻略者」和「提交人」两种人，作战类型分普通、紧急、带船。
@@ -507,26 +518,33 @@ components:
 ### SegmentedControl 分段按钮
 
 - 用在：2～6 个互斥的短选项，比如「是、否」「1～6」。选项更多或更长用 `Select`；能同时选几个的不用它，用隔开 0.5rem 的选择按钮。
-- 样子：标签在左边，`label-strong`、白色。各格连在一起，每格高 2.5rem（手机 2.75rem）、最窄 2.75rem，`black-gray` 底、`light-gray` 字；选中整块 `primary` 底黑字。选项是数字的用 `numeral-sm`。
+- 样子：标签在左边，`label-strong`、白色。各格连在一起，每格高 2.5rem（手机 2.75rem）、最窄 2.75rem，`black-gray` 底、`light-gray` 字；选中整块 `primary` 底黑字。选项是数字的用 `numeral-sm`。「紧急」选中时是 `ak-red` 底白字（选项写 `danger`）。
 - 实现：`app/components/ui/SegmentedControl.tsx` 的 `SegmentedControl`，它不带标签；带标签、一排几个的，照 `app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx`。
+
+### Stepper 加减按钮
+
+- 用在：档位多的连续整数，比如 0～10 层。6 档以内用 `SegmentedControl`。
+- 样子：「− 数 / 上限 +」连成一条，高 30px，中间 `black-gray` 底，两头 `#393939` 底。到头的那一边置灰。没有上限的不写「/ 上限」。
+- 中间的数能直接填：填的是整数就马上生效，超出的夹回边界；清空时还按原来的算，离开时换回来。
+- 实现：`app/components/ui/Stepper.tsx` 的 `Stepper`。
 
 ### Panel 底板
 
 - 用在：把一组控件或数字收在一起。
 - 样子：`black-gray-70` 底，内边距 1rem（手机上可以收到 0.5rem），没有描边、圆角和阴影。里面的格子用 `black-gray`，隔 0.5rem。底板里不再套底板。
-- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx` 的外层。
+- 实现：还没有单独的组件。
 
 ### StatCell 数值格
 
 - 用在：成排的属性，一个名字配一个数。
 - 样子：高 2.75rem，`black-gray` 底，左右内边距 0.5rem。左边名字 `label-strong`，右边数字 `numeral-sm` 靠右。生命上限的数用 `primary`，攻击力的数用 `ak-red`，其余白色。
-- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx` 里的格子。
+- 实现：还没有单独的组件。计算器的矮一些，见「伤害计算器」。
 
 ### Stat 大数
 
 - 用在：一块里最要紧的结果。
 - 样子：上面一行名字，`label`、`light-gray`；下面是数字。主数只有一个，`numeral-hero`、`primary`；其余 `numeral-lg`、白色。伤害数下面跟色带。数字不换行、不截断，放不下就降一档字号。
-- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx` 的 `ResultSimple`。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/ResultSimple.tsx` 的 `StyledNumber`：按所在的框宽算字号。
 
 ### Tag 状态标签
 
@@ -555,8 +573,8 @@ components:
 ### NumberField 数字框
 
 - 用在：填一个数。
-- 样子：同 `TextField`，值加粗，单位或上限放在右边：`%`、`/ 90`。按回车或离开时才生效，超出范围的夹回边界，填的不是数字就恢复原来的值。
-- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx` 里的等级框。
+- 样子：同 `TextField`，值加粗，单位或上限放在右边：`%`、`/ 90`。按回车或离开时才生效，超出范围的夹回边界，填的不是数字就恢复原来的值。计算器里的边填边生效，见「伤害计算器」。
+- 实现：还没有单独的组件。
 
 ### Button 按钮
 
@@ -582,7 +600,7 @@ components:
 
 - 用在：东西多、要边看边选，比如选藏品。
 - 样子：铺满窗口，只露出底栏；半透明灰底，背后虚化；「返回」贴在右上角。选了立刻生效，不设「确定」。
-- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx` 的 `RelicSelector`。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx` 的 `TopicSpecSelector`。藏品库另有样子，见「伤害计算器」。
 
 ### Collapse 折叠条
 
@@ -594,7 +612,7 @@ components:
 
 - 用在：几行几列对着看的数据。
 - 样子：表头 `black-gray` 底、`caption`、`light-mid-gray`；表身 `black-gray-70` 底、`label`，放在底板里时用 `black-gray`。行间 1px `mid-gray` 线，单元格内边距 0.75rem，靠左对齐，数字用 `numeral-sm`。合计行 `dark-gray` 底，要突出的行 `bg-ak-blue/10`。高过一屏时表头固定，宽过一屏时第一列固定。
-- 实现：还没有单独的组件，照 `app/modules/Tool/Autochess/components/BondTable.tsx` 的 `BondTable`；放在底板里、有合计行的，照 `app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx`。
+- 实现：还没有单独的组件，照 `app/modules/Tool/Autochess/components/BondTable.tsx` 的 `BondTable`。
 
 ### EmptyState 空状态
 
@@ -605,7 +623,60 @@ components:
 ### Loading 加载
 
 - 整页：过了 1 秒还没好才显示，3rem 的 `primary` 圆圈，下面一行「数据加载中…」。实现：`app/components/Loading.tsx` 的 `Loading`。
-- 一块：旧的数留着变淡，标题后面放 `Tag`「计算中」，不显示圆圈。
+- 一块：旧的数留着变淡，标题后面放 `Tag`「计算中」，不显示圆圈。计算器的结果换成「—」，见「伤害计算器」。
+
+### SourceTip 数字的来源
+
+- 用在：算出来的数，想看是怎么加出来的。只给说得出来源的数。
+- 样子：数字下面一条短虚线。悬停、键盘聚焦都能打开，手机上点一下打开、再点收起。同时只开一个。
+- 实现：`app/modules/Tool/components/SourceTip.tsx` 的 `SourceTip`；算式用 `ExpressionDisplay`。
+
+## 伤害计算器
+
+伤害计算器（`/tool`）照自己的界面稿做，和上面的通用规则有这些出入。只在计算器里这样，别的页面不跟。没写到的仍照上面的。
+
+**布局**
+
+- 两栏：左边配置，右边结果。宽 881px 以上并且高 501px 以上，或者宽 1101px 以上时才分栏，写在 `layout/media.ts`。电脑内容最宽 1248px，不用 `container` 的宽度。
+- 右栏和左栏顶边对齐，滚下去以后停在离窗口上沿 14px 的地方，超出的在它自己里面滚，标题和基准那一行留在上面。站点的导航跟着页面滚走。
+- 不套底板：左栏直接放在页面背景上，只有属性条、敌人、说明有底色。右栏整块 `#202020`。
+
+**手机与平板**
+
+- 宽度小于 768px 的计算器用 54px 单行顶栏，菜单原位展开站点导航与搜索。干员、敌人、藏品三个标签右边留出重置，藏品数包含停用的。手机和平板都不用电脑底栏。
+- 768～880px，或宽 768～1100px 且高不超过 500px，沿用站点导航，左侧三个配置标签，右侧结果栏单独滚动。
+- 干员列表在配置下方，每行五人，职业筛选展开两行。精简时按当前、最近使用、列表顺序选六人，下面保留技能卡。搜索时展示所有匹配项。敌人列表在属性下方，每行四个，缺少头像时保留名字和位置。生命值等数字优先放在一行，空间不足时改为两列，木桩编辑四行两列。数字框唤起数字键盘，聚焦时给输入让位。
+- 手机摘要默认贴底，也可以放到标签上方。并排显示主数、多目标时的主目标 DPS、技能期总伤。点数字可以换主指标，详情、基准和试选一起换，缺值不比较。锁定后在下方显示基准和操作。详情左上返回配置、右上复制结果，可切简洁和详细。
+- 藏品页的常用按个人记录排列，无记录时留空。已选卡片点图标停用或恢复，移除单独放在右下方。主题机制和加成明细并排，机制页短名图标三列、有说明或控件两列、长说明一列。
+- 藏品库和主题机制占满窗口，高度用 `dvh`，底边留出安全区。分类和已选图标各在自己的一行内横向滚动。
+
+**尺寸和字号**
+
+- 一律写 px，不跟着根字号变。
+- 区块标题 22px 粗，下面没有蓝线；名字 16px；下拉和输入框高 37px，字 14px、15px；控件的名字 13px；说明和数值的名字 12px；对比里的表头 11px，手机辅助文字可用 10～11px。
+- 下拉、输入框、标题、文字按钮用 `layout/parts.tsx` 的 `FieldSelect`、`TextInput`、`StyledHeading`、`StyledLink`。
+- 数字的字体只在 `CalculatorLayout` 的 `--calc-numeral` 写一处，用 `layout/parts.tsx` 的 `numeral` 取。
+- 主数最大 66px，放不下就缩小。
+
+**颜色**
+
+- 真实伤害用 `#FFBB3D`，在 `CalculatorLayout` 里盖掉 `damage-true`。
+- 变多 `#59E6AC`，变少 `#FF8387`；换了场景、部分计入这类要留意的用橙色（`#FFC881`、`#FFB855`）；未计入、已停用用灰色。都要有字，不只靠颜色。
+
+**生效和计算**
+
+- 数字框边填边生效：停 0.4 秒、按回车、离开时交上去。清空了、只填了负号的不算，还按上一次的数，离开时换回来（`use-live-text.ts`）。
+- 重新计算时先留着上一次的数；约半秒还没好，要更新的数都换成「—」，名字和摆法不动，只在主数的名字后面写一处「计算中」。真的是 0 就写 0。旧数字还在时禁用锁定、替换和复制。
+- 没有算出来的写「计算失败 · 重试」；算不了的标「暂未支持」，原因放问号里，这时不能锁定、复制。只有公式的标黄色「公式估算」。发现新版后一直保留刷新入口，旧页面能算时继续用，不能算时明确提示先刷新。
+- 换掉、恢复、还原、重置都不先确认，做完给「撤销」。
+
+- 敌人连续数量用加减按钮，每次按一档调整。长于两行的紧急条件默认收起，原位展开。横屏较矮时缩减结果栏留白。
+
+**藏品库**
+
+- 电脑从底栏打开，铺满底栏以上的窗口，`#343434` 不透明底。上面一行写着试选前后差多少，按 Esc 或「返回配置」收起。
+- 卡片点图和字是选上、取消，层数、触发条件在下面单独改。选中只描蓝边、不写「已选」；角上只写已停用、未计入、部分计入，三样只写一样。
+- 已选的小图标点一下是停用、恢复，移除是角上的「×」。小图标上只写现在的层数，不写上限。点已选件数只看已选。列表展开说明与控件，集中模式用小图标和名称，手机每行四件，当前一件的完整说明与控件在下方。
 
 ## Do's and Don'ts
 

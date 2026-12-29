@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecTrigger.tsx
@@ -21,8 +21,10 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/expression-util.ts
   - app/modules/Tool/DamageCalculator/calculator/debug/print-relics-info.ts
   - app/modules/Tool/DamageCalculator/utils.ts
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx
-  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicLibrary.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorConfig.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/relic-filter.ts
+  - app/modules/Tool/DamageCalculator/OperatorSection/ThemeSwitches.tsx
   - app/stores/damageCalculator/slices/enemySlice.ts
   - app/stores/damageCalculator/slices/gameDataSlice.ts
   - app/stores/damageCalculator/calcUtils/relicUtils.ts
@@ -69,7 +71,7 @@ sources:
 |---|---|---|---|
 | 年代(disaster) | **手抄硬编码** | `Rogue4Selector.tsx` 文件内的 `disasters` 常量（未导出，`Record<string, ITopicSpecConfig>`，9 条） | `values[disasterLevel]`，三档随难度切换 |
 | 灵感(fragment) | **手抄硬编码** | 同文件 `fragments` 常量（未导出，16 条） | 恒取 `values[0]`，**不随难度变化** |
-| 思维负荷(thoughtLoad) | 难度词条硬编码 | `OperatorSection/OperatorDisplay.tsx` 的清晰/混乱开关 + `helper.ts` 的 `analyzeRogueDifficulty` | 仅 `difficulty === 18` 且 `CONFUSION` 时生效 |
+| 思维负荷(thoughtLoad) | 难度词条硬编码 | `OperatorSection/ThemeSwitches.tsx` 的清晰/混乱开关 + `helper.ts` 的 `analyzeRogueDifficulty` | 仅 `difficulty === 18` 且 `CONFUSION` 时生效 |
 
 命名注意：灵感在代码里有三套叫法——store 字段叫 `inspiration`，配置常量叫 `fragments`，图标文件名是 `思绪_<名称>.png`。文档与术语表统一用"灵感(fragment)"。
 
@@ -154,7 +156,7 @@ sources:
 | `selects[].apply` | `(key) => {label, key, blackboard: [{bbKey, value}]}`——产出**伪黑板**条目。用文件里的 `spec(标题, 选项, 算加成的函数)` 拼，标题只写一处 |
 | `selects[].img` | 可选示意图（如特雷西斯距离减伤示意） |
 
-用哪种控件由选项决定（`EnemySpecSelector`）：加起来一行放得下的并排摆开，多的、长的用下拉，只有一项的不摆控件，写成敌人名字后面的标签（`FixedSpecTags`）。
+用哪种控件由选项决定（`EnemySpecSelector`）：数量选项带有等距的 `count`，用步进器按颗数或个数切换，再按对应的 `key` 计算。源石锭每 3 锭一档，最多按 30 锭算。其余选项加起来一行放得下的并排摆开，多的、长的用下拉，只有一项的不摆控件，写成敌人名字后面的标签（`FixedSpecTags`）。
 
 `EnemySpec`（store 中的当前选择状态）：`{ id, value: apply产物[] }`。装配时机见 3.3 节。
 
@@ -240,7 +242,7 @@ sources:
 
 | 用途 | 映射规则 | 位置 |
 |---|---|---|
-| 藏品难度变体 | 同系列存在 `_a` 变体时：难度 ≥ 9 → `_c`；≥ 6 → `_b`；≥ 3 → `_a`；< 3 → 无后缀基础版 | `RelicSection/RelicSelector.tsx` 的 `showIds` 过滤 |
+| 藏品难度变体 | 同系列存在 `_a` 变体时：难度 ≥ 9 → `_c`；≥ 6 → `_b`；≥ 3 → `_a`；< 3 → 无后缀基础版 | `RelicSection/relic-filter.ts` 的 `isOfDifficulty` |
 | 年代/岁时档位 | 难度 < 6 → 档 0（成型期/朦胧）；< 12 → 档 1（扩张期/真切）；≥ 12 → 档 2（鼎盛期/入髓） | `topics/rogue_4.ts` 的 `getRogue4DisasterLevel`、`topics/rogue_5.ts` 的 `getRogue5WrathLevel`，各处共用 |
 | 实托邦档位 | 难度 < 2 → 不出现；< 6 → 早期；< 12 → 中期；≥ 12 → 晚期 | `use-rogue6-topic-spec-items.ts` 的 `getUtopiaLevel` |
 

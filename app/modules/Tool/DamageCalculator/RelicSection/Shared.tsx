@@ -1,7 +1,9 @@
 import { styled } from "styled-components";
+import { focusRing } from "~/components/ui/focus-ring";
 import { Tag } from "~/components/ui/Tag";
 
-export const StyledRelicCount = styled.div`
+export const StyledRelicCount = styled.button.attrs({ type: "button" })`
+  ${focusRing("0px")}
   width: 4.5rem;
   min-width: 4.5rem;
   height: 4rem;

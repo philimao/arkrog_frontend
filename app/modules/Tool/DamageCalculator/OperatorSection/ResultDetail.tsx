@@ -1,435 +1,326 @@
 import type { ReactNode } from "react";
 import { styled } from "styled-components";
-import { PHONE } from "~/components/ui/media";
-import { Tag } from "~/components/ui/Tag";
-import { DamageBar, DamageMark, DamageMarks, Numeral, numeral, ShareBar } from "./result-parts";
-import { formatShare, formatAttribute, formatExact, formatRange, type PhaseView, type ResultView } from "./result-view";
+import { numeral } from "../layout/parts";
+import { mainPhase, targetDps, focusedComparison, type Metric } from "../scheme/metrics";
+import { DamageBar, DamageType, Numeral } from "./result-parts";
+import { formatAttribute, formatExact, formatRange, formatShare, type PhaseView, type ResultView } from "./result-view";
 
-const StyledBlocks = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  ${PHONE} {
-    gap: 0.5rem;
-  }
-`;
-/** 宽屏摆表格，手机上摆卡片。两样都渲染，由样式决定显示哪一样 */
-const StyledWide = styled(StyledBlocks)`
-  ${PHONE} {
-    display: none;
-  }
-`;
-const StyledNarrow = styled(StyledBlocks)`
-  @media (width >= 768px) {
-    display: none;
-  }
-`;
-
-const StyledTable = styled.table`
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: var(--black-gray);
-  font-size: 0.875rem;
-  & th,
-  & td {
-    padding: 0.75rem;
-    text-align: left;
-    font-weight: 400;
-    white-space: nowrap;
-  }
-  /* 横着滚的时候第一列不动 */
-  & tr > :first-child {
-    position: sticky;
-    left: 0;
-    background: var(--black-gray);
-  }
-  & thead > tr > * {
-    padding-block: 0.5rem;
-    font-size: 0.75rem;
-    color: var(--light-mid-gray);
-  }
-  & thead > tr > *,
-  & tbody > tr:not(:last-child) > * {
-    border-bottom: 1px solid var(--mid-gray);
-  }
-  & tr[data-main] > * {
-    background: var(--dark-gray);
-  }
-`;
-
-/** 表格宽过一屏时在自己的框里横着滚 */
-const Table = ({ children }: { children: ReactNode }) => (
-  <div className="overflow-x-auto">
-    <StyledTable>{children}</StyledTable>
-  </div>
-);
-
-/** 行、卡片的名字，后面能跟标签 */
-const StyledName = styled.div`
+const StyledLabel = styled.div`
+  min-height: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.5rem;
-  font-weight: 700;
+  gap: 2px 8px;
+  font-size: 13px;
+  color: var(--light-gray);
 `;
-
-const StyledDps = styled.div<{ $main: boolean }>`
-  ${numeral}
-  font-size: ${({ $main }) => ($main ? "1.75rem" : "1.25rem")};
-  line-height: 1.2;
-  color: ${({ $main }) => ($main ? "var(--ak-blue)" : "white")};
-`;
-
-/** 色带和下面的数字 */
-const StyledParts = styled.div`
+const StyledMain = styled.div`
   display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 12px;
+  & > strong {
+    ${numeral}
+    font-size: min(42px, 10vw);
+    line-height: 1.15;
+    color: var(--ak-blue);
+  }
+  & > div {
+    margin-left: auto;
+    text-align: right;
+  }
+  & > div > ${Numeral} {
+    font-size: 23px;
+    line-height: 1.2;
+  }
 `;
-/** 没有 DPS 的（瞬发的技能）写占比 */
-const Parts = ({ parts, dps: whole }: Pick<PhaseView, "parts" | "dps">) => (
-  <StyledParts>
-    <DamageBar parts={parts} />
-    <DamageMarks parts={parts} text={({ dps, share }) => (whole === null ? formatShare(share) : formatExact(dps))} />
-  </StyledParts>
-);
-
-/** 单位、备注这类次要的小字 */
-const StyledMinor = styled.span`
-  font-size: 0.75rem;
+const StyledMinor = styled.div`
+  font-size: 12px;
+  line-height: 18px;
   color: var(--light-mid-gray);
   & > ${Numeral} {
-    font-size: 0.75rem;
+    color: var(--light-gray);
   }
 `;
 
-const StyledBlockTitle = styled.div`
-  padding: 0.25rem 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 700;
-`;
-
-/** 没有数的写「-」 */
-const Exact = ({ value, unit }: { value: number | null; unit?: string }) => (
-  <>
-    <Numeral>{value === null ? "-" : formatExact(value)}</Numeral>
-    {unit && value !== null && <StyledMinor> {unit}</StyledMinor>}
-  </>
-);
-const Range = ({ range }: { range: { min: number; max: number } }) => <Numeral>{formatRange(range)}</Numeral>;
-const Attack = ({ atk }: Pick<PhaseView, "atk">) => <Numeral>{atk ? formatRange(atk, formatAttribute) : "-"}</Numeral>;
-const Speed = ({ attackSpeed }: Pick<PhaseView, "attackSpeed">) => <Numeral>{attackSpeed === null ? "-" : formatAttribute(attackSpeed)}</Numeral>;
-
-const Spread = ({ range }: Pick<ResultView, "range">) =>
-  range && (
-    <StyledMinor>
-      随机波动 <Range range={range} />
-    </StyledMinor>
-  );
-
-/** 这几项整列都没有的不摆：随模拟时长变的不给，公式只有总伤 */
-const statsOf = (phases: PhaseView[]) =>
-  ([["total", "总伤"], ["seconds", "时长", "秒"], ["hits", "次数"]] as const).filter(([key]) => phases.some((phase) => phase[key] !== null));
-
-/** 每一段一行，主要的那一行在最后 */
-function PhaseTable({ view: { phases, enemyCount, range }, note }: { view: ResultView; note: ReactNode }) {
-  const stats = statsOf(phases);
-  return (
-    <Table>
-      <thead>
-        <tr>
-          {enemyCount > 1 ? <th scope="col">{enemyCount} 个敌人合计</th> : <td />}
-          <th scope="col">DPS</th>
-          <th scope="col" className="w-[32%]">
-            构成
-          </th>
-          {stats.map(([key, label]) => (
-            <th key={key} scope="col">
-              {label}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {phases.map((phase, i) => {
-          const main = i === phases.length - 1;
-          return (
-            <tr key={phase.key} data-main={main || undefined}>
-              <th scope="row">
-                <StyledName>
-                  {phase.label}
-                  {main && note}
-                </StyledName>
-              </th>
-              <td>
-                <StyledDps $main={main}>{phase.dps === null ? "-" : formatExact(phase.dps)}</StyledDps>
-                {main && <Spread range={range} />}
-              </td>
-              <td>
-                <Parts parts={phase.parts} dps={phase.dps} />
-              </td>
-              {stats.map(([key, , unit]) => (
-                <td key={key}>
-                  <Exact value={phase[key]} unit={unit} />
-                </td>
-              ))}
-            </tr>
-          );
-        })}
-      </tbody>
-    </Table>
-  );
-}
-
-const StyledSingles = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
+const StyledEnemies = styled.section`
+  margin-top: 16px;
+  & > h3 {
+    margin-bottom: 4px;
+    font-size: 15px;
+    font-weight: 700;
+  }
   & > div {
-    display: flex;
-    gap: 0.5rem;
+    overflow-x: auto;
   }
-  /* 方块对着第一行数字 */
-  & > div > :first-child {
-    margin-top: 0.125rem;
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+  }
+  & th,
+  & td {
+    padding: 4px 6px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--light-gray);
+  }
+  & tr > :first-child {
+    text-align: left;
+  }
+  & td {
+    ${numeral}
+    font-size: 15px;
+    color: white;
+  }
+  & tbody > tr:nth-child(odd) {
+    background: rgba(255, 255, 255, 0.05);
+  }
+`;
+
+const StyledPhase = styled.section`
+  padding: 12px 0 14px;
+  &:not(:first-of-type) {
+    border-top: 1px solid var(--mid-gray);
+  }
+  & > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    & > h4 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    & > span {
+      font-size: 12px;
+      color: var(--light-mid-gray);
+    }
+    & > span > ${Numeral} {
+      font-size: 20px;
+      color: white;
+    }
+  }
+`;
+const StyledParts = styled.div`
+  margin: 7px 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12px;
+  & > span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+  }
+  & small {
+    font-size: 11px;
+    color: var(--light-mid-gray);
+  }
+`;
+const StyledStats = styled.dl`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 86px), 1fr));
+  gap: 6px;
+  & dt {
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--light-mid-gray);
+  }
+  & dd {
+    ${numeral}
+    font-size: 16px;
+    line-height: 20px;
+  }
+`;
+const StyledSingles = styled.div`
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--black-gray);
+  & > header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 12px;
+    & > b {
+      margin-right: auto;
+    }
+    & > span {
+      font-size: 11px;
+      color: var(--light-mid-gray);
+    }
+    & > span > ${Numeral} {
+      margin-left: 2px;
+      font-size: 12px;
+      color: var(--light-gray);
+    }
+  }
+  & > div {
+    margin-top: 5px;
+    display: flex;
+    gap: 9px;
+    font-size: 12px;
   }
   & > div > div {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 0.875rem;
+    gap: 2px 12px;
+    font-size: 14px;
   }
 `;
 
 /** 同一种类型的单击超过这么多种，就只写最小和最大（司霆惊蛰二技能有几十种） */
 const MAX_SINGLES = 6;
+/** 这几项没有的不摆：随模拟时长变的不给，公式只有总伤 */
+const STATS = [
+  ["total", "总伤"],
+  ["seconds", "时长（秒）"],
+  ["hits", "次数"],
+] as const;
 
-/** 一段里每种类型的单击各是多少 */
-const Singles = ({ singles }: Pick<PhaseView, "singles">) => (
-  <StyledSingles>
-    {singles.map(({ type, values }) => (
-      <div key={type}>
-        <DamageMark type={type} />
-        <div>
-          {values.length > MAX_SINGLES ? (
-            <Range range={{ min: values[0], max: values[values.length - 1] }} />
-          ) : (
-            values.map((value) => <Exact key={value} value={value} />)
-          )}
-        </div>
-      </div>
-    ))}
-  </StyledSingles>
-);
-
-function SinglesTable({ phases }: { phases: PhaseView[] }) {
-  const atk = phases.some((phase) => phase.atk);
-  const speed = phases.some((phase) => phase.attackSpeed !== null);
+/** 一段：DPS、构成，总伤、时长、次数，单击。瞬发的技能没有 DPS，构成写占比 */
+function Phase({ phase: { label, dps, parts, atk, attackSpeed, singles, ...stats }, several }: { phase: PhaseView; several: boolean }) {
+  const shown = STATS.filter(([key]) => stats[key] !== null);
   return (
-    <Table>
-      <thead>
-        <tr>
-          <td />
-          {atk && <th scope="col">攻击力</th>}
-          {speed && <th scope="col">攻速</th>}
-          <th scope="col" className="w-3/5">
-            伤害
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {phases.map((phase) => (
-          <tr key={phase.key}>
-            <th scope="row">
-              <StyledName>{phase.label}</StyledName>
-            </th>
-            {atk && (
-              <td>
-                <Attack atk={phase.atk} />
-              </td>
-            )}
-            {speed && (
-              <td>
-                <Speed attackSpeed={phase.attackSpeed} />
-              </td>
-            )}
-            <td>
-              <Singles singles={phase.singles} />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
-}
-
-/** 每个敌人各挨多少。宽屏右边多一条占比 */
-function EnemyTable({ view: { phases, enemies }, bar }: { view: ResultView; bar?: boolean }) {
-  return (
-    <Table>
-      <thead>
-        <tr>
-          <td />
-          {phases.map(({ key, label }) => (
-            <th key={key} scope="col">
-              {label}
-            </th>
-          ))}
-          {bar && <td className="w-1/5" />}
-        </tr>
-      </thead>
-      <tbody>
-        {enemies.map(({ first, last, share, ...dps }) => (
-          <tr key={first}>
-            <th scope="row">
-              <StyledName>
-                <Numeral>{first === last ? first : `${first}～${last}`}</Numeral>
-                {last === 1 && <Tag>主目标</Tag>}
-              </StyledName>
-            </th>
-            {phases.map(({ key }) => (
-              <td key={key}>
-                <Exact value={dps[key]} />
-              </td>
-            ))}
-            {bar && (
-              <td>
-                <ShareBar share={share} />
-              </td>
-            )}
-          </tr>
-        ))}
-      </tbody>
-    </Table>
-  );
-}
-
-const StyledCard = styled.div<{ $main: boolean }>`
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  background: ${({ $main }) => ($main ? "var(--dark-gray)" : "var(--black-gray)")};
-  & > header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    text-align: right;
-  }
-  & > dl {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5rem;
-    overflow-wrap: anywhere;
-  }
-`;
-
-/** 手机上一段一张卡片，攻击力、攻速、单击都并进来。`note`、`range` 只有主要那一张有 */
-function PhaseCard({ phase, main, note, range = null }: { phase: PhaseView; main: boolean; note?: ReactNode; range?: ResultView["range"] }) {
-  const { label, dps, parts, atk, attackSpeed, singles } = phase;
-  const stats: [string, ReactNode][] = [
-    ...statsOf([phase]).map(([key, name, unit]): [string, ReactNode] => [name, <Exact value={phase[key]} unit={unit} />]),
-    ...(atk ? [["攻击力", <Attack atk={atk} />] as [string, ReactNode]] : []),
-    ...(attackSpeed !== null ? [["攻速", <Speed attackSpeed={attackSpeed} />] as [string, ReactNode]] : []),
-  ];
-  return (
-    <StyledCard $main={main}>
+    <StyledPhase>
       <header>
-        <StyledName>
-          {label}
-          {note}
-        </StyledName>
-        <div>
-          <StyledDps $main={main}>{dps === null ? "-" : formatExact(dps)}</StyledDps>
-          <Spread range={range} />
-        </div>
+        <h4>{label}</h4>
+        {dps !== null && (
+          <span>
+            <Numeral>{formatExact(dps)}</Numeral> DPS{several && "（合计）"}
+          </span>
+        )}
       </header>
-      <Parts parts={parts} dps={dps} />
-      {stats.length > 0 && (
-        <dl>
-          {stats.map(([name, value]) => (
-            <div key={name}>
-              <dt>
-                <StyledMinor>{name}</StyledMinor>
-              </dt>
-              <dd>{value}</dd>
+      <div className="mt-1.5">
+        <DamageBar parts={parts} height={4} />
+      </div>
+      <StyledParts>
+        {parts.map((part) => (
+          <span key={part.type}>
+            <DamageType type={part.type} small />
+            {dps !== null && <Numeral>{formatExact(part.dps)}</Numeral>}
+            <small>{formatShare(part.share)}</small>
+          </span>
+        ))}
+      </StyledParts>
+      {shown.length > 0 && (
+        <StyledStats>
+          {shown.map(([key, name]) => (
+            <div key={key}>
+              <dt>{name}</dt>
+              <dd>{formatExact(stats[key]!)}</dd>
             </div>
           ))}
-        </dl>
+        </StyledStats>
       )}
       {singles.length > 0 && (
-        <div>
-          <StyledMinor>单击</StyledMinor>
-          <Singles singles={singles} />
-        </div>
+        <StyledSingles>
+          <header>
+            <b>单击伤害</b>
+            {atk && (
+              <span>
+                攻击力 <Numeral>{formatRange(atk, formatAttribute)}</Numeral>
+              </span>
+            )}
+            {attackSpeed !== null && (
+              <span>
+                攻速 <Numeral>{formatAttribute(attackSpeed)}</Numeral>
+              </span>
+            )}
+          </header>
+          {singles.map(({ type, values }) => (
+            <div key={type}>
+              <DamageType type={type} small />
+              <div>
+                {values.length > MAX_SINGLES ? (
+                  <Numeral>{formatRange({ min: values[0], max: values[values.length - 1] })}</Numeral>
+                ) : (
+                  values.map((value) => <Numeral key={value}>{formatExact(value)}</Numeral>)
+                )}
+              </div>
+            </div>
+          ))}
+        </StyledSingles>
       )}
-    </StyledCard>
+    </StyledPhase>
   );
 }
 
-const StyledSplit = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  & > * {
-    flex: 1 1 30rem;
-    min-width: 0;
-  }
-`;
-
-/**
- * 详细版：每一段的 DPS、构成、总伤、时长、次数，单击和每个敌人各挨多少。引擎的、公式的用同一套，没有的列不摆。
- * `note` 跟在主要那一行的名字后面
- */
-export function ResultDetail({ view, note }: { view: ResultView; note?: ReactNode }) {
-  const { phases, enemyCount, enemies, range } = view;
-  const main = phases[phases.length - 1];
-  const withSingles = phases.filter(({ singles }) => singles.length > 0);
+/** 详细版最上面：主要的数，随机波动，主目标的 */
+export function DetailMain({ view, note, metric = "main" }: { view: ResultView; note?: ReactNode; metric?: Metric["key"] }) {
+  const { enemyCount, range } = view;
+  const main = mainPhase(view);
+  const several = enemyCount > 1;
+  const overall = `${several ? "合计 " : ""}${main.label} DPS`;
+  const selected = focusedComparison(null, view, metric);
+  const side = metric === "main" ? targetDps(view) : main.dps;
   return (
     <>
-      <StyledWide>
-        <PhaseTable view={view} note={note} />
-        {(withSingles.length > 0 || enemies.length > 0) && (
-          <StyledSplit>
-            {withSingles.length > 0 && (
-              <div>
-                <StyledBlockTitle>单击</StyledBlockTitle>
-                <SinglesTable phases={withSingles} />
-              </div>
-            )}
-            {enemies.length > 0 && (
-              <div>
-                <StyledBlockTitle>每个敌人的 DPS</StyledBlockTitle>
-                <EnemyTable view={view} bar />
-              </div>
-            )}
-          </StyledSplit>
-        )}
-      </StyledWide>
-      <StyledNarrow>
-        <PhaseCard
-          phase={main}
-          main
-          range={range}
-          note={
-            <>
-              {enemyCount > 1 && <Tag>{enemyCount} 个敌人合计</Tag>}
-              {note}
-            </>
-          }
-        />
-        {phases.slice(0, -1).map((phase) => (
-          <PhaseCard key={phase.key} phase={phase} main={false} />
-        ))}
-        {enemies.length > 0 && (
+      <StyledLabel>
+        {metric === "main" ? overall : selected.label}
+        {note}
+      </StyledLabel>
+      <StyledMain>
+        <strong>{formatExact(selected.after ?? NaN)}</strong>
+        {(metric === "main" ? several : side !== null) && (
           <div>
-            <StyledBlockTitle>每个敌人的 DPS</StyledBlockTitle>
-            <EnemyTable view={view} />
+            <StyledLabel>{metric === "main" ? "主目标 DPS" : overall}</StyledLabel>
+            <Numeral>{formatExact(side ?? NaN)}</Numeral>
           </div>
         )}
-      </StyledNarrow>
+      </StyledMain>
+      {range && (
+        <StyledMinor>
+          {metric !== "main" && `${overall} `}随机波动 <Numeral>{formatRange(range)}</Numeral>
+        </StyledMinor>
+      )}
+    </>
+  );
+}
+
+/** 每个敌人各挨多少，再是一段一段的。引擎的、公式的用同一套，没有的不摆 */
+export function DetailPhases({ view: { phases, enemies, enemyCount } }: { view: ResultView }) {
+  return (
+    <>
+      {enemies.length > 0 && (
+        <StyledEnemies>
+          <h3>每个敌人的 DPS</h3>
+          <div>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">目标</th>
+                  {phases.map(({ key, label }) => (
+                    <th key={key} scope="col">
+                      {label}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {enemies.map((enemy) => (
+                  <tr key={enemy.first}>
+                    <th scope="row">
+                      <Numeral>{enemy.first === enemy.last ? enemy.first : `${enemy.first}～${enemy.last}`}</Numeral>
+                      {enemy.first === 1 && (enemy.last === 1 ? " · 主目标" : " · 含主目标")}
+                    </th>
+                    {phases.map(({ key }) => (
+                      <td key={key}>{formatExact(enemy[key])}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </StyledEnemies>
+      )}
+      <div className="mt-2">
+        {phases.map((phase) => (
+          <Phase key={phase.key} phase={phase} several={enemyCount > 1} />
+        ))}
+      </div>
     </>
   );
 }

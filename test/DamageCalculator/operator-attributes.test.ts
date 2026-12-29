@@ -15,10 +15,11 @@ vi.doMock("~/stores/damageCalculatorStore", () => ({
 const Children = ({ children }: { children?: unknown }) => children;
 /** 点开数字才看得到的内容，一项一份 */
 let popovers: string[] = [];
-const PopoverContent = ({ children }: { children: ReactElement }) => (popovers.push(renderToStaticMarkup(children)), null);
+const SourceTip = ({ content, children }: { content: () => ReactElement; children: ReactNode }) => (popovers.push(renderToStaticMarkup(content())), children);
 /** 悬停提示写在数字后面的方括号里 */
 const Tooltip = ({ content, children }: { content: string; children: ReactNode }) => [children, `[${content}]`];
-vi.doMock("@heroui/react", () => ({ Chip: Children, Popover: Children, PopoverTrigger: Children, PopoverContent, Tooltip }));
+vi.doMock("@heroui/react", () => ({ Chip: Children, Tooltip }));
+vi.doMock("~/modules/Tool/components/SourceTip", () => ({ default: SourceTip }));
 // 几个计算器模块互相引用，要先从入口进
 const { CalculatorHelper } = await import("~/modules/Tool/DamageCalculator/calculator");
 const { NumericLiteralNode } = await import("~/modules/Tool/DamageCalculator/calculator/ast");

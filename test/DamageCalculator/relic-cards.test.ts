@@ -14,8 +14,11 @@ type Any = any;
 type Relic = RelicDataExt & RelicWrapper;
 
 let useTopic: (topic: string, selected?: string[]) => Relic[];
-let card: (relic: Relic) => string;
-let icon: (relic: Relic) => { tooltip: string; tile: string };
+let card: (relic: Relic, mode?: "dense" | "preview") => string;
+let icon: (relic: Relic, more?: { editable?: boolean; paused?: boolean }) => { tooltip: string; tile: string };
+/** 角上的状态，和说明后面跟着的哪几样没有算 */
+let stateWords: (relic: Relic) => string[];
+/** 下面控件上的字 */
 let ownWords: (relic: Relic) => string[];
 let hpOption: () => string;
 
@@ -35,8 +38,8 @@ beforeAll(async () => {
   const { getRelicsData, getRelicWrappers } = await import("~/stores/damageCalculator/calcUtils/relicUtils");
   const { getDisabledRelicIds } = await import("~/modules/Tool/DamageCalculator/relics/availability");
   const { getRelicCondition } = await import("~/modules/Tool/DamageCalculator/relics/conditions");
-  const { getRelicNotes } = await import("~/modules/Tool/DamageCalculator/relics/notes");
-  const { default: RelicsContainer } = await import("~/modules/Tool/DamageCalculator/RelicSection/RelicsContainer");
+  const { RelicCard } = await import("~/modules/Tool/DamageCalculator/RelicSection/RelicCard");
+  const { relicStatus, RELIC_STATE_LABEL } = await import("~/modules/Tool/DamageCalculator/relics/status");
   const { default: RelicItem } = await import("~/modules/Tool/DamageCalculator/RelicSection/RelicItem");
   const { default: OperatorHpOption } = await import("~/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption");
   hpOption = () => renderToStaticMarkup(createElement(OperatorHpOption));
@@ -52,53 +55,83 @@ beforeAll(async () => {
     state = { rogueInput: { topic, [topic]: { relics } }, relicDataMap: { [topic]: data }, relicWrapperMap: { [topic]: wrappers } };
     return Object.keys(data).map((id) => ({ ...data[id], ...wrappers[id] }));
   };
-  card = ({ id }) => {
+  card = (relic, mode) => {
     const { topic } = state.rogueInput;
-    const html = renderToStaticMarkup(createElement(RelicsContainer, { relicsWrappers: state.relicWrapperMap[topic], showIds: [id] }));
-    // 图后面的才是这张卡片的字，前面是列表的标题
-    return html.slice(html.indexOf("/>", html.indexOf("lazy-image")) + 2);
+    const now = { ...state.relicDataMap[topic][relic.id], ...state.relicWrapperMap[topic][relic.id] };
+    return renderToStaticMarkup(createElement(RelicCard, { mode, relic: now, selected: false, status: relicStatus(now), inactive: false }));
   };
-  icon = (relic) => {
-    const html = renderToStaticMarkup(createElement(RelicItem, { relicWrapper: state.relicWrapperMap[state.rogueInput.topic][relic.id] }));
+  icon = (relic, { editable, paused } = {}) => {
+    const wrapper = state.relicWrapperMap[state.rogueInput.topic][relic.id];
+    const html = renderToStaticMarkup(createElement(RelicItem, { relicWrapper: { ...wrapper, userActive: !paused }, editable }));
     const [tooltip, tile] = html.split("</section>");
     return { tooltip, tile };
+  };
+  stateWords = (relic) => {
+    const status = relicStatus(relic);
+    return status ? [RELIC_STATE_LABEL[status.state], ...(status.state === "partial" ? [`没有算：${status.reasons.join("；")}`] : [])] : [];
   };
   ownWords = (relic) => {
     if (relic.disabled) return [];
     const condition = getRelicCondition(relic);
     const cap = shownLayerCap(relic);
-    return [
-      ...getRelicNotes(relic).map((note) => `未计入${note}`),
-      ...(condition ? [condition.label] : []),
-      ...(relic.hasLayer ? [`${layerLabel(relic)}${cap === undefined ? "" : `/ ${cap}`}`] : []),
-    ];
+    return [...(condition ? [condition.label] : []), ...(relic.hasLayer ? [`${layerLabel(relic)}${cap === undefined ? "" : `/ ${cap}`}`] : [])];
   };
 }, 60_000);
 
-test("每一张卡片上只有名字、游戏自己的说明和控件上的字", () => {
+test("每一张卡片上只有名字、状态、游戏自己的说明和控件上的字", () => {
   for (const topic of ["rogue_1", "rogue_2", "rogue_3", "rogue_4", "rogue_5", "rogue_6"])
-    for (const relic of useTopic(topic)) expect(textOf(card(relic)), relic.id).toBe([relic.name, relic.usage, ...ownWords(relic)].join(""));
+    for (const relic of useTopic(topic)) expect(textOf(card(relic)), relic.id).toBe(
+      [relic.name, stateWords(relic)[0] ?? "", relic.usage, ...stateWords(relic).slice(1), ...ownWords(relic)].join(""),
+    );
+});
+
+test("集中模式的图标只管点选，完整说明、层数和触发条件在下方单独操作", () => {
+  const items = useTopic("rogue_5");
+  for (const id of ["rogue_5_relic_legacy_156", "rogue_5_relic_custog_7"]) {
+    const relic = items.find((item) => item.id === id)!;
+    const dense = card(relic, "dense");
+    expect(dense).toContain('aria-pressed="false"');
+    expect(textOf(dense)).toContain(relic.name);
+    expect(dense).not.toContain("<input");
+    const preview = card(relic, "preview");
+    expect(preview).not.toContain("aria-pressed");
+    expect(textOf(preview)).toBe(textOf(card(relic)));
+    expect(preview).toContain("<input");
+  }
 });
 
 test("带条件的：一行勾选框加文字，写在说明下面，点文字也能勾", () => {
   const relic = useTopic("rogue_5").find(({ id }) => id === "rogue_5_relic_custog_7")!;
   const html = card(relic);
-  expect(html).toMatch(/持续10秒<\/div><label [^>]*><input type="checkbox" [^>]*checked=""\/><span>失衡后 10 秒内<\/span><\/label>/);
+  expect(html).toMatch(/持续10秒<\/span><\/button><div [^>]*><label [^>]*><input type="checkbox" [^>]*checked=""\/><span>失衡后 10 秒内<\/span><\/label>/);
   // 小图标没有地方放字：角上一个框，字在悬停提示里
   const { tooltip, tile } = icon(relic);
-  expect(textOf(tooltip)).toBe(`${relic.usage}失衡后 10 秒内`);
+  expect(textOf(tooltip)).toBe(`${relic.name}${relic.usage}失衡后 10 秒内`);
   expect(textOf(tile)).toBe("");
   expect(tile).toContain('type="checkbox"');
 });
 
-test("层数写着上限；没有算进结果的只有标签和是哪一样", () => {
+test("层数写着上限，小图标上只写现在的层数；没有全算的写明是哪一样", () => {
   const relics = useTopic("rogue_5");
   const of = (id: string) => relics.find((relic) => relic.id === id)!;
-  expect(ownWords(of("rogue_5_relic_legacy_156"))).toEqual(["层数/ 40"]);
-  expect(card(of("rogue_5_relic_legacy_156"))).toMatch(/value="40"/);
-  expect(textOf(icon(of("rogue_5_relic_legacy_156")).tile)).toBe("/40");
-  expect(ownWords(of("rogue_5_relic_return_25"))).toEqual(["未计入回复生命"]);
-  expect(textOf(icon(of("rogue_5_relic_return_25")).tooltip)).toBe(`${of("rogue_5_relic_return_25").usage}未计入回复生命`);
+  const capped = of("rogue_5_relic_legacy_156");
+  expect(ownWords(capped)).toEqual(["层数/ 40"]);
+  expect(card(capped)).toMatch(/value="40"/);
+  expect(icon(capped).tile).toMatch(/value="40"/);
+  expect(textOf(icon(capped).tile)).toBe("");
+  const partial = of("rogue_5_relic_return_25");
+  expect(stateWords(partial)).toEqual(["部分计入", "没有算：回复生命"]);
+  expect(textOf(icon(partial).tooltip)).toBe(`${partial.name}${partial.usage}部分计入：回复生命`);
+});
+
+test("小图标点了是停用、恢复，移除是另一个按钮，只在藏品库里有；停用了的说明里写着", () => {
+  const relic = useTopic("rogue_5").find(({ id }) => id === "rogue_5_relic_custog_7")!;
+  const buttons = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]*)"/g)].map(([, label]) => label);
+  expect(buttons(icon(relic).tile)).toEqual([`${relic.name}：停用`]);
+  expect(buttons(icon(relic, { editable: true }).tile)).toEqual([`${relic.name}：停用`, `移除${relic.name}`]);
+  const paused = icon(relic, { paused: true });
+  expect(buttons(paused.tile)).toEqual([`${relic.name}：恢复`]);
+  expect(textOf(paused.tooltip)).toContain("已停用");
 });
 
 test("层数框里填的是人数、件数的，框前面写明填什么；上限只有 1 层的没有层数框，用勾选", () => {
@@ -119,14 +152,14 @@ test("层数框里填的是人数、件数的，框前面写明填什么；上�
 
 test("干员当前生命：选项后面跟着带了的、这时吃得到加成的藏品；没有藏品的选项照样在；都没带就不显示", () => {
   const [tonic, stim] = ["rogue_2_relic_fight_140", "rogue_2_relic_fight_141"];
-  /** 每个选项的字，选中的打星号 */
+  /** 每个选项的字，选中的打星号，后面跟着藏品 */
   const options = (relics: string[]) => {
     useTopic("rogue_2", relics);
-    return [...hpOption().matchAll(/<button [^>]*aria-pressed="(\w+)"[^>]*>(.*?)<\/button>/g)].map(([, on, html]) => (on === "true" ? "*" : "") + html.replace(/<[^>]*>/g, " ").trim().replace(/ {2,}/g, "|"));
+    return [...hpOption().matchAll(/<button [^>]*aria-pressed="(\w+)"[^>]*>([^<]*)<\/button>(?:<small[^>]*>([^<]*)<\/small>)?/g)].map(([, on, label, names]) => `${on === "true" ? "*" : ""}${label}${names ? `|${names}` : ""}`);
   };
-  expect(options([tonic, stim])).toEqual(["*满血|古乔治营养原浆", "30% 生命|紧急活性剂"]);
-  expect(options([stim])).toEqual(["满血", "*30% 生命|紧急活性剂"]);
-  expect(textOf(hpOption())).toBe("干员当前生命满血30% 生命紧急活性剂");
+  expect(options([tonic, stim])).toEqual(["*满血|古乔治营养原浆", "30%|紧急活性剂"]);
+  expect(options([stim])).toEqual(["满血", "*30%|紧急活性剂"]);
+  expect(textOf(hpOption())).toBe("干员当前生命满血30%紧急活性剂");
   expect(options(["rogue_2_relic_fight_122"])).toEqual([]);
   expect(hpOption()).toBe("");
 });

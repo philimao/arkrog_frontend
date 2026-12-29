@@ -1,6 +1,6 @@
 /**
  * 敌人词条：每个选项加多少，用哪种控件，上面写了什么字；年代之刺、饮泣之刺跟着难度走。
- * 只渲染成静态的 HTML，两种控件用替身；状态用真实的 store 动作摆，点击在页面上核对。
+ * 只渲染成静态的 HTML，三种控件用替身；状态用真实的 store 动作摆，点击在页面上核对。
  */
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -12,7 +12,7 @@ import { createCalculator } from "./engine/harness";
 type Any = any;
 type Select = EnemySpecConfig["selects"][number];
 interface Control {
-  kind: "下拉" | "分段";
+  kind: "下拉" | "分段" | "步进";
   label: string;
   value: string;
   pick: (key: string) => void;
@@ -33,10 +33,13 @@ beforeAll(async () => {
   // 静态渲染时 zustand 给的是初始状态，换成当前的
   vi.doMock("~/stores/damageCalculatorStore", () => ({ useDamageCalculatorStore: (select: (s: Any) => unknown = (s) => s) => select(store()) }));
   vi.doMock("~/modules/Tool/components/ToolSelect", () => ({
-    default: ({ label, selectedKeys: [value], onChange }: Any) => (controls.push({ kind: "下拉", label, value, pick: (key) => onChange({ target: { value: key } }) }), null),
+    default: ({ "aria-label": label, selectedKeys: [value], onChange }: Any) => (controls.push({ kind: "下拉", label, value, pick: (key) => onChange({ target: { value: key } }) }), null),
   }));
   vi.doMock("~/components/ui/SegmentedControl", () => ({
     SegmentedControl: ({ label, value, onChange }: Any) => (controls.push({ kind: "分段", label, value, pick: onChange }), null),
+  }));
+  vi.doMock("~/components/ui/Stepper", () => ({
+    Stepper: ({ label, value, onChange }: Any) => (controls.push({ kind: "步进", label, value: String(value), pick: (key) => onChange(Number(key)) }), null),
   }));
   vi.resetModules();
   await import("~/modules/Tool/DamageCalculator/calculator");
@@ -111,14 +114,14 @@ describe("用哪种控件", () => {
     }
     expect(shown).toEqual({
       enemy_2105_dyrnge: ["分段 起飞"],
-      enemy_2106_dyremy: ["下拉 源石锭"],
+      enemy_2106_dyremy: ["步进 源石锭"],
       enemy_10066_ftxjl: ["分段 脱离视野"],
       enemy_10066_ftxjl_2: ["分段 脱离视野"],
       enemy_2081_skztxs: ["下拉 与特蕾西娅的距离"],
       enemy_2098_skzftx: ["物法减伤 50%"],
-      enemy_2080_skzlwy: ["下拉 攻击能量"],
+      enemy_2080_skzlwy: ["步进 攻击能量"],
       enemy_2082_skzdd: ["分段 距离"],
-      enemy_2089_skzjkl: ["下拉 尼卢火"],
+      enemy_2089_skzjkl: ["步进 尼卢火"],
       enemy_2092_skzamy: ["分段 形态"],
       enemy_2085_skzjxd: ["分段 护盾朝向"],
       enemy_1220_dzoms: ["物法减伤 90%"],
@@ -131,13 +134,27 @@ describe("用哪种控件", () => {
   test("选了就写进 store，两条词条互不影响；默认是第一项", async () => {
     const picked = () => store().enemySpec.value.map(({ label, key }: Any) => [label, key]);
     await face("rogue_4", 15, "enemy_2080_skzlwy");
-    expect(render().controls).toEqual(["下拉 攻击能量", "分段 年代印痕"]);
-    expect(controls.map(({ value }) => value)).toEqual(["0.9", "0"]);
+    expect(render().controls).toEqual(["步进 攻击能量", "分段 年代印痕"]);
+    expect(controls.map(({ value }) => value)).toEqual(["3", "0"]);
     controls[1].pick("0.5");
-    controls[0].pick("0.3");
+    controls[0].pick("1");
     expect(picked()).toEqual([["攻击能量", "0.3"], ["年代印痕", "0.5"]]);
     render();
-    expect(controls.map(({ value }) => value)).toEqual(["0.3", "0.5"]);
+    expect(controls.map(({ value }) => value)).toEqual(["1", "0.5"]);
+  });
+
+  test("数量按档位选，写入原本的键值，攻击能量按颗数而非比例输入", async () => {
+    for (const id of ["enemy_2106_dyremy", "enemy_2089_skzjkl", "enemy_2080_skzlwy"]) {
+      await face("rogue_5", 15, id);
+      const { options } = configs[id].selects[0];
+      const counts = options.map(({ count }) => count!).sort((a, b) => a - b);
+      expect(counts).toEqual(counts.map((_, i) => i * (id === "enemy_2106_dyremy" ? 3 : 1)));
+      for (const { count, key } of options) {
+        render();
+        controls[0].pick(String(count));
+        expect(store().enemySpec.value[0].key).toBe(String(key));
+      }
+    }
   });
 
   test("年代印痕只在萨卡兹 N14 起有；年代之刺、饮泣之刺一定在里面，不用选", async () => {

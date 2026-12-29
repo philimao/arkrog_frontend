@@ -4,47 +4,26 @@ import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { useShallow } from "zustand/react/shallow";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { LazyImage } from "~/components/LazyImage";
-import {
-  GroupTitle,
-  StyledGridContainer,
-  StyledGridItem,
-  StyledGridItemIcon,
-  StyledGridItemInner,
-  StyledGridItemTitle,
-} from "../TopicSpecSelector";
-import {
-  getRogue6Scraps,
-  getRogue6Utopias,
-  getRogue6Variations,
-  getUtopiaLevel,
-  UTOPIA_LEVELS,
-  UTOPIA_MIN_DIFFICULTY,
-} from "./use-rogue6-topic-spec-items";
+import { GroupTitle, StyledGridContainer, StyledGridItem, StyledGridItemIcon, StyledGridItemInner, StyledGridItemTitle } from "../TopicSpecSelector";
+import { getRogue6Scraps, getRogue6Utopias, getRogue6Variations, getUtopiaLevel, UTOPIA_LEVELS, UTOPIA_MIN_DIFFICULTY } from "./use-rogue6-topic-spec-items";
 
 /**
  * 黑流树海主题特殊效果选择器：实托邦 + 乌托邦（同属「理想域」两类聚落）+ 零件。
  * 实托邦与乌托邦共用 rogueInput.rogue_6.utopias 与同一份 spec items，按 id 前缀分组渲染。
  */
 export default memo(function Rogue6Selector() {
-  const {
-    rogueInput,
-    rogue6_utopia_spec_items,
-    rogue6_scrap_spec_items,
-    setRogue6Utopias,
-    setRogue6UtopiaSpecItems,
-    setRogue6Scraps,
-    setRogue6ScrapSpecItems,
-  } = useDamageCalculatorStore(
-    useShallow((state) => ({
-      rogueInput: state.rogueInput,
-      rogue6_utopia_spec_items: state.rogue6_utopia_spec_items,
-      rogue6_scrap_spec_items: state.rogue6_scrap_spec_items,
-      setRogue6Utopias: state.setRogue6Utopias,
-      setRogue6UtopiaSpecItems: state.setRogue6UtopiaSpecItems,
-      setRogue6Scraps: state.setRogue6Scraps,
-      setRogue6ScrapSpecItems: state.setRogue6ScrapSpecItems,
-    })),
-  );
+  const { rogueInput, rogue6_utopia_spec_items, rogue6_scrap_spec_items, setRogue6Utopias, setRogue6UtopiaSpecItems, setRogue6Scraps, setRogue6ScrapSpecItems } =
+    useDamageCalculatorStore(
+      useShallow((state) => ({
+        rogueInput: state.rogueInput,
+        rogue6_utopia_spec_items: state.rogue6_utopia_spec_items,
+        rogue6_scrap_spec_items: state.rogue6_scrap_spec_items,
+        setRogue6Utopias: state.setRogue6Utopias,
+        setRogue6UtopiaSpecItems: state.setRogue6UtopiaSpecItems,
+        setRogue6Scraps: state.setRogue6Scraps,
+        setRogue6ScrapSpecItems: state.setRogue6ScrapSpecItems,
+      })),
+    );
 
   const difficulty = rogueInput.rogue_6.difficulty;
   const items = useGameDataStore((state) => state.items?.rogue_6);
@@ -72,6 +51,7 @@ export default memo(function Rogue6Selector() {
           {weatherItems.map((ut) => (
             <StyledGridItem
               key={ut.id}
+              $text={ut.description}
               $selected={rogueInput.rogue_6.utopias.includes(ut.id)}
               onClick={() => setRogue6Utopias(ut.id)}
               $disabled={ut.disabled}
@@ -95,12 +75,7 @@ export default memo(function Rogue6Selector() {
       <StyledTitle>乌托邦</StyledTitle>
       <StyledGridContainer $cols={4}>
         {variationItems.map((va) => (
-          <StyledGridItem
-            key={va.id}
-            $selected={rogueInput.rogue_6.utopias.includes(va.id)}
-            onClick={() => setRogue6Utopias(va.id)}
-            $disabled={va.disabled}
-          >
+          <StyledGridItem key={va.id} $text={va.description} $selected={rogueInput.rogue_6.utopias.includes(va.id)} onClick={() => setRogue6Utopias(va.id)} $disabled={va.disabled}>
             <StyledGridItemInner>
               <StyledGridItemIcon>
                 <LazyImage src={va.url} alt={va.name} />
@@ -118,12 +93,7 @@ export default memo(function Rogue6Selector() {
       <StyledTitle>零件</StyledTitle>
       <StyledGridContainer $cols={4}>
         {rogue6_scrap_spec_items.map((sc) => (
-          <StyledGridItem
-            key={sc.id}
-            $selected={rogueInput.rogue_6.scraps.includes(sc.id)}
-            onClick={() => setRogue6Scraps(sc.id)}
-            $disabled={sc.disabled}
-          >
+          <StyledGridItem key={sc.id} $text={sc.description} $selected={rogueInput.rogue_6.scraps.includes(sc.id)} onClick={() => setRogue6Scraps(sc.id)} $disabled={sc.disabled}>
             <StyledGridItemInner>
               <StyledGridItemIcon>
                 <LazyImage src={sc.url} alt={sc.name} />

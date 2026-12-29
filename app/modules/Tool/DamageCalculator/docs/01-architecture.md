@@ -1,6 +1,16 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
+  - app/modules/Tool/DamageCalculator/layout/media.ts
+  - app/modules/Tool/DamageCalculator/layout/use-page-update.ts
+  - app/modules/Tool/DamageCalculator/scheme/metrics.ts
+  - app/modules/Tool/DamageCalculator/layout/Setup.tsx
+  - app/modules/Tool/DamageCalculator/layout/PhoneNavbar.tsx
+  - app/modules/Tool/DamageCalculator/layout/CalculatorLayout.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/DamageResult.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicPage.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/relic-use.ts
+  - app/modules/Tool/DamageCalculator/TopicSpecSection/TopicSpecSelector.tsx
   - app/modules/Tool/DamageCalculator/calculator/CalcCenter.tsx
   - app/modules/Tool/DamageCalculator/calculator/calculator.ts
   - app/modules/Tool/DamageCalculator/calculator/index.ts
@@ -11,11 +21,12 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/stage-rune.ts
   - app/modules/Tool/DamageCalculator/topics/index.ts
   - app/modules/Tool/DamageCalculator/topics/difficulty.ts
-  - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/Environment.tsx
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/black-list.ts
   - app/modules/Tool/DamageCalculator/skill-status.ts
+  - app/modules/Tool/DamageCalculator/scheme/scheme.ts
+  - app/modules/Tool/DamageCalculator/relics/status.ts
   - app/modules/Tool/index.tsx
   - app/stores/damageCalculatorStore.ts
   - app/stores/damageCalculator/slices/calculatorSlice.ts
@@ -149,7 +160,7 @@ CalcCenter 用两个独立的 useEffect 维护**两份**几乎相同的 BuffCont
 | 包含 ①analyzeChar（养成） | 是 | **否** |
 | ⑤analyzeEnemySpec 的入参 | `enemySpec` + `enemyData` + `stageData` + `levelData`（**含关卡 rune**） | 仅 `enemySpec`（**不含关卡 rune**） |
 | 写回 store 的 action | `setGlobalAnalysisResult`（calculatorSlice） | `setRelicAnalysisResult`（calculatorSlice） |
-| 消费方 | 真正的计算（`CalculatorInput.buffContext`）、敌人表达式与面板 | `RelicSection/BuffPanel.tsx` 与 `RelicSection/RelicSelector.tsx` 的"Buff 一览"，经 `CalculatorHelper.outputAdditionEntry` 转为字符串列表 |
+| 消费方 | 真正的计算（`CalculatorInput.buffContext`）、敌人表达式与面板 | `RelicSection/BuffPanel.tsx` 的"Buff 一览"，经 `CalculatorHelper.outputAdditionEntry` 转为字符串列表 |
 
 存在原因：Buff 一览面板回答的是"**我选的藏品/主题环境给了多少加成**"，干员的信赖、潜能、模组属于养成而非环境加成，混进去会让面板数字与藏品描述对不上；而实际计算必须含养成。两份 context 因此刻意分叉。
 
@@ -181,14 +192,14 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 | useEffect ③ | enemyBase、globalAnalysisResult | `setEnemyExpression`（敌人属性表达式树，供面板悬浮公式） |
 | useMemo `enemyInput` | enemyBase、globalAnalysisResult | 敌人最终面板数值，**不写入 store**，仅在组件内传给计算 |
 | useEffect ④ | charInput、enemyInput、globalAnalysisResult、selectedRelics、rogueInput 等 | `calculator(input)` → `setCalcOutput`；同时 `CalculatorHelper.print` 打印标准日志 |
-| useEffect ⑤ | charInput、resultView、rogueInput、stageId、敌人和它的词条、藏品和主题机制上改过的 | 存到 `calculatorStorage`（`app/stores/damageCalculator/localStorage.ts`） |
+| useEffect ⑤ | charInput、resultView、summaryTop、rogueInput、stageId、敌人和它的词条、藏品和主题机制上改过的 | 存到 `calculatorStorage`（`app/stores/damageCalculator/localStorage.ts`） |
 | useEffect ⑥ | `[]`（每次进页面） | 从存档恢复，见第 6 节 |
 
 计算入口 `calculator/calculator.ts` 的 `calculator` 只做一件事：按 `input.charData.name` 从注册表取干员实现并调用。结果消费方：
 
-- `OperatorSection/DamageResult.tsx` ← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），经 `result-view.ts` 的 `formulaView` 换成要显示的几行。它是「公式估算」：后端给出了伤害时收在详细版最下面，后端给不出数时才直接摆出来；
-- `EnemySection/EnemyDisplay.tsx`、`EnemySection/EnemyMiniPreview.tsx` ← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
-- `RelicSection/BuffPanel.tsx`、`RelicSection/RelicSelector.tsx` ← `relicAnalysisResult`。
+- `OperatorSection/DamageResult.tsx` ← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），经 `result-view.ts` 的 `formulaView` 换成要显示的几行。它是「公式估算」：后端给出了伤害时收在详细版最下面，后端说算不了时才直接摆出来。没连上、没算出来的不拿它顶上，写「计算失败 · 重试」（`result-state.ts` 的 `resultState`）；
+- `EnemySection/EnemyCard.tsx` ← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
+- `RelicSection/BuffPanel.tsx` ← `relicAnalysisResult`。
 
 判断"改了 X 为什么没重算"时，按此链路检查：X 是否进了 store → 是否出现在 CalcCenter 对应 useEffect 的依赖数组 → 对应 analyze 段是否消费了它。三处缺一即静默不重算。
 
@@ -198,10 +209,10 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 
 | 下拉 | 组件 | 数据 |
 |---|---|---|
-| 主题 | `EnemySection/TopicSelector.tsx` | 后端 `topics` 中 `getTopicConfig` 查得到的主题 |
+| 主题 | `EnemySection/Environment.tsx` | 后端 `topics` 中 `getTopicConfig` 查得到的主题 |
 | 难度 | 同上 | `getDifficultyOptions` |
 | 科技树 | 同上 | `ALL_TOPIC_TECHTREE_BUFF`，即各主题的 `techTree` |
-| 层数 | `EnemySection/StageSelector.tsx` | `getLayerOptions` |
+| 层数 | 同上 | `getLayerOptions` |
 | 区域 | 同上 | `getNavOfZone`，去掉没有关卡的分区 |
 
 选中区域或关卡时，层数会按配置自动切换。规则见 [11-topic-config.md](11-topic-config.md) 第 3 节。
@@ -235,7 +246,7 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 ### 木桩跳过表达式与加成
 
-敌人名为 `木桩` 时走完全不同的分支：CalcCenter 的 useEffect ③ 直接 `setEnemyExpression({})`（不构建任何表达式）；`calculateEnemyAttr` 开头直接返回 `enemyBase` 原值，不应用任何乘区。木桩属性由用户在 `EnemySection/EnemyDisplay.tsx` 中手动编辑，作为"自定义靶子"使用。验证藏品对敌人侧的效果时不要选木桩——所有敌人侧乘区都不会生效。
+敌人名为 `木桩` 时走完全不同的分支：CalcCenter 的 useEffect ③ 直接 `setEnemyExpression({})`（不构建任何表达式）；`calculateEnemyAttr` 开头直接返回 `enemyBase` 原值，不应用任何乘区。木桩属性由用户在 `EnemySection/EnemyCard.tsx` 中手动编辑，边填边生效，作为"自定义靶子"使用。验证藏品对敌人侧的效果时不要选木桩——所有敌人侧乘区都不会生效。
 
 ### 关卡数据按最终关卡文件加载
 
@@ -268,6 +279,9 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | 手填的加成，伺烛客、化境地块 | 每名干员一份 | 默认，每名干员的都清 |
 | 场景选项、干员特殊配置 | 只有页面上这名干员的，换干员就回到默认 | 默认 |
 | 结果看简洁版还是详细版 | 一份 | 不变 |
+| 手机摘要位置 `summaryTop`，旧存档缺省为贴底 | 一份 | 不变 |
+| 手机主指标 `preferredMetric` | 只在页面内共享，不存本地 | 不变 |
+| 最近选过的干员、每件藏品带上过几次 | 一份 | 不变 |
 
 **写**：`CalcCenter` 的 effect ⑤ 用 `writeTopic`（`calcUtils/savedTopic.ts`）存主题这一侧，用 `writeOperator`（`calcUtils/savedOperator.ts`）存干员这一侧。藏品、机制、手填加成、场景选项、特殊配置都只记改过的，没动过的不记，以后默认值变了才跟得上。没选敌人时 `enemyName` 也是木桩的 id，靠有没有 `dummy` 分清。
 
@@ -295,7 +309,13 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 **改机制的层数、勾选、停用走 `editSpecItem`，不要直接改列表。** 灵感、岁时、通宝这些列表由面板组件按难度重建，用户改过的另记在 `specItemEdits`，重建以后由 `settleSpecItems`（`calcUtils/specItems.ts`）补回去。每次都从面板建好时的样子补起，所以清掉 `specItemEdits` 就回到默认。
 
-**重置**：底栏的「重置」（`RelicSection/ResetButton.tsx`）调用 `resetInputs`。它不先弹窗确认，返回一个撤销用的函数，点提示条里的「撤销」就把页面和存档放回重置之前。先取关卡数据再动别的，取不到时什么都不变。加了新的用户输入，要同时想好存不存、重置清不清，并加进 `slices/gameDataSlice.ts` 的 `INPUTS`，不然撤销时放不回去。
+**手机常用藏品**由 `RelicSection/relic-use.ts` 的 `noteRelicUse` 记录。退出藏品库时只记相对进入时新增的件，藏品页直接选入时记一次。改层数、勾选、停用和恢复不增加次数。`frequentRelics` 只排列当前主题和难度下的候选，次数多的在前，同次数按最近使用时间降序。
+
+**重置**：底栏或标签旁的「重置」（`RelicSection/ResetButton.tsx`）调用 `resetInputs`。它不先弹窗确认，返回一个撤销用的函数，点提示条里的「撤销」就把页面和存档放回重置之前。先取关卡数据再动别的，取不到时什么都不变。加了新的用户输入，要同时想好存不存、重置清不清，并加进 `slices/gameDataSlice.ts` 的 `INPUTS`，不然撤销时放不回去。
+
+**显示偏好和更新**：切换主指标不发请求。只有一个敌人时不重复显示主目标，没有技能总伤时退回可用指标。详细页的简洁切换不覆盖电脑端偏好。重新计算时，上一份数字只用于过渡，不能用来锁定、复制或记录试选前的结果。
+
+**锁定对比**：`captureInputs` 按同一张 `INPUTS` 记下现在摆的一切，返回放回去的函数。锁定的基准（`uiSlice` 的 `baseline`）存三样：写成字的方案（`scheme/scheme.ts` 的 `describeScheme`）、当时的结果、这个函数。结果不再重算，不存本地：换到别的页面再回来还在，刷新就没了。哪里不一样由 `scheme/diff.ts` 比两份方案，加了新的用户输入也要写进 `describeScheme`，不然对比里看不出来、复制出去的文字里也没有。藏品库的「还原」用的是同一个函数。
 
 ## 7. 模块目录地图
 
@@ -318,9 +338,11 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 | `calculator/simulate-core.ts`、`calculator/simulate/` | 废弃的逐帧模拟残骸，勿在其上开发（[08](08-simulate-and-legacy.md)） |
 | `wasm.d.ts` | 从未接入的 WASM 类型残留（[08](08-simulate-and-legacy.md)） |
 | `topics/` | 每主题一份声明式配置与难度解释器（[11](11-topic-config.md)） |
-| `OperatorSection/` | 干员区 UI：选择器、养成面板、属性表达式展示；`ScenarioOptions` 是场景选项；`DamageResult` 是伤害结果，分简洁（`ResultSimple`）、详细（`ResultDetail`）两版，后端算的和公式的先由 `result-view.ts` 换成同一个形状；`ResultNotes`、`result-notices.ts` 是「未计入」和「计算假设」 |
-| `EnemySection/` | 敌人区 UI：主题/关卡/敌人选择、敌人面板、`EnemySpecSelector` 特殊词条配置表（[05](05-topic-spec-and-enemy-spec.md)） |
-| `RelicSection/` | 藏品弹层、层数输入、底栏 `FooterPanel` 与 Buff 一览 `BuffPanel` |
+| `layout/` | 页面骨架，`CalculatorLayout` 控制结果栏和手机摘要的停靠位置，`Setup` 切换配置标签时保留输入，`PhoneNavbar` 只在手机计算器上替换站点导航，`media.ts` 订阅窗口分界变化，`use-page-update.ts` 在发布版前台每五分钟检查入口清单变化，`parts.tsx` 各区块共用的小件 |
+| `OperatorSection/` | 左栏的干员配置（`OperatorConfig`）和选干员（`OperatorPicker`）；`ScenarioOptions` 是输出条件。右栏、手机摘要与详细页共用 `DamageResult` 和 `useComparison`，基准替换后的撤销在两处同步。现在是什么情况看 `result-state.ts`，分简洁（`ResultSimple`）、详细（`ResultDetail`）两版，后端算的和公式的先由 `result-view.ts` 换成同一个形状；`ResultCompare` 是方案对比；`ResultNotes`、`result-notices.ts` 是藏品件数、「未计入」和「计算假设」 |
+| `scheme/` | 一套方案写成字、两套怎么比、复制出去的文字 |
+| `EnemySection/` | 左栏的作战环境（`Environment`）和选中的敌人（`EnemyCard`）；切换关卡时清除上一名敌人的词条和插图。普通、紧急、领袖加强各是哪一关看 `stage-options.ts`；`EnemySpecSelector` 特殊词条配置表（[05](05-topic-spec-and-enemy-spec.md)） |
+| `RelicSection/` | 手机和平板的 `RelicPage` 与支持列表、集中两种显示的藏品库 `RelicLibrary` 共用分类、卡片和 `relic-filter.ts`。电脑底栏 `FooterPanel` 与 Buff 一览 `BuffPanel` |
 | `TopicSpecSection/` | 主题加成弹层：rogue_4～6 的专用面板，rogue_1～3 的通用面板（[05](05-topic-spec-and-enemy-spec.md)） |
 | `DebugInfo/` | 仅 DEV 挂载的调试面板（[07](07-debugging.md)） |
 | `utils.ts` | 通用黑板的全部名单与选择器：key 白名单、黑名单、局内名单、层数同步组等（[03](03-relic-adaptation-guide.md)） |

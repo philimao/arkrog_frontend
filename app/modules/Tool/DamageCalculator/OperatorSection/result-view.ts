@@ -73,8 +73,8 @@ const LABELS: Record<PhaseKey, string> = { attack: "普攻期", skill: "技能�
 const exact = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const rounded = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 const attribute = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2, useGrouping: false });
-/** 还没算出来的数（`PENDING_VIEW` 里的）显示成「…」 */
-const orPending = (format: Intl.NumberFormat) => (value: number) => (Number.isNaN(value) ? "…" : format.format(value));
+/** 还没算出来的数（`blankView` 里的）显示成「—」 */
+const orPending = (format: Intl.NumberFormat) => (value: number) => (Number.isNaN(value) ? "—" : format.format(value));
 /** 详细版的数：最多两位小数，去掉末尾的 0，带千分位 */
 export const formatExact = orPending(exact);
 /** 简洁版的数：取整，带千分位 */
@@ -202,7 +202,22 @@ export function formulaView(output: CalculatorOutput): ResultView | null {
   return { phases, tiles: tilesOf(phases), mode: null, enemyCount: 1, enemies: [], range: null };
 }
 
-/** 还没有结果时照平常的样子排好，数字的位置都是「…」 */
+/** 摆法照旧，数字都换成「—」：重新计算等得久了、没有算出来的时候用 */
+export function blankView(view: ResultView): ResultView {
+  const orNull = (value: number | null) => (value === null ? null : NaN);
+  const phases = view.phases.map(
+    (phase): PhaseView => ({ ...phase, dps: orNull(phase.dps), parts: [], total: orNull(phase.total), seconds: orNull(phase.seconds), hits: orNull(phase.hits), atk: null, attackSpeed: null, singles: [] }),
+  );
+  return {
+    ...view,
+    phases,
+    tiles: tilesOf(phases),
+    enemies: view.enemies.map((enemy) => ({ ...enemy, attack: NaN, skill: NaN, cycle: NaN, share: 0 })),
+    range: null,
+  };
+}
+
+/** 还没有结果时照平常的样子排好，数字的位置都是「—」 */
 export const PENDING_VIEW: ResultView = (() => {
   const phases = (["attack", "skill", "cycle"] as const).map(
     (key): PhaseView => ({

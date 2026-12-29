@@ -1,169 +1,142 @@
-import { relicAlterToBasic } from "~/modules/Tool/DamageCalculator/utils";
-import { styled } from "styled-components";
-import { assetsHost } from "~/utils/tools";
-import type { RelicWrapper } from "~/types/gameData";
-import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import { COMPACT } from "../layout/media";
 import { Tooltip } from "@heroui/react";
+import { styled } from "styled-components";
+import { focusRing } from "~/components/ui/focus-ring";
+import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import type { RelicWrapper } from "~/types/gameData";
+import { assetsHost } from "~/utils/tools";
 import { manualRangeText } from "../manual-input";
-import { layerLabel, relicLayerLimit, shownLayerCap } from "../relics/layer-limit";
-import { useDraftText } from "../use-draft-text";
-import { getRelicNotes } from "../relics/notes";
+import { layerLabel, relicLayerLimit } from "../relics/layer-limit";
 import { isInactiveAtOperatorHp } from "../relics/operator-hp";
+import { RELIC_STATE_LABEL, relicStatus } from "../relics/status";
+import { useDraftText } from "../use-draft-text";
+import { relicAlterToBasic } from "../utils";
 import RelicConditionCheckbox from "./RelicConditionCheckbox";
-import { INACTIVE_LOOK, Uncounted } from "./Shared";
+import { INACTIVE_LOOK } from "./Shared";
 import { useSelectedRelics } from "./use-selected-relics";
 
-const StyledRelicItem = styled.div<{
-  $editable: boolean;
-  $userActive: boolean;
-}>`
+const StyledItem = styled.div<{ $editable: boolean }>`
   position: relative;
-  height: 100%;
-  aspect-ratio: 1;
-  cursor: pointer;
-  background: ${(props) => (props.$editable ? "var(--black-gray)" : "transparent")};
-  opacity: ${(props) => (props.$userActive ? "1" : "0.3")};
+  flex: none;
+  width: ${({ $editable }) => ($editable ? 40 : 48)}px;
+  height: ${({ $editable }) => ($editable ? 40 : 48)}px;
   user-select: none;
-  & > div > * {
-    pointer-events: ${(props) => (props.$userActive ? "auto" : "none")};
+  ${COMPACT} {
+    margin-right: ${(p) => (p.$editable ? 38 : 0)}px;
   }
 `;
-
-const StyledInner = styled.div`
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+/** 整格都能点：停用、恢复 */
+const StyledIcon = styled.button<{ $paused: boolean; $inactive: boolean }>`
+  width: 100%;
   height: 100%;
-  width: 200%;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+  opacity: ${({ $paused }) => ($paused ? 0.3 : 1)};
+  ${focusRing("2px")}
+  & > img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    ${({ $inactive }) => $inactive && INACTIVE_LOOK}
+  }
 `;
-
-const StyledRelicImg = styled.img<{ $inactive: boolean }>`
-  height: 100%;
-  object-fit: contain;
-  ${(props) => props.$inactive && INACTIVE_LOOK}
-`;
-
-const StyledCloseButton = styled.button`
+const StyledRemove = styled.button`
   position: absolute;
-  right: 0;
-  top: 0;
-  transform: translate(50%, -50%);
-  width: 1rem;
-  height: 1rem;
-  background: var(--black-gray);
-  color: white;
-  cursor: pointer;
+  ${COMPACT} {
+    && {
+      left: calc(100% + 4px);
+      top: 3px;
+      width: 34px;
+      height: 34px;
+      font-size: 18px;
+    }
+  }
+  right: -7px;
+  top: -7px;
+  width: 18px;
+  height: 18px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  border-radius: 50%;
-  font-size: 0.6rem;
+  justify-content: center;
+  background: #101010;
+  color: #dddddd;
+  font-size: 14px;
+  line-height: 1;
   &:hover {
     background: var(--ak-red);
+    color: white;
   }
+  ${focusRing("0px")}
 `;
-
-const StyledLayerWrapper = styled.div`
+const StyledLayer = styled.input`
   position: absolute;
   right: 0;
   bottom: 0;
-  height: 1rem;
-  padding: 0 0.125rem;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  width: 26px;
+  height: 16px;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
   background: var(--black-gray);
-  & > input {
-    width: 1.5rem;
-    height: 100%;
-    text-align: right;
-  }
-  & > input:only-child {
-    text-align: center;
-  }
-  & > input:focus-visible {
-    outline: none;
+  &:focus {
+    outline: 1px solid var(--ak-blue);
   }
 `;
 
-export default function RelicItem({
-  relicWrapper: relicWrapper,
-  editable = false,
-}: {
-  relicWrapper: RelicWrapper;
-  editable?: boolean;
-}) {
-  const { updateRelic, setRelicLayer, toggleRelicSelection } = useDamageCalculatorStore();
-
-  const layer = useDraftText(relicWrapper.layer, (text) => setRelicLayer(relicWrapper.id, text));
-
+/** 已选藏品的小图标，底栏和藏品库共用。`editable` 是藏品库里的，多一个移除按钮 */
+export default function RelicItem({ relicWrapper, editable = false, simple = false }: { relicWrapper: RelicWrapper; editable?: boolean; simple?: boolean }) {
+  const updateRelic = useDamageCalculatorStore((state) => state.updateRelic);
+  const setRelicLayer = useDamageCalculatorStore((state) => state.setRelicLayer);
+  const toggleRelicSelection = useDamageCalculatorStore((state) => state.toggleRelicSelection);
   const relicData = useDamageCalculatorStore((state) => state.relicDataMap[state.rogueInput.topic][relicWrapper.id]);
+  const { id, name, usage, userActive, hasLayer } = relicWrapper;
+  const layer = useDraftText(relicWrapper.layer, (text) => setRelicLayer(id, text));
   const relic = { ...relicData, ...relicWrapper };
-  const layerCap = shownLayerCap(relic);
+  const status = relicStatus(relic);
   const inactive = isInactiveAtOperatorHp(relic, useSelectedRelics());
 
   return (
-    <Tooltip
-      delay={500}
-      closeDelay={150}
-      content={
-        <div>
-          <div>{relicWrapper.usage || "无"}</div>
-          {getRelicNotes(relic).map((note) => (
-            <Uncounted key={note}>{note}</Uncounted>
-          ))}
-          <RelicConditionCheckbox relic={relic} />
-        </div>
-      }
-    >
-      <StyledRelicItem
-        onClick={() => updateRelic(relicWrapper.id, "userActive", !relicWrapper.userActive)}
-        $userActive={relicWrapper.userActive}
-        $editable={editable}
+    <StyledItem $editable={editable}>
+      <Tooltip
+        delay={500}
+        closeDelay={150}
+        content={
+          <div className="max-w-72">
+            <b>{name}</b>
+            <div>{usage || "无"}</div>
+            {!userActive && <div>{RELIC_STATE_LABEL.paused}</div>}
+            {userActive && status && <div className="text-warning-yellow">{[RELIC_STATE_LABEL[status.state], ...status.reasons].join("：")}</div>}
+            <RelicConditionCheckbox relic={relic} />
+          </div>
+        }
       >
-        <StyledInner>
-          <StyledRelicImg
-            $inactive={inactive}
-            draggable={false}
-            src={assetsHost + `roguelike_topic_itempic/${relicAlterToBasic(relicWrapper.id)}.png`}
-            alt={relicWrapper.name}
-          />
-        </StyledInner>
-
-        {editable && (
-          <StyledCloseButton
-            onClick={(evt) => {
-              evt.stopPropagation();
-              toggleRelicSelection(relicWrapper.id);
-            }}
-            tabIndex={-1}
-          >
-            <span>X</span>
-          </StyledCloseButton>
-        )}
-        {relicWrapper.hasLayer && (
-          <StyledLayerWrapper>
-            <input
-              type="text"
-              aria-label={`${relicWrapper.name}：${layerLabel(relic)}`}
-              title={manualRangeText(relicLayerLimit(relic))}
-              value={layer.text}
-              onChange={(evt) => layer.setText(evt.target.value)}
-              onClick={(evt) => evt.stopPropagation()}
-              onKeyDown={(evt) => evt.key === "Enter" && evt.currentTarget.blur()}
-              onBlur={layer.commit}
-            />
-            {layerCap !== undefined && <span>/{layerCap}</span>}
-          </StyledLayerWrapper>
-        )}
-        <RelicConditionCheckbox relic={relic} corner />
-      </StyledRelicItem>
-    </Tooltip>
+        <StyledIcon
+          type="button"
+          aria-pressed={userActive}
+          aria-label={`${name}：${userActive ? "停用" : "恢复"}`}
+          $paused={!userActive}
+          $inactive={inactive}
+          onClick={() => updateRelic(id, "userActive", !userActive)}
+        >
+          <img draggable={false} src={`${assetsHost}roguelike_topic_itempic/${relicAlterToBasic(id)}.png`} alt="" />
+        </StyledIcon>
+      </Tooltip>
+      {!simple && hasLayer && (
+        <StyledLayer
+          type="text"
+          inputMode="numeric"
+          aria-label={`${name}：${layerLabel(relic)}`}
+          title={manualRangeText(relicLayerLimit(relic))}
+          value={layer.text}
+          onChange={(evt) => layer.setText(evt.target.value)}
+          onKeyDown={(evt) => evt.key === "Enter" && evt.currentTarget.blur()}
+          onBlur={layer.commit}
+        />
+      )}
+      {!simple && <RelicConditionCheckbox relic={relic} corner />}
+      {editable && (
+        <StyledRemove type="button" aria-label={`移除${name}`} onClick={() => toggleRelicSelection(id)}>
+          ×
+        </StyledRemove>
+      )}
+    </StyledItem>
   );
 }

@@ -62,10 +62,9 @@ export default function Rogue4Selector() {
           return (
             <StyledGridItem
               key={fragment.id}
+              $text={fragment.description}
               $selected={rogueInput.rogue_4.inspiration === fragment.id}
-              onClick={() =>
-                setRogue4Inspiration(rogueInput.rogue_4.inspiration === fragment.id ? undefined : fragment.id)
-              }
+              onClick={() => setRogue4Inspiration(rogueInput.rogue_4.inspiration === fragment.id ? undefined : fragment.id)}
             >
               <StyledGridItemInner>
                 <StyledGridItemIcon>
@@ -88,6 +87,7 @@ export default function Rogue4Selector() {
           return (
             <StyledGridItem
               key={disaster.id}
+              $text={disaster.description}
               $selected={rogueInput.rogue_4.disaster === disaster.id}
               onClick={() => setRogue4Disaster(rogueInput.rogue_4.disaster === disaster.id ? undefined : disaster.id)}
             >
@@ -280,8 +280,7 @@ const disasters: Record<string, ITopicSpecConfig> = {
   rogue_4_disaster_6: {
     id: "rogue_4_disaster_6",
     name: "拥挤年代",
-    functionDesc: (blackboard: BlackboardData[]) =>
-      `可部署人数-${blackboard.find((item) => item.key === "deploy")?.value ?? 0}`,
+    functionDesc: (blackboard: BlackboardData[]) => `可部署人数-${blackboard.find((item) => item.key === "deploy")?.value ?? 0}`,
     values: [
       [{ key: "global_buff_normal", blackboard: [{ key: "deploy", value: 1, valueStr: null }] }],
       [{ key: "global_buff_normal", blackboard: [{ key: "deploy", value: 2, valueStr: null }] }],
@@ -299,8 +298,7 @@ const disasters: Record<string, ITopicSpecConfig> = {
   rogue_4_disaster_8: {
     id: "rogue_4_disaster_8",
     name: "繁荣年代",
-    functionDesc: (blackboard: BlackboardData[]) =>
-      `战场的宝箱出现概率大幅提升，我方单位最大生命值提升${(blackboard.find((item) => item.key === "max_hp")?.value ?? 0) * 100}%`,
+    functionDesc: (blackboard: BlackboardData[]) => `战场的宝箱出现概率大幅提升，我方单位最大生命值提升${(blackboard.find((item) => item.key === "max_hp")?.value ?? 0) * 100}%`,
     values: [
       [{ key: "char_attribute_mul", blackboard: [{ key: "max_hp", value: 0.2, valueStr: null }] }],
       [{ key: "char_attribute_mul", blackboard: [{ key: "max_hp", value: 0.3, valueStr: null }] }],

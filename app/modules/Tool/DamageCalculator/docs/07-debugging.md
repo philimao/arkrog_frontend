@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
@@ -11,7 +11,6 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/index.ts
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/DebugInfo/DebugInfo.tsx
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/BuffPanel.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/result-view.ts
@@ -34,7 +33,7 @@ sources:
 | 藏品判定日志 | console.group（每次重算自动打印） | calculator/helper.ts 的 `debugRelic` 开关 + `applyRelic` |
 | 标准打印 | console.group + console.table | calculator/helper.ts 的 `CalculatorHelper.print`（CalcCenter 每次核心计算后调用） |
 | 加成详细表 | console.table | calculator/helper.ts 的 `CalculatorHelper.printAdditionContext` |
-| 单藏品生效词条 | 藏品卡片下的文字（默认关闭） | calculator/helper.ts 的 `printRelic` + RelicSection/RelicsContainer.tsx 的局部 `debugRelic` |
+| 单藏品生效词条 | 函数 | calculator/helper.ts 的 `CalculatorHelper.printRelic`：给一份上下文和藏品名，返回它写进了哪些乘区。页面上没有调用，断点里用 |
 | Buff 一览面板 | UI | calculator/helper.ts 的 `outputAdditionEntry` + RelicSection/BuffPanel.tsx |
 | 敌人面板公式弹层 | UI | app/modules/Tool/components/ExpressionDisplay.tsx |
 | DebugInfo 面板 | UI（仅开发环境） | DebugInfo/DebugInfo.tsx |
@@ -51,8 +50,6 @@ calculator/helper.ts 导出 `export const debugRelic = true`——**硬编码常
 >
 > 1. calculator/blackboard.ts 的 `commonCharRelicBlackboard.isActive` 用 throw/catch 做控制流，catch 里的 `console.log("*** buff不生效 ***")` **没有**被 `debugRelic` 包裹——即使把开关改成 false，这一行仍会打印，且因为分组日志没了，它会孤零零地出现、不知道属于哪个藏品。
 > 2. `commonEnemyRelicBlackboard.isActive` 在开头 `console.groupCollapsed` 之后，所有提前 `return false` 的分支**不会执行 `console.groupEnd`**，只有走到"`*** buff生效 ***`"的成功路径才关组。结果是：一旦某个 buff 在敌人侧判定失败，后续日志会被错误地嵌套进这个未关闭的分组里。看到诡异的嵌套层级，先怀疑这里，不要怀疑你的眼睛。
-
-另外，RelicSection/RelicsContainer.tsx 内还有一个**同名但独立**的局部常量 `debugRelic`（默认 false）。把它改为 true 后，每张藏品卡片下方会直接渲染该藏品对当前干员/关卡/敌人的生效词条（实现：对单个藏品跑一遍 `applyRelic`，再用 `printRelic` 提取）。源码注释明确提醒：开这个局部开关时应把 helper 的 `debugRelic` 关掉，否则每张卡片渲染都会触发一轮判定日志，控制台会被刷爆。
 
 ### 1.2 每次计算打印什么、怎么读
 
@@ -116,7 +113,7 @@ calculator/helper.ts 导出 `export const debugRelic = true`——**硬编码常
 
 1. **控制台**："加成详细打印"组里 `console.log(context)` → 展开可疑乘区 → 展开 `children` → 看每个节点的 `tooltip` 与 `value`；`NumericLiteralNode` 还可能带 `source` 字段（原始 `{relic, buff}` 引用），可直接定位到解包数据。
 2. **UI（敌人面板）**：非木桩敌人的属性数值是 app/modules/Tool/components/ExpressionDisplay.tsx 渲染的弹层——点击数值展开表达式树，悬浮每个数字 Chip 即显示该节点的 `tooltip`（来源名）。
-3. **UI（藏品卡片）**：开 RelicsContainer.tsx 的局部 `debugRelic`（见 1.1），单藏品的生效词条直接显示在卡片下。
+3. **断点**：对单件藏品跑一遍 `CalculatorHelper.applyRelic`，再用 `CalculatorHelper.printRelic(藏品名, context)` 取出它写进了哪些乘区。
 
 > ⚠️ `tooltip` 是事实上的标识符，不只是给人看的：`printRelic`、`printAdditionContext` 的行聚合、`applyAnyRelics` 的"已实现"判定（第 5 节）全部靠 `tooltip` 与 `relic.name` 的字符串相等。独立黑板的 `apply` 里若把 tooltip 写成硬编码字面量而非 `relic.name`（`rogue_3_relic_book_7` 曾硬编码"断杖-波纹"，已改），一旦上游改名或被别的藏品复用同一注册键，溯源与有效性判定会整体失配。断杖-和声就因此在 rogue_3 里一直被置灰。新写独立黑板一律用 `relic.name`，见 [03-relic-adaptation-guide.md](./03-relic-adaptation-guide.md)。
 

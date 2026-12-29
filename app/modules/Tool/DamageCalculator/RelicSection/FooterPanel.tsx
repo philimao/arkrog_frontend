@@ -12,16 +12,17 @@ import { useShallow } from "zustand/react/shallow";
 import OperatorHpOption from "~/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption";
 import RelicItem from "~/modules/Tool/DamageCalculator/RelicSection/RelicItem";
 import ResetButton from "~/modules/Tool/DamageCalculator/RelicSection/ResetButton";
+import { DOCK_HEIGHT } from "../layout/media";
 import TopicSpecTrigger from "../TopicSpecSection/TopicSpecTrigger";
 
 const StyledFooterPanel = styled.footer`
   width: 100vw;
-  height: 5rem;
+  height: ${DOCK_HEIGHT}px;
   position: fixed;
   left: 0;
   bottom: 0;
   background: var(--black-gray);
-  box-shadow: 0 -5px 10px 0 #18d1ff80;
+  border-top: 1px solid var(--ak-blue);
   padding: 0.5rem 2rem 0.5rem 1rem;
   display: flex;
   align-items: center;
@@ -48,6 +49,9 @@ const ToastAboveFooter = createGlobalStyle`
 
 export default function FooterPanel() {
   const relicsContainerRef = useRef<HTMLDivElement>(null);
+  /** 收起藏品库以后，焦点回到打开它的那一格 */
+  const openButton = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
   const { showRelics, toggleShowRelics, setSelectedIds, setTopicSpecItems } = useDamageCalculatorStore();
   const relicsState = useDamageCalculatorStore(useShallow((state) => state.relicWrapperMap[state.rogueInput.topic]));
   const selectedIds = useDamageCalculatorStore(useShallow((state) => state.rogueInput[state.rogueInput.topic].relics));
@@ -56,6 +60,11 @@ export default function FooterPanel() {
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
+
+  useEffect(() => {
+    if (wasOpen.current && !showRelics) openButton.current?.focus({ preventScroll: true });
+    wasOpen.current = showRelics;
+  }, [showRelics]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     setIsDragging(true);
@@ -109,7 +118,7 @@ export default function FooterPanel() {
           <div className="absolute left-0 bottom-full max-w-full bg-black-gray">
             <OperatorHpOption />
           </div>
-          <StyledRelicCount onClick={toggleShowRelics}>
+          <StyledRelicCount ref={openButton} aria-haspopup="dialog" onClick={toggleShowRelics}>
             <Badge
               content="未选择"
               isInvisible={selectedIds.length > 0}
@@ -124,11 +133,11 @@ export default function FooterPanel() {
             </Badge>
           </StyledRelicCount>
           {/* 底部藏品列表 */}
-          <div className="flex flex-auto h-full overflow-hidden">
+          <div className="flex min-w-0 flex-1 h-full overflow-hidden">
             {/* 底部藏品列表 - 滚动区域 */}
             <div
               ref={relicsContainerRef}
-              className="flex gap-2 w-full h-full p-2 overflow-auto flex-nowrap scrollbar-hide cursor-grab active:cursor-grabbing select-none"
+              className="flex items-center gap-2 w-full h-full px-2 overflow-auto flex-nowrap scrollbar-hide cursor-grab active:cursor-grabbing select-none"
               onMouseDown={handleMouseDown}
             >
               {selectedIds

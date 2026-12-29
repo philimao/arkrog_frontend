@@ -1,3 +1,5 @@
+import type { ResultView } from "~/modules/Tool/DamageCalculator/OperatorSection/result-view";
+import type { Scheme } from "~/modules/Tool/DamageCalculator/scheme/scheme";
 import type { StateCreator } from "zustand";
 import type { BuffContext } from "~/modules/Tool/DamageCalculator/calculator";
 import type { EnemySpec, EnemySpecConfig } from "~/modules/Tool/DamageCalculator/EnemySection/EnemySpecSelector";
@@ -188,6 +190,8 @@ export interface SlicedCalcGameDataActions {
    * 返回的函数把一切放回重置之前；没有重置成（等关卡数据时又切了别的）就没有返回
    */
   resetInputs: () => Promise<(() => void) | undefined>;
+  /** 记下现在摆的一切。返回的函数把它们放回去 */
+  captureInputs: () => () => void;
   /** 设置肉鸽难度 */
   setRogueDifficulty: (difficulty: number) => void;
   /** 设置肉鸽区域 */
@@ -462,7 +466,24 @@ export interface SlicedCalcUIState {
   /** 是否显示肉鸽主题特殊效果选择器页面 */
   showTopicSpec: boolean;
   /** 伤害结果看哪一版。用户选过的存在本地 */
+  summaryTop: boolean;
+  /** 手机上希望突出的一项，不改动计算输入 */
+  preferredMetric: import("~/modules/Tool/DamageCalculator/scheme/metrics").Metric["key"];
   resultView: ResultViewMode;
+  /** 上次存在本地的都放回来了。没放完之前不知道有没有选过干员，先不摆选干员的列表 */
+  restored: boolean;
+  /** 锁定对比的基准。没有锁定的是 null */
+  baseline: Baseline | null;
+}
+
+/** 锁定时的一套方案和它的结果。结果不再重新算 */
+export interface Baseline {
+  scheme: Scheme;
+  view: ResultView;
+  /** 是公式估算的 */
+  formula: boolean;
+  /** 把页面上摆的换回这一套 */
+  restore: () => void;
 }
 
 /** 伤害结果的两版：简洁、详细 */
@@ -471,5 +492,9 @@ export type ResultViewMode = "simple" | "detail";
 export interface SlicedCalcUIActions {
   toggleShowRelics: () => void;
   toggleShowTopicSpec: () => void;
+  setSummaryTop: (top: boolean) => void;
+  setPreferredMetric: (key: SlicedCalcUIState["preferredMetric"]) => void;
   setResultView: (view: ResultViewMode) => void;
+  setRestored: (restored: boolean) => void;
+  setBaseline: (baseline: Baseline | null) => void;
 }

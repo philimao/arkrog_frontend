@@ -1,52 +1,41 @@
 import React, { useMemo } from "react";
 import { styled } from "styled-components";
 import type { CharAttribute } from "~/types/gameData";
-import { BuffContext, CalculatorHelper } from "../calculator";
+import { BuffContext } from "../calculator";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { PHONE } from "~/components/ui/media";
 import { AttrTag, type AttrCalcToken } from "~/modules/Tool/components/AttrDisplay";
 import { ExpressionGroupNode, NumericLiteralNode } from "~/modules/Tool/DamageCalculator/calculator/ast";
-import ExpressionDisplay, { EXPRESSION_CLASS } from "~/modules/Tool/components/ExpressionDisplay";
+import ExpressionDisplay from "~/modules/Tool/components/ExpressionDisplay";
 import { ExpressionUtil } from "~/modules/Tool/DamageCalculator/calculator/expression-util";
 import { getCharImpl } from "../calculator/impls";
 import type { EnginePublicPanel } from "../engine-api/types";
 import type { CharInput } from "~/stores/damageCalculator/calcTypes";
-import { mergeClassNameSafe } from "~/utils/tools";
+import { numeral } from "../layout/parts";
 import { useEnginePanel } from "./use-engine-result";
 
+/** 一行摆几项按这一块的宽度来：两栏时四项，窄了三项、两项 */
 const StyledAttributeWrapper = styled.div`
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  //grid-template-rows: repeat(6, auto);
-  gap: 0.5rem 1rem;
-  font-size: 0.8rem;
-  justify-content: center;
-  background: rgba(24, 24, 24, 0.7);
-  padding: 1rem;
-  /* 右边两块多宽是定的，剩下的都给这张表，三块的右边才和下面对齐 */
-  flex-grow: 1;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px 9px;
   & > div {
+    min-width: 0;
+    min-height: 32px;
+    padding: 0 9px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     background: var(--black-gray);
-    padding: 0 0.5rem;
-    height: 44px;
     white-space: nowrap;
     & > span:first-child {
-      font-weight: bold;
-      /* 名字和数字最少隔这么多。再宽的话，窗口 768px 宽时三块排不下 */
-      margin-right: 0.5rem;
+      font-size: 12px;
+      color: var(--light-gray);
     }
     & > div:last-child {
-      margin-left: auto;
-      font-family: "NovecentoWide", sans-serif;
-      padding: 0;
+      ${numeral}
+      font-size: 14px;
     }
-  }
-  /* 手机上正好占满一屏宽 */
-  ${PHONE} {
-    flex: none;
-    width: 100%;
   }
 `;
 
@@ -119,19 +108,25 @@ function matchEngine(expression: ExpressionGroupNode, value: number, outGame: nu
   return new ExpressionGroupNode("+", "面板").addChild(expression, new NumericLiteralNode(gap, "天赋、技能"));
 }
 
-export default function OperatorAttributes(props: { mode: "out_game" | "in_game" | "skill" }) {
+export type PanelMode = "out_game" | "in_game" | "skill";
+
+/** 面板上的一项：显示的数和它的算式。还在算的 `text` 是「…」，没有算式 */
+export interface PanelItem {
+  text: string;
+  expression: ExpressionGroupNode | null;
+  /** 重新计算等得久了，留着的数要变淡 */
+  stale: boolean;
+}
+
+/** 面板各项。面板表和干员区常驻的那三个数共用，两处才不会对不上 */
+export function usePanelItems(mode: PanelMode): Record<string, PanelItem> {
   const { charData, charInput } = useDamageCalculatorStore();
   // 局外面板用一直有的那份，刚部署完才有的不算
-  const context = useDamageCalculatorStore((state) => state.panelAnalysis[props.mode === "in_game" ? "base" : "skill"]);
-
-  const result = useMemo(
-    () => CalculatorHelper.calculateOutsidePanel({ charInput: charInput, context }),
-    [charInput, context],
-  );
+  const context = useDamageCalculatorStore((state) => state.panelAnalysis[mode === "in_game" ? "base" : "skill"]);
 
   /** 表里各项的算式 */
   const operatorExpression = useMemo((): Record<string, ExpressionGroupNode> => {
-    if (props.mode === "out_game") {
+    if (mode === "out_game") {
       return {
         maxHp: ExpressionUtil.operator_out_game_max_hp({ charInput, context }),
         atk: ExpressionUtil.operator_out_game_atk({ charInput, context }),
@@ -150,139 +145,68 @@ export default function OperatorAttributes(props: { mode: "out_game" | "in_game"
       };
     }
     let own = context;
-    if (props.mode === "skill") {
+    if (mode === "skill") {
       own = context.clone();
       getCharImpl(charData.name).applySkill({ charInput }, own);
     }
     const inGame = inGameExpressions(charInput, own);
-    if (NO_BLOCK[charData.subProfessionId] !== props.mode) return inGame;
+    if (NO_BLOCK[charData.subProfessionId] !== mode) return inGame;
     return { ...inGame, blockCnt: new ExpressionGroupNode("*", "阻挡数").addChild(inGame.blockCnt, new NumericLiteralNode(0, "特性")) };
-  }, [charData.name, charData.subProfessionId, charInput, context, props.mode]);
+  }, [charData.name, charData.subProfessionId, charInput, context, mode]);
 
-  const { panel, pending, stale } = useEnginePanel(props.mode === "skill" ? "skill" : "base");
+  const { panel, pending, stale } = useEnginePanel(mode === "skill" ? "skill" : "base");
   /** 局外面板不用引擎的 */
-  const fromEngine = props.mode !== "out_game" && (!!panel || pending);
+  const fromEngine = mode !== "out_game" && (!!panel || pending);
 
-  /** 引擎给的那四项。引擎只给数，点开看到的是公式的算式 */
-  const attribute = (key: keyof EnginePublicPanel, className: string) => {
-    const expression = operatorExpression[key];
-    if (!fromEngine) return <ExpressionDisplay mode={props.mode} expression={expression} className={className} />;
-    if (!panel)
-      return (
-        <div className={mergeClassNameSafe(EXPRESSION_CLASS, className)} title="正在计算">
-          …
-        </div>
-      );
-    return (
-      <ExpressionDisplay
-        mode={props.mode}
-        expression={matchEngine(expression, panel[key], OUT_GAME[key]({ charInput, context }).calculate())}
-        className={stale ? `${className} opacity-40` : className}
-        value={round(panel[key]).toString()}
-      />
-    );
-  };
+  const digits = mode === "out_game" ? 1 : 100;
+  return Object.fromEntries(
+    Object.entries(operatorExpression).map(([key, expression]): [string, PanelItem] => {
+      const own: PanelItem = { text: String(Math.round(expression.calculate() * digits) / digits), expression, stale: false };
+      // 引擎给的只有这四项。引擎只给数，点开看到的是公式的算式
+      if (!fromEngine || !Object.hasOwn(OUT_GAME, key)) return [key, own];
+      if (!panel) return [key, { text: "…", expression: null, stale: false }];
+      const item = key as keyof EnginePublicPanel;
+      const matched = matchEngine(expression, panel[item], OUT_GAME[item]({ charInput, context }).calculate());
+      return [key, { text: String(round(panel[item])), expression: matched, stale }];
+    }),
+  );
+}
 
-  // const color = key === "maxHp" ? "text-ak-blue" : key === "atk" ? "text-ak-red" : "";
-  // const className = "text-sm h-4 px-2 " + color;
+/** 一个能看来源的数。还在算的只有占位的「…」 */
+export function PanelNumber({ mode, item, className = "" }: { mode: PanelMode; item: PanelItem; className?: string }) {
+  if (!item.expression) return <div className={className} title="正在计算">{item.text}</div>;
+  return (
+    <ExpressionDisplay mode={mode} expression={item.expression} value={item.text} plain className={item.stale ? `${className} opacity-40` : className} />
+  );
+}
+
+const ITEMS: [key: string, label: string, className?: string][] = [
+  ["maxHp", "生命上限", "text-ak-blue"],
+  ["atk", "攻击力", "text-ak-red"],
+  ["def", "防御力"],
+  ["magicResistance", "法术抗性"],
+  ["cost", "部署费用"],
+  ["blockCnt", "阻挡数"],
+  ["attackSpeed", "攻击速度"],
+  ["baseAttackTime", "攻击间隔"],
+  ["respawnTime", "再部署时间"],
+  ["hpRecoveryPerSec", "每秒生命回复"],
+  ["spRecoveryPerSec", "每秒技力回复"],
+  ["damageScale", "伤害倍率"],
+  ["evadePhysical", "物理闪避率"],
+  ["evadeMagical", "法术闪避率"],
+];
+
+export default function OperatorAttributes({ mode }: { mode: PanelMode }) {
+  const items = usePanelItems(mode);
   return (
     <StyledAttributeWrapper>
-      {result && (
-        <>
-          <div>
-            <span>生命上限</span>
-            {attribute("maxHp", "text-sm h-4 px-2 text-ak-blue")}
-          </div>
-          <div>
-            <span>攻击力</span>
-            {attribute("atk", "text-sm h-4 px-2 text-ak-red")}
-          </div>
-          <div>
-            <span>防御力</span>
-            {attribute("def", "text-sm h-4 px-2")}
-          </div>
-          <div>
-            <span>法术抗性</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.magicResistance}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>部署费用</span>
-            <ExpressionDisplay mode={props.mode} expression={operatorExpression.cost} className="text-sm h-4 px-2" />
-          </div>
-          <div>
-            <span>阻挡数</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.blockCnt}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>攻击速度</span>
-            {attribute("attackSpeed", "text-sm h-4 px-2")}
-          </div>
-          <div>
-            <span>攻击间隔</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.baseAttackTime}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>再部署时间</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.respawnTime}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>每秒生命回复</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.hpRecoveryPerSec}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>每秒技力回复</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.spRecoveryPerSec}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>伤害倍率</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.damageScale}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>物理闪避率</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.evadePhysical}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-          <div>
-            <span>法术闪避率</span>
-            <ExpressionDisplay
-              mode={props.mode}
-              expression={operatorExpression.evadeMagical}
-              className="text-sm h-4 px-2"
-            />
-          </div>
-        </>
-      )}
+      {ITEMS.map(([key, label, className]) => (
+        <div key={key}>
+          <span>{label}</span>
+          <PanelNumber mode={mode} item={items[key]} className={className} />
+        </div>
+      ))}
     </StyledAttributeWrapper>
   );
 }

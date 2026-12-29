@@ -1,9 +1,11 @@
+import { COMPACT } from "../layout/media";
 import { styled } from "styled-components";
 import { type Dispatch, type SetStateAction, useRef } from "react";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { type AdditionEntry, CalculatorHelper } from "../calculator";
 
 const StyledBuffPanel = styled.div`
+  flex: none;
   display: flex;
   gap: 0.5rem;
 `;
@@ -21,6 +23,7 @@ export default function BuffPanel({ show, setShow }: { show: boolean; setShow: D
       {Object.keys(typeMap).map((type) => (
         <BuffTrigger
           type={type}
+          show={show}
           key={type}
           onClick={() => {
             // if (show) return;
@@ -42,13 +45,14 @@ export default function BuffPanel({ show, setShow }: { show: boolean; setShow: D
   );
 }
 
-const StyledBuffTrigger = styled.div`
+const StyledBuffTrigger = styled.button`
   height: 4rem;
   display: flex;
   gap: 1rem;
   color: var(--light-gray);
   user-select: none;
   cursor: pointer;
+  white-space: nowrap;
   & > div {
     text-align: center;
   }
@@ -64,6 +68,20 @@ const StyledBuffTriggerInfo = styled.div<{ $type: string }>`
 `;
 
 const StyledBuffTriggerInfoInner = styled.div`
+  ${COMPACT} {
+    && {
+      position: relative;
+      width: 100%;
+      height: auto;
+      bottom: auto;
+      padding: 14px;
+      flex-direction: column;
+      gap: 20px;
+    }
+    && > div {
+      width: 100%;
+    }
+  }
   & > div:first-child {
     font-size: 1.5rem;
     line-height: 1.75rem;
@@ -73,7 +91,7 @@ const StyledBuffTriggerInfoInner = styled.div`
   }
 `;
 
-function BuffTrigger({ type, onClick }: { type: string; onClick: () => void }) {
+function BuffTrigger({ type, show, onClick }: { type: string; show: boolean; onClick: () => void }) {
   const { relicAnalysisResult } = useDamageCalculatorStore();
 
   let additionEntry: AdditionEntry = {
@@ -86,14 +104,10 @@ function BuffTrigger({ type, onClick }: { type: string; onClick: () => void }) {
   }
 
   return (
-    <StyledBuffTrigger onClick={onClick}>
+    <StyledBuffTrigger type="button" aria-expanded={show} onClick={onClick}>
       <StyledBuffTriggerInfo $type={type}>
         <StyledBuffTriggerInfoInner>
-          <div>
-            {type === "operator"
-              ? additionEntry.out_game_char.length + additionEntry.in_game_char.length
-              : additionEntry.enemy.length}
-          </div>
+          <div>{type === "operator" ? additionEntry.out_game_char.length + additionEntry.in_game_char.length : additionEntry.enemy.length}</div>
           <div>{typeMap[type as never] + "加成"}</div>
         </StyledBuffTriggerInfoInner>
       </StyledBuffTriggerInfo>
@@ -111,6 +125,20 @@ const StyledBuffTooltip = styled.div<{ $show: boolean }>`
   height: 15rem;
   padding: 1rem 2rem;
   z-index: 1;
+  ${COMPACT} {
+    && {
+      position: relative;
+      width: 100%;
+      height: auto;
+      bottom: auto;
+      padding: 14px;
+      flex-direction: column;
+      gap: 20px;
+    }
+    && > div {
+      width: 100%;
+    }
+  }
   & > div:first-child {
     width: 63%;
   }
@@ -159,13 +187,17 @@ const StyledBuffTooltipText = styled.div<{ $type: string }>`
   grid-template-columns: repeat(${({ $type }) => ($type === "operator" ? 2 : 1)}, 1fr);
   grid-template-rows: repeat(6, auto);
   grid-auto-flow: column;
+  ${COMPACT} {
+    grid: auto-flow / 1fr;
+    grid-auto-flow: row;
+  }
   grid-auto-rows: auto;
   gap: 0.25rem;
   font-size: 0.9rem;
 `;
 
 /** Buff加成面板Tooltip */
-function BuffTooltip({ show }: { show: boolean }) {
+export function BuffTooltip({ show }: { show: boolean }) {
   const { relicAnalysisResult } = useDamageCalculatorStore();
 
   let additionEntry: AdditionEntry = {
@@ -184,11 +216,7 @@ function BuffTooltip({ show }: { show: boolean }) {
           <StyledBuffTooltipImg src={`/images/tool/calculator/${type}_buff.png`} alt="bg" />
           <StyledBuffTooltipTitle $type={type}>
             <span>{typeMap[type as never] + "加成"}</span>
-            <span>
-              {type === "operator"
-                ? additionEntry.out_game_char.length + additionEntry.in_game_char.length
-                : additionEntry.enemy.length}
-            </span>
+            <span>{type === "operator" ? additionEntry.out_game_char.length + additionEntry.in_game_char.length : additionEntry.enemy.length}</span>
           </StyledBuffTooltipTitle>
           <StyledBuffTooltipText $type={type}>
             {type === "operator" ? (

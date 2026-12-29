@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { styled } from "styled-components";
+import { css, styled } from "styled-components";
 import { PHONE } from "./media";
 
 const StyledGroup = styled.div`
@@ -10,7 +10,7 @@ const StyledGroup = styled.div`
 `;
 
 /** 每格里铺满一个透明的原生单选框：点哪里都行，方向键、读屏都用浏览器自带的 */
-const StyledSegment = styled.label`
+const StyledSegment = styled.label<{ $height?: number; $danger?: boolean }>`
   position: relative;
   flex: 1 0 auto;
   & > input {
@@ -59,6 +59,24 @@ const StyledSegment = styled.label`
       height: 2.75rem;
     }
   }
+  ${({ $height }) =>
+    $height &&
+    css`
+      && > span {
+        height: ${$height}px;
+        min-width: ${$height < 30 ? 50 : 64}px;
+        padding: 0 12px;
+        font-size: ${$height < 28 ? 12 : 13}px;
+      }
+    `}
+  ${({ $danger }) =>
+    $danger &&
+    css`
+      & > input:checked + span {
+        background: var(--ak-red);
+        color: white;
+      }
+    `}
 `;
 
 /** 几个互斥的短选项（2～6 个）并排摆开，点一下就选。选项多或者字长的用下拉 */
@@ -67,18 +85,22 @@ export function SegmentedControl<V extends string>({
   value,
   onChange,
   label,
+  height,
 }: {
-  options: { value: V; label: string }[];
+  /** `danger` 的选中时是红底白字，给「紧急」 */
+  options: { value: V; label: string; danger?: boolean }[];
   value: V;
   onChange: (value: V) => void;
   /** 给读屏的名字。看得见的标签由用的地方自己摆 */
   label: string;
+  /** 一格多高（px），两端都是这么高。不写是平常的 2.5rem，手机 2.75rem */
+  height?: number;
 }) {
   const name = useId();
   return (
     <StyledGroup role="radiogroup" aria-label={label}>
       {options.map((option) => (
-        <StyledSegment key={option.value}>
+        <StyledSegment key={option.value} $height={height} $danger={option.danger}>
           <input
             type="radio"
             name={name}

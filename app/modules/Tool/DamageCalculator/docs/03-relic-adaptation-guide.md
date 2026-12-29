@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-26
+last-verified: 2026-12-29
 sources:
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/calculator/impls.ts
@@ -18,7 +18,7 @@ sources:
   - app/modules/Tool/DamageCalculator/relics/same-key.ts
   - app/modules/Tool/DamageCalculator/relics/zone-buffs.ts
   - app/modules/Tool/DamageCalculator/RelicSection/use-selected-relics.ts
-  - app/modules/Tool/DamageCalculator/RelicSection/RelicsContainer.tsx
+  - app/modules/Tool/DamageCalculator/RelicSection/RelicCard.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicItem.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/RelicConditionCheckbox.tsx
   - app/modules/Tool/DamageCalculator/RelicSection/OperatorHpOption.tsx
@@ -35,6 +35,7 @@ sources:
   - app/stores/damageCalculator/slices/calculatorSlice.ts
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/use-rogue5-topic-spec-items.ts
   - app/modules/Tool/DamageCalculator/TopicSpecSection/components/Rogue5Selector.tsx
+  - app/modules/Tool/DamageCalculator/relics/status.ts
 ---
 
 # 藏品 / 通宝增益接入手册
@@ -296,7 +297,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 |---|---|---|
 | 匹配 | 藏品中文名，整件作废 | buff 黑板里任一词条的 `valueStr`，只停这一条 buff |
 | 检查位置 | `applyRelic` 开头 | 两个通用黑板的 `isActive`；`applyAnyRelics` 也跳过 |
-| 界面 | 置灰，不可选 | 整件没有别的效果写进乘区就置灰；还有别的效果的可选，卡片和图标提示里标「未计入」和是哪一样 |
+| 界面 | 置灰，不可选 | 整件没有别的效果写进乘区就置灰；还有别的效果的可选，卡片角上标「部分计入」，说明后面写是哪一样 |
 | 对已注册的独立黑板 | 有效 | **无效**：独立黑板先被分发，不经过这项检查 |
 
 **时间窗口型**（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md) 第 2 条）如果带有 `atk`、`max_hp` 这类通用 key，不处理就会被当成常驻加成。做法是把它的 `valueStr` 登记进 `disallowedValueStrs`，行尾注释写清持续时间。现有例子：坚御之手（60 秒内递减）、慑空之手（5 秒）、rogue_6 的波纹之手（3 秒）。整件藏品只有这一个效果时，两张名单的结果一样，都会置灰；同名藏品在别的主题里是另一种效果的（波纹之手），只能用 `disallowedValueStrs`，按名字拉黑会误伤。
@@ -376,7 +377,7 @@ registerRelicBlackboard("<上面抄准的 valueStr>", {
 
 1. 游戏自己的说明（藏品的 `usage`、机制的 `description`）原样显示，一个字不改。
 2. 控件、标签、数字、颜色、位置能说清的，不写句子：条件是勾选框后面的几个字，层数的上限是「/ 40」，没有加成的变灰。用不上的控件不显示。全站的写法见 [DESIGN.md](../../../../../DESIGN.md) 的「Voice & Content Strategy」。
-3. 没有算进结果的必须标：黄色「未计入」加是哪几样，不写为什么。整件都没有算的只有标签。结果区的「未计入」说的是和伤害有关、还没有算的，写成短语（「元素损伤」「有屏障时伤害提高」），不写键名；和伤害无关的（部署费用、地图、奖励、我方生存）不列。没有登记过的只写「有一部分效果」，怎么查、怎么登记见后端仓库的 `engine-client.md`。
+3. 没有算进结果的必须标（`relics/status.ts`）：整件都没有算的是灰色「未计入」；只算了一部分的是橙色「部分计入」，说明后面写「没有算：」加是哪几样，不写为什么。选中的藏品还要按现在的干员、敌人再看一遍，并上这次结果里说没有算的（`selectedRelicStatuses`），所以结果区的「计算假设」里不再单独列藏品。用户停用的写「已停用」，盖过前两种。通宝、主题机制照旧用黄色「未计入」。结果区的「未计入」说的是和伤害有关、还没有算的，写成短语（「元素损伤」「有屏障时伤害提高」），不写键名；和伤害无关的（部署费用、地图、奖励、我方生存）不列。没有登记过的只写「有一部分效果」，怎么查、怎么登记见后端仓库的 `engine-client.md`。
 4. 原文没写的数值只写数，如「+10%」。非解释不可的放标题旁的问号里，不超过 20 个字。
 5. 怎么来的、什么时候出现、按什么口径算，写进代码注释和文档。`relic-cards.test.ts`、`topic-mechanics.test.ts` 核对卡片和面板上没有多出来的字。
 

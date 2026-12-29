@@ -33,12 +33,15 @@ export function writeOperator(localState: CalculatorLocalState, { charInput, cha
   localState.charSpec = charInput.charSpec.filter(({ label, key }) => key !== defaults.get(label)).map(({ label, key }) => ({ label, key }));
 }
 
-/** 重置以后存档里还留着的：主题、干员和练度、看哪一版结果 */
-export function withoutInputs({ charName, resultView, charStates }: CalculatorLocalState, topic: RogueTopic): CalculatorLocalState {
+/** 重置以后存档里还留着的：主题、干员和练度、看哪一版结果、最近选过谁、各件藏品用过几次 */
+export function withoutInputs({ charName, resultView, summaryTop, recent, relicUse, charStates }: CalculatorLocalState, topic: RogueTopic): CalculatorLocalState {
   return {
     charName,
     topic,
     resultView,
+    summaryTop,
+    recent,
+    relicUse,
     charStates: Object.fromEntries(
       Object.entries(charStates).map(([name, saved]) => [name, saved && { ...saved, attributeModifier: undefined, candleHolder: false, dygmnyTile: false }]),
     ),

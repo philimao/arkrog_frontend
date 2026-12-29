@@ -1,12 +1,7 @@
+import { COMPACT } from "../../layout/media";
 import { memo, useEffect, useRef } from "react";
 import { useGameDataStore } from "~/stores/gameDataStore";
-import {
-  StyledGridContainer,
-  StyledGridItem,
-  StyledGridItemIcon,
-  StyledGridItemInner,
-  StyledGridItemTitle,
-} from "../TopicSpecSelector";
+import { StyledGridContainer, StyledGridItem, StyledGridItemIcon, StyledGridItemInner, StyledGridItemTitle } from "../TopicSpecSelector";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 import { assetsHost } from "~/utils/tools";
@@ -27,27 +22,19 @@ import { useDraftText } from "../../use-draft-text";
 export default memo(function Rogue5Selector() {
   console.count("Rogue5Selector");
   const { items, relics } = useGameDataStore(useShallow((state) => ({ items: state.items, relics: state.relics })));
-  const {
-    rogueInput,
-    rogue5_wrath_spec_items,
-    rogue5_copper_spec_items,
-    setRogue5Wraths,
-    setRogue5Coppers,
-    setRogue5WrathSpecItems,
-    setRogue5CopperSpecItems,
-    editSpecItem,
-  } = useDamageCalculatorStore(
-    useShallow((state) => ({
-      rogueInput: state.rogueInput,
-      setRogue5Wraths: state.setRogue5Wraths,
-      setRogue5Coppers: state.setRogue5Coppers,
-      rogue5_wrath_spec_items: state.rogue5_wrath_spec_items,
-      rogue5_copper_spec_items: state.rogue5_copper_spec_items,
-      setRogue5WrathSpecItems: state.setRogue5WrathSpecItems,
-      setRogue5CopperSpecItems: state.setRogue5CopperSpecItems,
-      editSpecItem: state.editSpecItem,
-    })),
-  );
+  const { rogueInput, rogue5_wrath_spec_items, rogue5_copper_spec_items, setRogue5Wraths, setRogue5Coppers, setRogue5WrathSpecItems, setRogue5CopperSpecItems, editSpecItem } =
+    useDamageCalculatorStore(
+      useShallow((state) => ({
+        rogueInput: state.rogueInput,
+        setRogue5Wraths: state.setRogue5Wraths,
+        setRogue5Coppers: state.setRogue5Coppers,
+        rogue5_wrath_spec_items: state.rogue5_wrath_spec_items,
+        rogue5_copper_spec_items: state.rogue5_copper_spec_items,
+        setRogue5WrathSpecItems: state.setRogue5WrathSpecItems,
+        setRogue5CopperSpecItems: state.setRogue5CopperSpecItems,
+        editSpecItem: state.editSpecItem,
+      })),
+    );
   /** 岁时天象 */
   useEffect(() => {
     const wrathList = getRogue5Wraths(rogueInput.rogue_5.difficulty);
@@ -64,8 +51,7 @@ export default memo(function Rogue5Selector() {
     const copperList = getRogue5Coppers(coppers);
 
     const specItems = copperList.map((copperWrapper) => {
-      const url =
-        assetsHost + `roguelike_topic_itempic/${copperWrapper.id.replace("_buff", "").replace(/_[abcd]$/, "")}.png`;
+      const url = assetsHost + `roguelike_topic_itempic/${copperWrapper.id.replace("_buff", "").replace(/_[abcd]$/, "")}.png`;
       return {
         ...copperWrapper,
         description: copperWrapper.usage,
@@ -94,12 +80,7 @@ export default memo(function Rogue5Selector() {
       <StyledGridContainer $cols={4}>
         {rogue5_wrath_spec_items.map((wr) => {
           return (
-            <StyledGridItem
-              key={wr.id}
-              $selected={rogueInput.rogue_5.wraths.includes(wr.id)}
-              onClick={() => setRogue5Wraths(wr.id)}
-              $disabled={wr.disabled}
-            >
+            <StyledGridItem key={wr.id} $text={wr.description} $selected={rogueInput.rogue_5.wraths.includes(wr.id)} onClick={() => setRogue5Wraths(wr.id)} $disabled={wr.disabled}>
               <StyledGridItemInner>
                 <StyledGridItemIcon>
                   <LazyImage src={wr.url} alt={wr.name} />
@@ -147,6 +128,7 @@ export default memo(function Rogue5Selector() {
                 return (
                   <StyledGridItem
                     key={copperWrapper.id}
+                    $text={copperWrapper.description}
                     $selected={rogueInput.rogue_5.coppers.includes(copperWrapper.id)}
                     onClick={() => setRogue5Coppers(copperWrapper.id)}
                     $disabled={copperWrapper.disabled}
@@ -169,10 +151,7 @@ export default memo(function Rogue5Selector() {
                           />
                         )}
                         {buffStrs.length > 0 && (
-                          <div
-                            className="text-tiny mt-2 pt-2 whitespace-pre-wrap"
-                            style={{ borderTop: "1px solid var(--ak-blue)" }}
-                          >
+                          <div className="text-tiny mt-2 pt-2 whitespace-pre-wrap" style={{ borderTop: "1px solid var(--ak-blue)" }}>
                             {buffStrs.join("\n")}
                           </div>
                         )}
@@ -200,6 +179,17 @@ const StyledLayerWrapper = styled.div`
   display: flex;
   gap: 0.5rem;
   position: absolute;
+  ${COMPACT} {
+    && {
+      position: static;
+      height: 36px;
+      justify-content: center;
+    }
+    && > input {
+      width: 42px;
+      font-size: 16px;
+    }
+  }
   right: 0;
   top: 0;
   height: 1rem;
@@ -220,21 +210,15 @@ const StyledLayerWrapper = styled.div`
   }
 `;
 
-function LayerInput({
-  value,
-  limit,
-  updateLayer,
-}: {
-  value: number;
-  limit: ManualLimit;
-  updateLayer: (layer: number) => void;
-}) {
+function LayerInput({ value, limit, updateLayer }: { value: number; limit: ManualLimit; updateLayer: (layer: number) => void }) {
   const layer = useDraftText(value, (text) => updateLayer(parseCopperLayer(text, limit)));
   return (
     <StyledLayerWrapper>
       <span>共计投出</span>
       <input
         type="text"
+        aria-label="共计投出"
+        inputMode="numeric"
         title={manualRangeText(limit)}
         value={layer.text}
         onChange={(evt) => layer.setText(evt.target.value)}

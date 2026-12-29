@@ -251,6 +251,7 @@ export interface CharAttribute {
   sleepImmune: boolean;
   frozenImmune: boolean;
   levitateImmune: boolean;
+  palsyImmune?: boolean;
   disarmedCombatImmune: boolean;
   fearedImmune: boolean;
 }
@@ -472,12 +473,6 @@ export interface EnemySkillData {
   blackboard: BlackboardData[] | null;
 }
 
-/** 图鉴里的一条机制：普通的一条、小标题（各形态、各阶段）、能被沉默的一条 */
-export interface EnemyAbility {
-  text: string;
-  textFormat: "NORMAL" | "TITLE" | "SILENCE";
-}
-
 export interface EnemyData {
   id: string;
   level: 0 | 1 | 2;
@@ -512,6 +507,7 @@ export interface EnemyData {
     sleepImmune: DefinedData<boolean>;
     frozenImmune: DefinedData<boolean>;
     levitateImmune: DefinedData<boolean>;
+    palsyImmune: DefinedData<boolean>;
     disarmedCombatImmune: DefinedData<boolean>;
     fearedImmune: DefinedData<boolean>;
   };
@@ -533,8 +529,6 @@ export interface EnemyData {
   talentBlackboard: BlackboardData[] | null;
   skills: EnemySkillData[] | null;
   spData: null;
-  /** 图鉴里的机制说明。木桩、没写机制的敌人、以前缓存的关卡数据里都没有这一项 */
-  abilityList?: EnemyAbility[];
 }
 
 /** 敌人输入数据结构 */
@@ -612,6 +606,8 @@ export interface EnemyAttribute {
   frozenImmune: boolean;
   /** 浮空免疫 */
   levitateImmune: boolean;
+  /** 麻痹免疫 */
+  palsyImmune?: boolean;
   /** 缴械免疫 */
   disarmedCombatImmune: boolean;
   /** 恐惧免疫 */

@@ -20,6 +20,14 @@ interface Control {
 }
 let controls: Control[] = [];
 vi.doMock("~/components/ui/SegmentedControl", () => ({ SegmentedControl: (props: Control) => (controls.push(props), null) }));
+interface SelectProps {
+  "aria-label": string;
+  array: { key: string; label: string }[];
+  selectedKeys: string[];
+  onSelectionChange: (keys: Set<string>) => void;
+}
+let selects: SelectProps[] = [];
+vi.doMock("~/modules/Tool/components/ToolSelect", () => ({ default: (props: SelectProps) => (selects.push(props), null) }));
 // 几个计算器模块互相引用，要先从入口进
 await import("~/modules/Tool/DamageCalculator/calculator");
 const { ScenarioOptions } = await import("~/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions");
@@ -31,6 +39,7 @@ const catalogOf = (scenarioOptions: unknown[]) => ({
 });
 const render = (patch: object = {}) => {
   controls = [];
+  selects = [];
   Object.assign(state, patch);
   return renderToStaticMarkup(createElement(ScenarioOptions));
 };
@@ -55,6 +64,15 @@ test("每个选项一排按钮，名字、能选的、现在的值都来自清�
   controls[0].onChange("0");
   controls[3].onChange("2");
   expect(setEngineScenario.mock.calls).toEqual([[{ policy: "burst", blocking: false }], [{ policy: "burst", count: 2 }]]);
+});
+
+test("多于 6 档的用下拉，不用一长排按钮；写回去的一样是数字", () => {
+  const stacks = { ...count, key: "stacks", label: "叠层", min: 0, max: 10, default: 10 };
+  render({ engineCatalog: catalogOf([{ ...count, max: 6 }, stacks]) });
+  expect(shown()).toEqual(["几个敌人"]);
+  expect(selects.map((select) => [select["aria-label"], select.array.map(({ label }) => label).join(), select.selectedKeys])).toEqual([["叠层", "0,1,2,3,4,5,6,7,8,9,10", ["10"]]]);
+  selects[0].onSelectionChange(new Set(["3"]));
+  expect(setEngineScenario.mock.calls).toEqual([[{ policy: "burst", stacks: 3 }]]);
 });
 
 test("没有标题和说明文字：选项的说明收在问号里，几选一里每一项的说明不显示", () => {

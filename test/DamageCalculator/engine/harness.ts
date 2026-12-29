@@ -170,6 +170,7 @@ export async function createCalculator(): Promise<Calculator> {
       skillTable: skill_table,
       // 和界面一样，要带哪些召唤物看引擎的清单
       tokenIds: catalog.operators.find(({ id }) => id === charId)?.tokenIds ?? [],
+      needs: catalog.operators.find(({ id }) => id === charId)?.needs,
       scenario: { blocking: false, enemyControlled: false, ...scenario },
       sim,
     };

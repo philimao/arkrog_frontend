@@ -3,7 +3,7 @@ import { styled } from "styled-components";
 import { PHONE } from "~/components/ui/media";
 import { Tag } from "~/components/ui/Tag";
 import { DamageBar, DamageMark, DamageMarks, Numeral, numeral, ShareBar } from "./result-parts";
-import { formatAttribute, formatExact, formatRange, type PhaseView, type ResultView } from "./result-view";
+import { formatShare, formatAttribute, formatExact, formatRange, type PhaseView, type ResultView } from "./result-view";
 
 const StyledBlocks = styled.div`
   display: flex;
@@ -87,10 +87,11 @@ const StyledParts = styled.div`
   flex-direction: column;
   gap: 0.5rem;
 `;
-const Parts = ({ parts }: Pick<PhaseView, "parts">) => (
+/** 没有 DPS 的（瞬发的技能）写占比 */
+const Parts = ({ parts, dps: whole }: Pick<PhaseView, "parts" | "dps">) => (
   <StyledParts>
     <DamageBar parts={parts} />
-    <DamageMarks parts={parts} text={({ dps }) => formatExact(dps)} />
+    <DamageMarks parts={parts} text={({ dps, share }) => (whole === null ? formatShare(share) : formatExact(dps))} />
   </StyledParts>
 );
 
@@ -162,11 +163,11 @@ function PhaseTable({ view: { phases, enemyCount, range }, note }: { view: Resul
                 </StyledName>
               </th>
               <td>
-                <StyledDps $main={main}>{formatExact(phase.dps)}</StyledDps>
+                <StyledDps $main={main}>{phase.dps === null ? "-" : formatExact(phase.dps)}</StyledDps>
                 {main && <Spread range={range} />}
               </td>
               <td>
-                <Parts parts={phase.parts} />
+                <Parts parts={phase.parts} dps={phase.dps} />
               </td>
               {stats.map(([key, , unit]) => (
                 <td key={key}>
@@ -341,11 +342,11 @@ function PhaseCard({ phase, main, note, range = null }: { phase: PhaseView; main
           {note}
         </StyledName>
         <div>
-          <StyledDps $main={main}>{formatExact(dps)}</StyledDps>
+          <StyledDps $main={main}>{dps === null ? "-" : formatExact(dps)}</StyledDps>
           <Spread range={range} />
         </div>
       </header>
-      <Parts parts={parts} />
+      <Parts parts={parts} dps={dps} />
       {stats.length > 0 && (
         <dl>
           {stats.map(([name, value]) => (

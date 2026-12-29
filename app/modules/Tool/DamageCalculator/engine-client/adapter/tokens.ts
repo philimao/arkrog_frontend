@@ -11,6 +11,15 @@ export function pickTokenFrame({ phases }: CharData, phaseLevel: number, level: 
   return phase?.attributesKeyFrames.length ? attributesAt(phase, level) : undefined;
 }
 
+/**
+ * 召唤物这时用哪个技能：和干员的技能同一个序号（死芒的仆役、机械师的“结构性原理”三个技能各不相同）。
+ * 那个序号上写着空的就是没有技能；召唤物的技能比干员少时取第一个
+ */
+export function tokenSkillId({ skills }: CharData, { skills: own = [] }: CharData, skillId: string): string | undefined {
+  const at = skills.findIndex((skill) => skill.skillId === skillId);
+  return (own[at] ?? own[0])?.skillId ?? undefined;
+}
+
 type Relic = RelicDataExt & RelicWrapper;
 
 /** 说的是干员本人站在哪、旁边有谁（支柱-援护、丝契之谜），或者层数填的是他自己受了几次伤害、隔了多久没开技能（老磨盘、鸣脊兽） */

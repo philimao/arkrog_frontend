@@ -449,8 +449,7 @@ export default function OperatorDisplay() {
           技能面板
         </a>
       </div>
-      {/* 手机上三块竖着排：横着放的话后两块在屏幕外面，页面又不能横着滑 */}
-      <div className="flex gap-4 max-md:flex-col">
+      <div className="flex gap-4">
         <OperatorAttributes mode={mode} />
         <OperatorModifier />
         <EnemyMiniPreview />

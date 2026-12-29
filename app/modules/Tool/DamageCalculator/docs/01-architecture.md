@@ -13,9 +13,6 @@ sources:
   - app/modules/Tool/DamageCalculator/topics/difficulty.ts
   - app/modules/Tool/DamageCalculator/EnemySection/TopicSelector.tsx
   - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyGrid.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyDrawer.tsx
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyPanel.tsx
   - app/modules/Tool/DamageCalculator/utils.ts
   - app/modules/Tool/DamageCalculator/black-list.ts
   - app/modules/Tool/DamageCalculator/skill-status.ts
@@ -190,7 +187,7 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 计算入口 `calculator/calculator.ts` 的 `calculator` 只做一件事：按 `input.charData.name` 从注册表取干员实现并调用。结果消费方：
 
 - `OperatorSection/DamageResult.tsx` ← `calcOutput`（普攻/技能/周期 × 物理/法术/真实/元素），经 `result-view.ts` 的 `formulaView` 换成要显示的几行。它是「公式估算」：后端给出了伤害时收在详细版最下面，后端给不出数时才直接摆出来；
-- `EnemySection/EnemyDisplay.tsx`、`EnemySection/EnemyPanel.tsx`（小卡 `EnemyMiniPreview.tsx` 和敌人抽屉 `EnemyDrawer.tsx` 共用）← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
+- `EnemySection/EnemyDisplay.tsx`、`EnemySection/EnemyMiniPreview.tsx` ← `enemyExpression`（表达式树逐级展开，tooltip 溯源加成来源）;
 - `RelicSection/BuffPanel.tsx`、`RelicSection/RelicSelector.tsx` ← `relicAnalysisResult`。
 
 判断"改了 X 为什么没重算"时，按此链路检查：X 是否进了 store → 是否出现在 CalcCenter 对应 useEffect 的依赖数组 → 对应 analyze 段是否消费了它。三处缺一即静默不重算。
@@ -206,8 +203,6 @@ CalcCenter 内部的全部反应单元（按源码顺序）：
 | 科技树 | 同上 | `ALL_TOPIC_TECHTREE_BUFF`，即各主题的 `techTree` |
 | 层数 | `EnemySection/StageSelector.tsx` | `getLayerOptions` |
 | 区域 | 同上 | `getNavOfZone`，去掉没有关卡的分区 |
-
-当前关卡的敌人列在 `EnemySection/EnemyGrid.tsx` 里，点一个就是 `setEnemyData`。「敌人」区块和敌人抽屉用的是同一个组件，两处选的结果一样；隐藏哪些占位单位也在这个文件里。抽屉由小卡上的「编辑」打开，机制那一块读 `enemyData.abilityList`，只用来看，不参与计算。
 
 选中区域或关卡时，层数会按配置自动切换。规则见 [11-topic-config.md](11-topic-config.md) 第 3 节。
 

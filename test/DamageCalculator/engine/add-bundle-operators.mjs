@@ -5,7 +5,7 @@
  *   node test/DamageCalculator/engine/add-bundle-operators.mjs 维什戴尔 莱伊
  *
  * 什么时候用：见后端仓库的 `engine-client.md` 第 6.3 节。
- * 只加干员，别的不动。整包刷新、补关卡（`backend-levels.json`）目前没有脚本，要另写。
+ * 只加干员，别的不动。补关卡用 `add-bundle-level.mjs`；整包刷新目前没有脚本，要另写。
  *
  * 干员的召唤物（后端的 `token_table`）一起带上，召唤物自己的技能并进 `skill_table`。
  * 加 `--tokens` 给数据包里已有的全部干员补召唤物（数据包是在后端开始下发召唤物之前生成的时候用）。
@@ -38,8 +38,8 @@ const res = await fetch(`${API}/gamedata/bundle-ext`);
 if (!res.ok) throw new Error(`/gamedata/bundle-ext ${res.status}`);
 const ext = await res.json();
 
-/** 和计算无关、每个版本都可能变或新增的字段，比较时不看：图鉴排序，80.x 新增的两项 */
-const UNRELATED = new Set(["sortIndex", "blockVolume", "isolateImmune"]);
+/** 和计算无关、每个版本都可能变或新增的字段，比较时不看：图鉴排序，80.x 新增的两项，模组的背景故事（数据包里不留） */
+const UNRELATED = new Set(["sortIndex", "blockVolume", "isolateImmune", "uniEquipDesc"]);
 const text = (value) => JSON.stringify(value, (key, v) => (UNRELATED.has(key) ? undefined : v));
 const same = (a, b) => text(a) === text(b);
 const changed = [];
@@ -94,6 +94,8 @@ for (const name of names) {
 if (changed.length > 0) throw new Error("不该到这里：" + changed.join("、"));
 
 bundle.activeChars = Object.values(ext.character_table).map((c) => c.name);
+// 模组的背景故事很长，计算用不到
+for (const equip of Object.values(bundle.ext.uniequip_table)) delete equip.uniEquipDesc;
 fs.writeFileSync(bundlePath, JSON.stringify(bundle), "utf8");
 for (const [table, ids] of Object.entries(added)) console.log(`${table} 新增 ${ids.length}：${ids.join("、") || "无"}`);
 console.log(`后端现在下发 ${bundle.activeChars.length} 个：${bundle.activeChars.join("|")}`);

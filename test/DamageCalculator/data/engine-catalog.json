@@ -408,6 +408,18 @@
        "default": {
         "melee": true,
         "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_siege2",
+          "minLevel": 1
+         },
+         {
+          "id": "uniequip_003_siege2",
+          "minLevel": 1
+         }
+        ]
        }
       },
       {
@@ -748,13 +760,11 @@
      "id": "skchr_leizi2_1",
      "scenarioOptions": [
       {
-       "key": "blocking",
+       "key": "enemyOnTile",
        "kind": "boolean",
-       "label": "阻挡敌人",
-       "default": {
-        "melee": true,
-        "ranged": false
-       }
+       "label": "敌人站在她那一格",
+       "description": "她技能外挡不住敌人；敌人被别人拦在她脚下时选是",
+       "default": false
       },
       {
        "key": "chargePolicy",
@@ -790,13 +800,11 @@
      "id": "skchr_leizi2_2",
      "scenarioOptions": [
       {
-       "key": "blocking",
+       "key": "enemyOnTile",
        "kind": "boolean",
-       "label": "阻挡敌人",
-       "default": {
-        "melee": true,
-        "ranged": false
-       }
+       "label": "敌人站在她那一格",
+       "description": "她技能外挡不住敌人；敌人被别人拦在她脚下时选是",
+       "default": false
       },
       {
        "key": "enemyCount",
@@ -812,13 +820,11 @@
      "id": "skchr_leizi2_3",
      "scenarioOptions": [
       {
-       "key": "blocking",
+       "key": "enemyOnTile",
        "kind": "boolean",
-       "label": "阻挡敌人",
-       "default": {
-        "melee": true,
-        "ranged": false
-       }
+       "label": "敌人站在她那一格",
+       "description": "她技能外挡不住敌人；敌人被别人拦在她脚下时选是",
+       "default": false
       },
       {
        "key": "enemyCount",
@@ -1235,6 +1241,2209 @@
     }
    ],
    "tokenIds": []
+  },
+  {
+   "id": "char_4229_aphris",
+   "name": "谬因",
+   "skills": [
+    {
+     "id": "skchr_aphris_1",
+     "scenarioOptions": [
+      {
+       "key": "relay",
+       "kind": "boolean",
+       "label": "使用“中继器”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_aphris_2",
+     "scenarioOptions": [
+      {
+       "key": "relay",
+       "kind": "boolean",
+       "label": "使用“中继器”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_aphris_3",
+     "scenarioOptions": [
+      {
+       "key": "relay",
+       "kind": "boolean",
+       "label": "使用“中继器”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1015_aglna2",
+   "name": "予愿安洁莉娜",
+   "skills": [
+    {
+     "id": "skchr_aglna2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_aglna2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_aglna2_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4235_thumpy",
+   "name": "珊比",
+   "skills": [
+    {
+     "id": "skchr_thumpy_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_thumpy_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_thumpy_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4217_makoto",
+   "name": "结城理",
+   "skills": [
+    {
+     "id": "skchr_makoto_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_makoto_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_makoto_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4134_cetsyr",
+   "name": "魔王",
+   "skills": [
+    {
+     "id": "skchr_cetsyr_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_cetsyr_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_cetsyr_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4228_closur",
+   "name": "可露希尔",
+   "skills": [
+    {
+     "id": "skchr_closur_1",
+     "scenarioOptions": [
+      {
+       "key": "allyBlocks",
+       "kind": "boolean",
+       "label": "援军挡着敌人",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_closur_2",
+     "scenarioOptions": [
+      {
+       "key": "allyBlocks",
+       "kind": "boolean",
+       "label": "援军挡着敌人",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_closur_3",
+     "scenarioOptions": [
+      {
+       "key": "allyBlocks",
+       "kind": "boolean",
+       "label": "援军挡着敌人",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1502_crosly",
+   "name": "弑君者",
+   "skills": [
+    {
+     "id": "skchr_crosly_1",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "没被敌人打伤过",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_crosly_2",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "没被敌人打伤过",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_crosly_3",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "没被敌人打伤过",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1052_kalts2",
+   "name": "凯尔希·思衡托",
+   "skills": [
+    {
+     "id": "skchr_kalts2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_kalts2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_kalts2_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4212_nasti",
+   "name": "娜斯提",
+   "skills": [
+    {
+     "id": "skchr_nasti_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_nasti_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_nasti_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_2025_shu",
+   "name": "黍",
+   "skills": [
+    {
+     "id": "skchr_shu_1",
+     "scenarioOptions": [
+      {
+       "key": "sameClass",
+       "kind": "boolean",
+       "label": "三名同职业",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "suiSquad",
+       "kind": "boolean",
+       "label": "四名岁干员",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_shu_2",
+     "scenarioOptions": [
+      {
+       "key": "sameClass",
+       "kind": "boolean",
+       "label": "三名同职业",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "suiSquad",
+       "kind": "boolean",
+       "label": "四名岁干员",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_shu_3",
+     "scenarioOptions": [
+      {
+       "key": "sameClass",
+       "kind": "boolean",
+       "label": "三名同职业",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "suiSquad",
+       "kind": "boolean",
+       "label": "四名岁干员",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "farmTile",
+       "kind": "boolean",
+       "label": "敌人在播种地块",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4145_ulpia",
+   "name": "乌尔比安",
+   "skills": [
+    {
+     "id": "skchr_ulpia_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_ulpia",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 10,
+       "default": 10,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_ulpia_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_ulpia",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 10,
+       "default": 10,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_ulpia_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_ulpia",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 10,
+       "default": 10,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1050_chen3",
+   "name": "赤刃明霄陈",
+   "skills": [
+    {
+     "id": "skchr_chen3_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_chen3",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_chen3_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_chen3_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_chen3",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "enemyHp",
+       "kind": "choice",
+       "label": "敌人剩余生命",
+       "choices": [
+        {
+         "value": "low",
+         "label": "20% 以下"
+        },
+        {
+         "value": "mid",
+         "label": "60%"
+        },
+        {
+         "value": "full",
+         "label": "满血"
+        }
+       ],
+       "default": "full"
+      }
+     ]
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "maxHp"
+   ]
+  },
+  {
+   "id": "char_4037_demetr",
+   "name": "贝洛内",
+   "skills": [
+    {
+     "id": "skchr_demetr_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyHp",
+       "kind": "choice",
+       "label": "敌人剩余生命",
+       "choices": [
+        {
+         "value": "low",
+         "label": "20% 以下"
+        },
+        {
+         "value": "mid",
+         "label": "60%"
+        },
+        {
+         "value": "full",
+         "label": "满血"
+        }
+       ],
+       "default": "low",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_demetr_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyHp",
+       "kind": "choice",
+       "label": "敌人剩余生命",
+       "choices": [
+        {
+         "value": "low",
+         "label": "20% 以下"
+        },
+        {
+         "value": "mid",
+         "label": "60%"
+        },
+        {
+         "value": "full",
+         "label": "满血"
+        }
+       ],
+       "default": "low",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_demetr_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyHp",
+       "kind": "choice",
+       "label": "敌人剩余生命",
+       "choices": [
+        {
+         "value": "low",
+         "label": "20% 以下"
+        },
+        {
+         "value": "mid",
+         "label": "60%"
+        },
+        {
+         "value": "full",
+         "label": "满血"
+        }
+       ],
+       "default": "low",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1047_halo2",
+   "name": "溯光星源",
+   "skills": [
+    {
+     "id": "skchr_halo2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_halo2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_halo2_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1051_headb2",
+   "name": "怒潮凛冬",
+   "skills": [
+    {
+     "id": "skchr_headb2_1",
+     "scenarioOptions": [
+      {
+       "key": "highlands",
+       "kind": "count",
+       "label": "旁边的高台",
+       "min": 0,
+       "max": 3,
+       "default": 2,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_headb2_2",
+     "scenarioOptions": [
+      {
+       "key": "highlands",
+       "kind": "count",
+       "label": "旁边的高台",
+       "min": 0,
+       "max": 3,
+       "default": 2,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_headb2_3",
+     "scenarioOptions": [
+      {
+       "key": "highlands",
+       "kind": "count",
+       "label": "旁边的高台",
+       "min": 0,
+       "max": 3,
+       "default": 2,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4193_lemuen",
+   "name": "蕾缪安",
+   "skills": [
+    {
+     "id": "skchr_lemuen_1",
+     "scenarioOptions": [
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_lemuen",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_lemuen_2",
+     "scenarioOptions": [
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_lemuen",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_lemuen_3",
+     "scenarioOptions": [
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_lemuen",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4138_narant",
+   "name": "娜仁图亚",
+   "skills": [
+    {
+     "id": "skchr_narant_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_narant_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_narant_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4058_pepe",
+   "name": "佩佩",
+   "skills": [
+    {
+     "id": "skchr_pepe_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_pepe_2",
+     "scenarioOptions": [
+      {
+       "key": "killSp",
+       "kind": "boolean",
+       "label": "击倒回满技力",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_pepe_3",
+     "scenarioOptions": [
+      {
+       "key": "killSp",
+       "kind": "boolean",
+       "label": "击倒回满技力",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_2027_wang",
+   "name": "望",
+   "skills": [
+    {
+     "id": "skchr_wang_1",
+     "scenarioOptions": [
+      {
+       "key": "lineStones",
+       "kind": "count",
+       "label": "一线上的棋子",
+       "min": 2,
+       "max": 3,
+       "default": 3,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_wang_2",
+     "scenarioOptions": [
+      {
+       "key": "lineStones",
+       "kind": "count",
+       "label": "一线上的棋子",
+       "min": 2,
+       "max": 3,
+       "default": 3,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_wang_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4121_zuole",
+   "name": "左乐",
+   "skills": [
+    {
+     "id": "skchr_zuole_1",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_zuole_2",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_zuole_3",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4132_ascln",
+   "name": "阿斯卡纶",
+   "skills": [
+    {
+     "id": "skchr_ascln_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_ascln_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_ascln_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4246_dminon",
+   "name": "国度",
+   "skills": [
+    {
+     "id": "skchr_dminon_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_dminon_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_dminon_3",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1044_hsgma2",
+   "name": "斩业星熊",
+   "skills": [
+    {
+     "id": "skchr_hsgma2_1",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_hsgma2_2",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_hsgma2_3",
+     "scenarioOptions": [
+      {
+       "key": "lowHp",
+       "kind": "boolean",
+       "label": "自身生命很低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4194_rmixer",
+   "name": "信仰搅拌机",
+   "skills": [
+    {
+     "id": "skchr_rmixer_1",
+     "scenarioOptions": [
+      {
+       "key": "ownBarrier",
+       "kind": "boolean",
+       "label": "自己的屏障还在",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rmixer",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_rmixer_2",
+     "scenarioOptions": [
+      {
+       "key": "ownBarrier",
+       "kind": "boolean",
+       "label": "自己的屏障还在",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rmixer",
+          "minLevel": 2
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_rmixer_3",
+     "scenarioOptions": [
+      {
+       "key": "ownBarrier",
+       "kind": "boolean",
+       "label": "自己的屏障还在",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_rmixer",
+          "minLevel": 2
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_2026_yu",
+   "name": "余",
+   "skills": [
+    {
+     "id": "skchr_yu_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_yu_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_yu_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4056_titi",
+   "name": "缇缇",
+   "skills": [
+    {
+     "id": "skchr_titi_1",
+     "scenarioOptions": [
+      {
+       "key": "hpAboveHalf",
+       "kind": "boolean",
+       "label": "生命高于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_titi_2",
+     "scenarioOptions": [
+      {
+       "key": "hpAboveHalf",
+       "kind": "boolean",
+       "label": "生命高于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "sleepZone",
+       "kind": "boolean",
+       "label": "敌人在沉睡范围",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_titi_3",
+     "scenarioOptions": [
+      {
+       "key": "hpAboveHalf",
+       "kind": "boolean",
+       "label": "生命高于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4230_mcnist",
+   "name": "机械师",
+   "skills": [
+    {
+     "id": "skchr_mcnist_1",
+     "scenarioOptions": [
+      {
+       "key": "tokenOut",
+       "kind": "boolean",
+       "label": "放“结构性原理”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mcnist_2",
+     "scenarioOptions": [
+      {
+       "key": "tokenOut",
+       "kind": "boolean",
+       "label": "放“结构性原理”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_mcnist_3",
+     "scenarioOptions": [
+      {
+       "key": "tokenOut",
+       "kind": "boolean",
+       "label": "放“结构性原理”",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10069_mcnist_mcgraf"
+   ],
+   "needs": [
+    "theme"
+   ]
+  },
+  {
+   "id": "char_450_necras",
+   "name": "死芒",
+   "skills": [
+    {
+     "id": "skchr_necras_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命较低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "recentKill",
+       "kind": "boolean",
+       "label": "不断击倒敌人",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_necras",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "skeletons",
+       "kind": "choice",
+       "label": "场上的仆役",
+       "choices": [
+        {
+         "value": "min",
+         "label": "最少"
+        },
+        {
+         "value": "plain",
+         "label": "3 只，没升级"
+        },
+        {
+         "value": "upgraded",
+         "label": "3 只，升过级"
+        }
+       ],
+       "default": "upgraded"
+      }
+     ]
+    },
+    {
+     "id": "skchr_necras_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命较低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "recentKill",
+       "kind": "boolean",
+       "label": "不断击倒敌人",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_necras",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "skeletons",
+       "kind": "choice",
+       "label": "场上的仆役",
+       "choices": [
+        {
+         "value": "min",
+         "label": "最少"
+        },
+        {
+         "value": "plain",
+         "label": "3 只，没升级"
+        },
+        {
+         "value": "upgraded",
+         "label": "3 只，升过级"
+        }
+       ],
+       "default": "upgraded"
+      }
+     ]
+    },
+    {
+     "id": "skchr_necras_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命较低",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "recentKill",
+       "kind": "boolean",
+       "label": "不断击倒敌人",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_necras",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "dragon",
+       "kind": "choice",
+       "label": "特殊仆役",
+       "choices": [
+        {
+         "value": "none",
+         "label": "没有"
+        },
+        {
+         "value": "plain",
+         "label": "没升级"
+        },
+        {
+         "value": "upgraded",
+         "label": "升满 6 次"
+        }
+       ],
+       "default": "upgraded"
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10043_necras_skeltn"
+   ]
+  },
+  {
+   "id": "char_1042_phatm2",
+   "name": "酒神",
+   "skills": [
+    {
+     "id": "skchr_phatm2_1",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_phatm2_2",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "useSummon",
+       "kind": "boolean",
+       "label": "使用“本能的召唤”",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_phatm2_3",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "palsyImmune"
+   ]
+  },
+  {
+   "id": "char_4204_mantra",
+   "name": "真言",
+   "skills": [
+    {
+     "id": "skchr_mantra_1",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mantra_2",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mantra_3",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "allyBurst",
+       "kind": "boolean",
+       "label": "队友打出爆发",
+       "default": true
+      },
+      {
+       "key": "allySkillCasts",
+       "kind": "count",
+       "label": "队友开技能次数",
+       "min": 0,
+       "max": 2,
+       "default": 2
+      }
+     ]
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "palsyImmune"
+   ]
+  },
+  {
+   "id": "char_1046_sbell2",
+   "name": "圣聆初雪",
+   "skills": [
+    {
+     "id": "skchr_sbell2_1",
+     "scenarioOptions": [
+      {
+       "key": "chargePolicy",
+       "kind": "choice",
+       "label": "一技能用法",
+       "choices": [
+        {
+         "value": "asap",
+         "label": "够一次就放"
+        },
+        {
+         "value": "burst",
+         "label": "攒满连放"
+        },
+        {
+         "value": "keep",
+         "label": "保持满充能"
+        }
+       ],
+       "default": "burst"
+      }
+     ]
+    },
+    {
+     "id": "skchr_sbell2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_sbell2_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "freezeImmune"
+   ]
+  },
+  {
+   "id": "char_4010_etlchi",
+   "name": "隐德来希",
+   "skills": [
+    {
+     "id": "skchr_etlchi_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_etlchi_2",
+     "scenarioOptions": [
+      {
+       "key": "secondScythe",
+       "kind": "boolean",
+       "label": "第二把血镰打得到",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_etlchi_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1040_blaze2",
+   "name": "烛煌",
+   "skills": [
+    {
+     "id": "skchr_blaze2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_blaze2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_blaze2_3",
+     "scenarioOptions": [
+      {
+       "key": "allyBurst",
+       "kind": "boolean",
+       "label": "队友打出爆发",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4146_nymph",
+   "name": "妮芙",
+   "skills": [
+    {
+     "id": "skchr_nymph_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_nymph_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_nymph_3",
+     "scenarioOptions": [
+      {
+       "key": "allyBurst",
+       "kind": "boolean",
+       "label": "队友打出爆发",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4226_veen",
+   "name": "维伊",
+   "skills": [
+    {
+     "id": "skchr_veen_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_veen_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_veen_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4026_vulpis",
+   "name": "忍冬",
+   "skills": [
+    {
+     "id": "skchr_vulpis_1",
+     "scenarioOptions": [
+      {
+       "key": "freshTarget",
+       "kind": "boolean",
+       "label": "交手不到十秒",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_vulpis",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_vulpis_2",
+     "scenarioOptions": [
+      {
+       "key": "freshTarget",
+       "kind": "boolean",
+       "label": "交手不到十秒",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_vulpis",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_vulpis_3",
+     "scenarioOptions": [
+      {
+       "key": "freshTarget",
+       "kind": "boolean",
+       "label": "交手不到十秒",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_vulpis",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1039_thorn2",
+   "name": "引星棘刺",
+   "skills": [
+    {
+     "id": "skchr_thorn2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_thorn2_2",
+     "scenarioOptions": [
+      {
+       "key": "allyInRange",
+       "kind": "boolean",
+       "label": "范围内有队友",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_thorn2_3",
+     "scenarioOptions": [
+      {
+       "key": "enclosed",
+       "kind": "boolean",
+       "label": "敌人在围绕区域里",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1038_whitw2",
+   "name": "荒芜拉普兰德",
+   "skills": [
+    {
+     "id": "skchr_whitw2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_whitw2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_whitw2_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1048_orchd2",
+   "name": "焰狐龙梓兰",
+   "skills": [
+    {
+     "id": "skchr_orchd2_1",
+     "scenarioOptions": [
+      {
+       "key": "powerCoat",
+       "kind": "boolean",
+       "label": "强击瓶生效",
+       "default": true
+      },
+      {
+       "key": "redeployNear",
+       "kind": "boolean",
+       "label": "部署回原位",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "chargePolicy",
+       "kind": "choice",
+       "label": "一技能用法",
+       "choices": [
+        {
+         "value": "asap",
+         "label": "够一次就放"
+        },
+        {
+         "value": "burst",
+         "label": "攒满连放"
+        },
+        {
+         "value": "keep",
+         "label": "保持满充能"
+        }
+       ],
+       "default": "keep"
+      }
+     ]
+    },
+    {
+     "id": "skchr_orchd2_2",
+     "scenarioOptions": [
+      {
+       "key": "powerCoat",
+       "kind": "boolean",
+       "label": "强击瓶生效",
+       "default": true
+      },
+      {
+       "key": "redeployNear",
+       "kind": "boolean",
+       "label": "部署回原位",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_orchd2_3",
+     "scenarioOptions": [
+      {
+       "key": "powerCoat",
+       "kind": "boolean",
+       "label": "强击瓶生效",
+       "default": true
+      },
+      {
+       "key": "redeployNear",
+       "kind": "boolean",
+       "label": "部署回原位",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4141_marcil",
+   "name": "玛露西尔",
+   "skills": [
+    {
+     "id": "skchr_marcil_1",
+     "scenarioOptions": [
+      {
+       "key": "manaAtDeploy",
+       "kind": "boolean",
+       "label": "部署时魔力攒满",
+       "default": false
+      },
+      {
+       "key": "laiosTeam",
+       "kind": "boolean",
+       "label": "莱欧斯小队满 4 人",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_marcil_2",
+     "scenarioOptions": [
+      {
+       "key": "manaAtDeploy",
+       "kind": "boolean",
+       "label": "部署时魔力攒满",
+       "default": false
+      },
+      {
+       "key": "laiosTeam",
+       "kind": "boolean",
+       "label": "莱欧斯小队满 4 人",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_marcil_3",
+     "scenarioOptions": [
+      {
+       "key": "manaAtDeploy",
+       "kind": "boolean",
+       "label": "部署时魔力攒满",
+       "default": false
+      },
+      {
+       "key": "laiosTeam",
+       "kind": "boolean",
+       "label": "莱欧斯小队满 4 人",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_4202_haruka",
+   "name": "遥",
+   "skills": [
+    {
+     "id": "skchr_haruka_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_haruka_2",
+     "scenarioOptions": [
+      {
+       "key": "healedAllies",
+       "kind": "count",
+       "label": "受治疗的队友",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_haruka_3",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "weight",
+    "levitateImmune"
+   ]
   }
  ],
  "noDamageSkills": {

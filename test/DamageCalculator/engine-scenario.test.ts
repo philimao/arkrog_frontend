@@ -177,13 +177,13 @@ describe("换干员、换技能", async () => {
     // 只有一技能有的选项，换到二技能就去掉，换回来是默认
     goTo("司霆惊蛰");
     store().setSkillKey("skchr_leizi2_1");
-    expect(now()).toEqual({ blocking: true, chargePolicy: "keep", enemyCount: 1 });
-    store().setEngineScenario({ blocking: false, chargePolicy: "asap" });
-    expect(now()).toEqual({ blocking: false, chargePolicy: "asap", enemyCount: 1 });
+    expect(now()).toEqual({ enemyOnTile: false, chargePolicy: "keep", enemyCount: 1 });
+    store().setEngineScenario({ enemyOnTile: true, chargePolicy: "asap" });
+    expect(now()).toEqual({ enemyOnTile: true, chargePolicy: "asap", enemyCount: 1 });
     store().setSkillKey("skchr_leizi2_2");
-    expect(now()).toEqual({ blocking: false, enemyCount: 1 });
+    expect(now()).toEqual({ enemyOnTile: true, enemyCount: 1 });
     store().setSkillKey("skchr_leizi2_1");
-    expect(now()).toEqual({ blocking: false, chargePolicy: "keep", enemyCount: 1 });
+    expect(now()).toEqual({ enemyOnTile: true, chargePolicy: "keep", enemyCount: 1 });
   });
 
   test("迷迭香 3 换模组、换等级、降练度：只有带着 3 级特限模组时才问范围，看的和发给引擎的是同一份", async () => {

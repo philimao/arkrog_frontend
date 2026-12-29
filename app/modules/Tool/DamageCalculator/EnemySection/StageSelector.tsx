@@ -7,14 +7,11 @@ import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import { styled } from "styled-components";
 import EnemyDisplay from "~/modules/Tool/DamageCalculator/EnemySection/EnemyDisplay";
 import { GridContainer } from "~/modules/Tool/components/Shared";
-import EnemyGrid, { ParasiticHint } from "./EnemyGrid";
 import { getNavOfZone } from "./enemyUtils";
 import { getLayerOptions } from "../topics";
 import { parseBlackboardEntry } from "../utils";
-import { cosHost } from "~/utils/tools";
-import type { StageData } from "~/types/gameData";
+import type { EnemyData, StageData } from "~/types/gameData";
 import {
-  useEffect,
   useRef,
   useState,
   type Dispatch,
@@ -74,13 +71,24 @@ const StyledEnemiesLabel = styled.div`
   &:empty {
     display: none;
   }
+  & > span.parasitic-hint {
+    color: var(--ak-red);
+  }
 `;
 
-/** 和右边的面板一样高，放不下的在框里滚 */
-const StyledEnemies = styled(EnemyGrid)`
+const StyledEnemies = styled.div`
   height: calc(100% - 1.75rem);
   overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 4rem);
+  gap: 0.5rem;
+  align-content: start;
+  align-items: start;
+  justify-content: center;
+  padding: 0.5rem;
+  background: var(--black-gray-70);
   box-shadow: 4px 4px 6px 0 rgba(0, 0, 0, 0.25);
+  user-select: none;
   &::-webkit-scrollbar {
     width: 4px;
   }
@@ -112,6 +120,26 @@ const StyledEnemies = styled(EnemyGrid)`
   }
 `;
 
+const StyledEnemy = styled.div<{ $selected: boolean }>`
+  box-shadow: ${({ $selected }) =>
+    $selected ? "0px 0px 10px 2px #FFF" : "none"};
+  width: 4rem;
+`;
+
+const ignoreEnemyNames = [
+  "温迪戈大盾",
+  "年代印痕",
+  "昔日道标",
+  "仅剩的创意",
+  "受符",
+];
+const ignoreEnemyIds = [
+  "enemy_1324_wdsdw", //萨卡兹悖谬裂变学徒（虚像）
+];
+
+/** 被恐卡兹寄生：头像上有小红点，死后会生成恐卡兹 */
+const isParasitized = (enemy: EnemyData) => !!enemy.talentBlackboard?.some(({ key, valueStr }) => key === "parasitic" && valueStr === "true");
+
 function stageLabel(stage?: StageData) {
   if (!stage) return "未选择";
   const name = stage.stageName || stage.name;
@@ -130,6 +158,7 @@ export default function StageSelector() {
     zones,
     stageId,
     stageData,
+    setEnemyData,
     setRogueZone,
     setRogueLayer,
   } = useDamageCalculatorStore();
@@ -259,9 +288,41 @@ export default function StageSelector() {
                   切换至{stageData.isElite ? "普通" : "紧急"}
                 </button>
               )}
-              <ParasiticHint />
+              {levelData.enemies.some(isParasitized) && (
+                <span className="parasitic-hint">
+                  ● 死后生成恐卡兹
+                </span>
+              )}
             </StyledEnemiesLabel>
-            <StyledEnemies />
+            <StyledEnemies>
+              {levelData.enemies
+                .filter(
+                  (enemy) =>
+                    !ignoreEnemyNames.includes(enemy.name.m_value!) &&
+                    !ignoreEnemyIds.includes(enemy.id),
+                )
+                .map((_enemyData) => {
+                  const parasitized = isParasitized(_enemyData);
+                  const displayName =
+                    _enemyData.displayName?.m_value || _enemyData.name.m_value;
+                  return (
+                    <StyledEnemy
+                      key={_enemyData.id}
+                      $selected={_enemyData.id === enemyData?.id}
+                      onClick={() => {
+                        setEnemyData(_enemyData);
+                      }}
+                    >
+                      <EnemyAvatar
+                        name={_enemyData.name.m_value}
+                        displayName={displayName!}
+                        fontSize="0.65rem"
+                        parasitized={parasitized}
+                      />
+                    </StyledEnemy>
+                  );
+                })}
+            </StyledEnemies>
           </div>
           <div>{enemyData && <EnemyDisplay />}</div>
         </StyledStageSelectorBody>

@@ -3,7 +3,7 @@ import { css, styled } from "styled-components";
 import { PHONE } from "~/components/ui/media";
 import { Tag } from "~/components/ui/Tag";
 import { DamageBar, DamageMarks, numeral } from "./result-parts";
-import { formatRounded, type ResultView } from "./result-view";
+import { formatRounded, formatShare, type ResultView } from "./result-view";
 
 /** 大块旁边的小块有几个。小块多，窄的时候大块自己占一行 */
 const StyledTiles = styled.dl<{ $rest: number }>`
@@ -95,7 +95,6 @@ const StyledNumber = styled.span<{ $main: boolean; $em: number; $long: boolean }
 `;
 
 /** 占比，取整。不到 1% 的不写成 0% */
-const percent = (share: number) => (share < 0.005 ? "<1%" : `${Math.round(share * 100)}%`);
 
 /** 简洁版：一个大数，旁边几个小的。`note` 跟在大数的名字后面 */
 export function ResultSimple({ view, note }: { view: ResultView; note: ReactNode }) {
@@ -119,7 +118,7 @@ export function ResultSimple({ view, note }: { view: ResultView; note: ReactNode
         <dd>
           {numberOf(main.value, true)}
           <DamageBar parts={main.parts} thick />
-          <DamageMarks parts={main.parts} text={({ share }) => percent(share)} />
+          <DamageMarks parts={main.parts} text={({ share }) => formatShare(share)} />
         </dd>
       </StyledTile>
       {rest.map(({ key, label, value, parts }) => (

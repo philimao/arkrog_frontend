@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, test } from "vitest";
 import fs from "node:fs";
 import { buildEngineInput } from "~/modules/Tool/DamageCalculator/engine-client/adapter";
-import { asTokenRelic, pickTokenFrame } from "~/modules/Tool/DamageCalculator/engine-client/adapter/tokens";
+import { asTokenRelic, pickTokenFrame, tokenSkillId } from "~/modules/Tool/DamageCalculator/engine-client/adapter/tokens";
 import { CalculatorHelper } from "~/modules/Tool/DamageCalculator/calculator";
 import { getRelicsData, getRelicWrappers } from "~/stores/damageCalculator/calcUtils/relicUtils";
 import routing from "../data/relic-routing.json";
@@ -198,6 +198,15 @@ describe("适配层：藏品、词条、干员", () => {
     const mutation = Object.values(TOPIC_CONFIGS as Record<string, Any>).flatMap((c) => (c.mechanics ?? []).flatMap((group: Any) => group.items)).find(({ id }: Any) => id === "rogue_2_mutation_8");
     const mutated = calculator.build({ topicItems: [{ ...mutation, userActive: true, layer: 1 }] });
     expect([mutated.operator.skill.initSp, mutated.modifiers.atkFinalMul, mutated.notices.unsupported]).toEqual([90, 0.25, []]);
+  });
+
+  test("扣初始技力的藏品：扣到 0 为止，扣过头几点另外写明；够扣的不写", async () => {
+    await calculator.prepare(svrash);
+    const own = calculator.build().operator.skill.initSp;
+    const minus = (sp: number) => relic("", "global_buff_stack", { key: "modify_sp[born]", sp, "selector.profession": "warrior|sniper|tank|medic|support|caster|special|pioneer" });
+    const skillWith = (sp: number) => calculator.build({ extraRelics: [{ ...minus(sp), id: "扣", name: "扣" }] }).operator.skill;
+    expect([skillWith(-20).initSp, "initSpShort" in skillWith(-20)]).toEqual([own - 20, false]);
+    expect(skillWith(-own - 15)).toMatchObject({ initSp: 0, initSpShort: 15 });
   });
 
   test("初始技力和定时回技力在同一件里：初始技力照算，算不了的那一样单独报", async () => {
@@ -740,6 +749,17 @@ describe("适配层：召唤物的数据", () => {
     expect((await calculator.prepare(loadSample("维娜·维多利亚三技能打高普尼克"))).operator).not.toHaveProperty("tokens");
   });
 
+  test("召唤物的技能跟着干员的技能走", () => {
+    const own = { skills: [1, 2, 3].map((n) => ({ skillId: `skchr_x_${n}` })) } as Any;
+    const tokenOf = (...ids: (string | null)[]) => ({ skills: ids.map((skillId) => ({ skillId })) }) as Any;
+    expect([1, 2, 3].map((n) => tokenSkillId(own, tokenOf("a", "b", "c"), `skchr_x_${n}`))).toEqual(["a", "b", "c"]);
+    // 只有二技能的时候有技能
+    expect([1, 2, 3].map((n) => tokenSkillId(own, tokenOf(null, "b", null), `skchr_x_${n}`))).toEqual([undefined, "b", undefined]);
+    // 比干员少的取第一个；一个都没有
+    expect(tokenSkillId(own, tokenOf("a"), "skchr_x_3")).toBe("a");
+    expect(tokenSkillId(own, {} as Any, "skchr_x_3")).toBeUndefined();
+  });
+
   test("敌人的攻击间隔把攻速算进去；免疫沉睡的才发那一项", async () => {
     await calculator.prepare(wisdel);
     const state = calculator.state();
@@ -748,6 +768,24 @@ describe("适配层：召唤物的数据", () => {
     expect(enemyOf({ sleepImmune: false })).not.toHaveProperty("sleepImmune");
     expect(enemyOf({ baseAttackTime: 3, attackSpeed: 150, sleepImmune: true })).toMatchObject({ attackIntervalSec: 2, sleepImmune: true });
     expect(enemyOf({ baseAttackTime: 0 })).not.toHaveProperty("attackIntervalSec");
+  });
+
+  test("木桩统一按 2 秒打一下，不看它带着的攻击间隔", async () => {
+    await calculator.prepare(wisdel);
+    const state = calculator.state();
+    const dummyWith = (baseAttackTime: number) =>
+      buildEngineInput({ ...state, enemyBase: { ...state.enemyBase, id: "enemy_000_dummy", name: "木桩", attributes: { ...state.enemyBase.attributes, baseAttackTime } } }).enemy;
+    // 自带的是 1，复制高普尼克得来的是 3.5
+    for (const own of [1, 3.5, 0]) expect(dummyWith(own)).toMatchObject({ id: "enemy_000_dummy", attackIntervalSec: 2 });
+  });
+
+  test("敌人的重量只给天赋看重量的干员发", async () => {
+    expect((await calculator.prepare(wisdel)).enemy).not.toHaveProperty("weight");
+    const angelina = { ...wisdel, operator: { ...wisdel.operator, id: "char_1015_aglna2", name: "予愿安洁莉娜", skillId: "skchr_aglna2_2" } };
+    // 高普尼克重量 4
+    expect((await calculator.prepare(angelina)).enemy).toMatchObject({ weight: 4 });
+    // 精零还没有那个天赋
+    expect((await calculator.prepare({ ...angelina, operator: { ...angelina.operator, phase: 0, level: 1, skillId: "skchr_aglna2_1", skillLevel: 1, potential: 0 } })).enemy).not.toHaveProperty("weight");
   });
 
   test("防御的初始值和加成的倍率：藏品、难度不算进初始值，直接改基础属性的算进去；没有加成就不发", async () => {

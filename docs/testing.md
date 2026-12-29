@@ -25,7 +25,6 @@ sources:
   - test/DamageCalculator/operator-display.test.ts
   - test/DamageCalculator/relic-cards.test.ts
   - test/DamageCalculator/enemy-specs.test.ts
-  - test/DamageCalculator/enemy-drawer.test.ts
   - test/DamageCalculator/use-draft-text.test.ts
   - test/DamageCalculator/damage-result.test.ts
   - test/DamageCalculator/result-view.test.ts
@@ -89,7 +88,7 @@ sources:
 
 ## 4. 测试套件现状
 
-2026-12-27 `pnpm test` 的运行结果：48 个测试文件中 41 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 632 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
+2026-12-28 `pnpm test` 的运行结果：47 个测试文件中 40 个通过、6 个默认跳过、1 个失败；失败的是 `index.test.ts` 的 4 个用例（另有 628 个用例通过、10 个跳过）。**除这 4 个以外，任何失败都是真问题。**
 
 只跑一部分时在后面加路径片段，例如 `pnpm test test/DamageCalculator/topic-`。
 
@@ -109,7 +108,6 @@ sources:
 | `relic-assigned-buffs.test.ts` | 「给了当前这名干员」的 7 件：落在哪个乘区、对哪个职业生效；有本地解包（`DATA_PATH`）时与 `charBuffData` 对账 |
 | `relic-routing.test.ts` | 曾经「算得出但算错」或「该算而没算」的藏品，应当落在哪个乘区、对谁生效；两件探针看不出来但确实生效的藏品 |
 | `enemy-specs.test.ts` | 敌人词条：每个选项加多少、写的减伤和算的一致、用哪种控件；年代之刺、饮泣之刺跟着难度走 |
-| `enemy-drawer.test.ts` | 敌人抽屉：只列当前关卡的敌人，和「敌人」区块是同一组；点了以后的状态和直接换成它一样；机制怎么显示、什么时候不显示；机制不影响发给后端的输入 |
 | `stage-rune.test.ts` | 关卡词条只改它该改的对象，先加后乘 |
 | `stage-level-file.test.ts` | 有替换文件的关卡取最后一项 |
 | `level-url.test.ts` | 关卡数据的地址带不带版本号，后端给不出版本号时退回去 |
@@ -138,7 +136,7 @@ sources:
 | `engine/adapter.test.ts` | 从计算器状态拼出发给后端的输入 |
 | `engine/notice-text.test.ts` | 结果区「未计入」的理由里没有内部键名，和伤害无关的不列 |
 | `engine/panel-effects.test.ts` | 会改面板的效果逐种核对：上不上面板 |
-| `test/components/ui.test.ts` | `app/components/ui/` 的通用组件和区块标题的切换：分段按钮、标签、问号、折叠条、图标按钮、抽屉的语义 |
+| `test/components/ui.test.ts` | `app/components/ui/` 的通用组件和区块标题的切换：分段按钮、标签、问号、折叠条的语义 |
 | `test/Tournament/team-avatar.test.ts` | 赛事表单里给队伍上传头像：只改那支队伍的头像，赛事图标和别的队伍不变 |
 
 三个 `topic-*` 测试各自防什么、防不住什么，见[模块 11 第 6 节](../app/modules/Tool/DamageCalculator/docs/11-topic-config.md#6-测试各防什么)。

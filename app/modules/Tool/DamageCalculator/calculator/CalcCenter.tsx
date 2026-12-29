@@ -328,6 +328,7 @@ export default function CalcCenter() {
         tokenTable: token_table,
         skillTable: skill_table,
         tokenIds: engineOperator.tokenIds,
+        needs: engineOperator.needs,
         scenario: resolveScenario(scenarioOptionsOf(engineCatalog, charInput.skillKey), engineScenario, charData.position),
       });
       // 先留着上一次的结果或原因，免得每改一次输入就闪一下

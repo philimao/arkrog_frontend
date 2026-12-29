@@ -66,6 +66,7 @@ export function parseEnemyData(enemyData: EnemyData): EnemyInput {
       sleepImmune: parseDefinedData(attributes.sleepImmune)!,
       frozenImmune: parseDefinedData(attributes.frozenImmune)!,
       levitateImmune: parseDefinedData(attributes.levitateImmune)!,
+      palsyImmune: parseDefinedData(attributes.palsyImmune)!,
       damageResistance: 0,
     },
     levelType: parseDefinedData(enemyData.levelType)!,

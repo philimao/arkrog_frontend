@@ -98,6 +98,13 @@ describe("引擎的几种情况", () => {
     expect(view.mode).toEqual({ text: "永久生效", tone: "neutral" });
   });
 
+  test("瞬发的技能没有技能期的 DPS：一两帧里打完，除出来是个没有意义的大数。总伤照给，构成按占比", () => {
+    const view = viewOf({ steady: three(segment(16, { phy: 12000, mag: 0, pure: 0 }, 18), segment(1 / 30, { phy: 0, mag: 22000, pure: 0 }, 14)) });
+    expect(view.phases.map(({ label, dps, total }) => [label, dps, total])).toEqual([["普攻期", 750, 12000], ["技能期", null, 22000], ["周期", 34000 / (16 + 1 / 30), 34000]]);
+    expect(view.phases[1].parts.map(({ type, share }) => [type, share])).toEqual([["mag", 1]]);
+    expect(tiles(view).map(([label]) => label)).toEqual(["周期 DPS", "普攻期 DPS", "技能期总伤"]);
+  });
+
   test("一个周期里有好几次技能：写明几次", () => {
     const view = viewOf({ bigCycle: { skills: 32 } });
     expect(view.phases.map(({ label }) => label)).toEqual(["普攻期", "技能期 ×32", "周期"]);

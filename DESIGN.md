@@ -11,9 +11,7 @@ sources:
   - app/components/Loading.tsx
   - app/components/Modal/index.tsx
   - app/components/ui/Collapse.tsx
-  - app/components/ui/Drawer.tsx
   - app/components/ui/HelpTip.tsx
-  - app/components/ui/IconButton.tsx
   - app/components/ui/SegmentedControl.tsx
   - app/components/ui/Tag.tsx
   - app/components/ui/focus-ring.ts
@@ -24,7 +22,6 @@ sources:
   - app/modules/Tool/Autochess/components/BondTable.tsx
   - app/modules/Tool/BlackFlowMap/index.tsx
   - app/modules/Tool/DamageCalculator/utils.ts
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyDrawer.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorAttributes.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/OperatorDisplay.tsx
   - app/modules/Tool/DamageCalculator/OperatorSection/ResultDetail.tsx
@@ -270,11 +267,6 @@ components:
     rounded: "{rounded.none}"
     padding: "{spacing.lg}"
     height: 2.5rem
-  icon-button:
-    backgroundColor: "{colors.black-gray}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.none}"
-    size: 2rem
   dialog:
     backgroundColor: "#000000"
     textColor: "{colors.white}"
@@ -574,12 +566,6 @@ components:
 - 高 2.5rem，左右内边距 1rem，`body-strong`，直角。文字写动作，二到四个字：清空、重试、上传图片。
 - 「返回」「编辑」这类管整页的次要按钮贴着窗口右边。
 
-### IconButton 图标按钮
-
-- 用在：名字或标题旁边放不下文字的操作，比如敌人小卡上的「编辑」。图标要一眼认得出，认不出的用 `Button` 写字。
-- 样子：2rem 见方（手机 2.75rem），`black-gray` 底、白色图标，直角，悬停时图标变 `primary`。必须有名字，鼠标停上去和读屏都用它。
-- 实现：`app/components/ui/IconButton.tsx` 的 `IconButton`。
-
 ### Dialog 弹窗
 
 - 用在：要停下来确认，或者填几项就走。
@@ -594,11 +580,9 @@ components:
 
 ### Drawer 抽屉
 
-- 用在：东西多、要边看边选，比如换敌人、选藏品。
-- 样子：半透明灰底，背后虚化；「返回」贴在右上角；露出底栏。选了立刻生效，不设「确定」。宽度有两种：
-  - 靠右一栏，宽 32rem，手机上占满宽度：选的时候要看着页面上的数跟着变。左边的页面不变暗、能滚。一直要够得着的（比如敌人列表）固定在最下面，上面的内容变长变短它都不动。
-  - 铺满窗口：东西多到一栏放不下。
-- 实现：靠右一栏用 `app/components/ui/Drawer.tsx` 的 `Drawer`，内容怎么摆照 `app/modules/Tool/DamageCalculator/EnemySection/EnemyDrawer.tsx`。铺满的还没有单独的组件，照 `app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx` 的 `RelicSelector`。
+- 用在：东西多、要边看边选，比如选藏品。
+- 样子：铺满窗口，只露出底栏；半透明灰底，背后虚化；「返回」贴在右上角。选了立刻生效，不设「确定」。
+- 实现：还没有单独的组件，照 `app/modules/Tool/DamageCalculator/RelicSection/RelicSelector.tsx` 的 `RelicSelector`。
 
 ### Collapse 折叠条
 

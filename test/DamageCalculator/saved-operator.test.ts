@@ -66,7 +66,7 @@ const arrange = () => {
   store().setLevel(60);
   store().setCharsModifier("司霆惊蛰", TYPED);
   store().setCharSpec(COUNT, "10次", 0);
-  store().setEngineScenario({ blocking: false, enemyCount: 6 });
+  store().setEngineScenario({ enemyOnTile: true, enemyCount: 6 });
 };
 
 describe("刷新", () => {
@@ -79,7 +79,7 @@ describe("刷新", () => {
     expect(store().engineCatalog).toBeNull();
     store().setEngineCatalog(loadCatalog());
     expect([store().charInput, store().engineScenario, scenario()]).toEqual(before);
-    expect(scenario()).toMatchObject({ blocking: false, enemyCount: 6 });
+    expect(scenario()).toMatchObject({ enemyOnTile: true, enemyCount: 6 });
     expect(specs()).toEqual([[COUNT, "10次"]]);
   });
 
@@ -90,7 +90,7 @@ describe("刷新", () => {
     store().setSkillKey("skchr_leizi2_1");
     pick("司霆惊蛰");
     store().setEngineCatalog(loadCatalog());
-    expect(scenario()).toMatchObject({ blocking: false, enemyCount: 6 });
+    expect(scenario()).toMatchObject({ enemyOnTile: true, enemyCount: 6 });
   });
 
   test("没动过的不记，以后默认值变了才跟得上", () => {
@@ -153,9 +153,9 @@ describe("存档里用不了的", () => {
   });
 
   test.each<[string, Any, Any]>([
-    ["认不得的", { scenario: { 没见过: true, enemyCount: 99, blocking: false }, charSpec: [{ label: COUNT, key: "99次" }, { label: "没见过", key: "x" }] }, { blocking: false }],
+    ["认不得的", { scenario: { 没见过: true, enemyCount: 99, blocking: false, enemyOnTile: true }, charSpec: [{ label: COUNT, key: "99次" }, { label: "没见过", key: "x" }] }, { enemyOnTile: true }],
     ["类型不对", { scenario: [1], charSpec: { label: COUNT } }, {}],
-    ["里面的类型不对", { scenario: { blocking: {}, enemyCount: null }, charSpec: [null, 3, { label: COUNT }] }, {}],
+    ["里面的类型不对", { scenario: { enemyOnTile: {}, enemyCount: null }, charSpec: [null, 3, { label: COUNT }] }, {}],
     ["空的", { scenario: null, charSpec: null }, {}],
   ])("场景选项和特殊配置%s：用默认的", async (_name, patch, kept) => {
     arrange();

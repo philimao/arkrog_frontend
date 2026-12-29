@@ -145,6 +145,8 @@ export interface EngineOperatorInput {
     spType: string;
     spCost: number;
     initSp: number;
+    /** 初始技力被扣到 0 还不够时，还差几点。够扣的不发 */
+    initSpShort?: number;
     /** 每次回复得到的点数 */
     spIncrement: number;
     maxCharge: number;
@@ -183,7 +185,21 @@ export interface EngineEnemyInput {
   baseDef?: number;
   /** 上面那些加成把防御一共乘了几倍。是 1 的不发 */
   defMul?: number;
+  /** 重量等级。只有天赋看敌人重量的干员才发；旧页面没有这一项 */
+  weight?: number;
+  /* 下面几项清单里写了 `needs` 的干员才发；旧页面没有 */
+  /** 生命上限，各种加成都已经算进去 */
+  maxHp?: number;
+  /** 免疫浮空。不免疫的不发 */
+  levitateImmune?: boolean;
+  /** 免疫麻痹。不免疫的不发 */
+  palsyImmune?: boolean;
+  /** 免疫冻结。不免疫的不发 */
+  freezeImmune?: boolean;
 }
+
+/** 有的干员要多知道的几样东西。`theme` 是选了哪个集成战略主题，别的是 `EngineEnemyInput` 的同名字段 */
+export type EngineInputNeed = "maxHp" | "weight" | "levitateImmune" | "palsyImmune" | "freezeImmune" | "theme";
 
 /** 场景选项的值 */
 export type ScenarioValue = boolean | number | string;
@@ -225,6 +241,8 @@ export interface EngineInput {
    */
   panelModifiers?: { base: EnginePanelModifiers; skill: EnginePanelModifiers };
   enemy: EngineEnemyInput;
+  /** 选的是哪个集成战略主题（`rogue_4` 这种）。清单里写了 `needs` 的干员才发 */
+  theme?: string;
   /** 战场假设，界面上可调：选项的键 → 值。这个技能有哪些选项、能取什么值，见清单的 `scenarioOptions`。清单里没有的键不会采用 */
   scenario: Record<string, ScenarioValue>;
   /** 生成输入时已经发现的未支持项、忽略项和假设，原样并进结果 */
@@ -403,6 +421,8 @@ export interface EngineCatalogOperator {
   skills: EngineCatalogSkill[];
   /** 生成输入时要带上哪几种召唤物的数据 */
   tokenIds: string[];
+  /** 生成输入时要另外带上的可选项；没有的不写 */
+  needs?: EngineInputNeed[];
 }
 
 /** 引擎能算什么 */

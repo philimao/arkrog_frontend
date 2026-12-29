@@ -630,20 +630,33 @@ export function filterRelics(
  * - 写着翻倍的：厉-朝闻道、衡-天下先翻技能自己的那份；凝冰砥石最后算，翻加完以后的总数。
  */
 export function initialSpOf(own: number, cap: number, relics: Relic[]): number {
+  const { doubling, ofOwn, kinds, spOf } = initialSpParts(relics);
+  const clamp = (sp: number) => Math.min(cap, Math.max(0, sp));
+  let sp = clamp(own + ofOwn.reduce((total, buff) => total + own * spOf(buff), 0));
+  for (const add of kinds.values()) sp = clamp(sp + add);
+  for (const buff of doubling) if (!ofOwn.includes(buff)) sp = clamp(sp * (1 + spOf(buff)));
+  return sp;
+}
+
+/** 扣初始技力的藏品把技能自己的那份扣光了还不够：还差几点。够扣的是 0 */
+export function initialSpShort(own: number, relics: Relic[]): number {
+  const { ofOwn, kinds, spOf } = initialSpParts(relics);
+  const total = ofOwn.reduce((sum, buff) => sum + own * spOf(buff), own) + [...kinds.values()].reduce((sum, add) => sum + add, 0);
+  return Math.max(0, -total);
+}
+
+function initialSpParts(relics: Relic[]) {
   const buffs = relics.flatMap((relic) => relic.buffs);
   const spOf = ({ blackboard }: RelicBuff) => blackboard.find((bb) => bb.key === "sp")?.value ?? 0;
-  const clamp = (sp: number) => Math.min(cap, Math.max(0, sp));
   const doubling = buffs.filter(({ key }) => RANDOM_TARGET_KEYS.has(key));
   const ofOwn = doubling.filter(({ blackboard }) => blackboard.some((bb) => bb.valueStr === "double_Initial_sp_dynamic_ability"));
+  /** 同一种效果的几件加在一起 */
   const kinds = new Map<string, number>();
   for (const buff of buffs.filter(givesInitialSp)) {
     const kind = buff.blackboard.find((bb) => bb.key === "key")!.valueStr!;
     kinds.set(kind, (kinds.get(kind) ?? 0) + spOf(buff));
   }
-  let sp = clamp(own + ofOwn.reduce((total, buff) => total + own * spOf(buff), 0));
-  for (const add of kinds.values()) sp = clamp(sp + add);
-  for (const buff of doubling) if (!ofOwn.includes(buff)) sp = clamp(sp * (1 + spOf(buff)));
-  return sp;
+  return { doubling, ofOwn, kinds, spOf };
 }
 
 /** 给召唤物用：干员那一侧整个不算技力的几件，召唤物也不算。召唤物的选择器和干员不同，自己判断不出来 */

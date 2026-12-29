@@ -3,7 +3,11 @@ import { HelpTip } from "~/components/ui/HelpTip";
 import { PHONE } from "~/components/ui/media";
 import { SegmentedControl } from "~/components/ui/SegmentedControl";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
+import ToolSelect from "../../components/ToolSelect";
 import { resolveScenario, scenarioChoices, scenarioOperatorOf, scenarioOptionsOf, shownOptions } from "../engine-client/scenario";
+
+/** 分段按钮最多摆几档，再多就用下拉（`DESIGN.md` 的 SegmentedControl） */
+const MAX_SEGMENTS = 6;
 
 const StyledScenario = styled.div`
   margin-bottom: 1rem;
@@ -62,18 +66,34 @@ export function ScenarioOptions() {
       {shown.map((option) => {
         const { key, label, description } = option;
         const choices = scenarioChoices(option);
+        const value = choices.find((choice) => choice.value === scenario[key])?.key ?? "";
+        const onChange = (next: string) =>
+          setEngineScenario({ ...picked, [key]: choices.find((choice) => choice.key === next)!.value });
         return (
           <StyledOption key={key}>
             <StyledLabel>
               {label}
               {description && <HelpTip text={description} />}
             </StyledLabel>
-            <SegmentedControl
-              label={label}
-              options={choices.map((choice) => ({ value: choice.key, label: choice.label }))}
-              value={choices.find(({ value }) => value === scenario[key])?.key ?? ""}
-              onChange={(next) => setEngineScenario({ ...picked, [key]: choices.find((choice) => choice.key === next)!.value })}
-            />
+            {choices.length > MAX_SEGMENTS ? (
+              <ToolSelect
+                aria-label={label}
+                className="w-24"
+                classNames={{ trigger: "bg-black-gray h-10 min-h-10 data-[focus-visible=true]:!outline-none" }}
+                array={choices}
+                getKey={(choice) => choice.key}
+                getValue={(choice) => choice.label}
+                selectedKeys={[value]}
+                onSelectionChange={(keys) => onChange(String([...keys][0]))}
+              />
+            ) : (
+              <SegmentedControl
+                label={label}
+                options={choices.map((choice) => ({ value: choice.key, label: choice.label }))}
+                value={value}
+                onChange={onChange}
+              />
+            )}
           </StyledOption>
         );
       })}

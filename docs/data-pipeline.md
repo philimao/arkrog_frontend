@@ -117,7 +117,7 @@ flowchart LR
 | `GET /gamedata/bundle/v/:version`、`/gamedata/bundle-ext/v/:version` | 同下面两行，前端平时用的是这两个 | 版本号对得上：`max-age=31536000, immutable`；过期的版本号：24 小时 |
 | `GET /gamedata/bundle` | `topics` + `zones` + `stages` | `public, max-age=86400`（24 小时强缓存） |
 | `GET /gamedata/bundle-ext` | `relics` + `items` + `character_table`/`skill_table`/`uniequip_table` | `public, max-age=86400`（24 小时强缓存） |
-| `GET /gamedata/level/v/:version/:levelId` | 单关详细数据（敌人面板，和图鉴里的机制说明 `abilityList`） | 版本号对得上：`max-age=31536000, immutable`；过期的版本号：24 小时 |
+| `GET /gamedata/level/v/:version/:levelId` | 单关详细数据（敌人面板） | 版本号对得上：`max-age=31536000, immutable`；过期的版本号：24 小时 |
 | `GET /gamedata/level/:levelId` | 同上。拿不到版本号时退回用，也给还开着旧页面的访客 | `public, max-age=31536000`（**一年**强缓存） |
 | `GET /gamedata/character-raw` | 同 bundle-ext 的干员三表 | `no-cache`（每次条件验证） |
 | `GET /gamedata/autochess` | 自走棋数据 | `no-cache`（开发期临时设置） |
@@ -242,7 +242,7 @@ cd /arkrog/dev/backend  && yarn update-data:prod --yes --skip-preview   # 只刷
 > - `bundle` / `bundle-ext`：地址里带内容哈希，内容一变，下次打开页面就拿到新的。拿不到版本号时退回不带版本的地址，那里是 24 小时强缓存，最长晚一天。
 > - 关卡数据：地址里带版本号，数据或处理它的代码一变，版本号就变，下次打开页面拿到的就是新的。版本号由后端把读进去的文件哈希一遍得出，和关卡数据放在 Redis 的同一个命名空间，**清 `leveldata:*` 以后才会重算**：只换解包文件、不清缓存，用户看到的还是旧的。细节在后端 `docs/DataCache.md`。
 > - 不带版本号的 `level/:levelId` 仍是一年强缓存，只有拿不到版本号时才会用到，从它拿到的旧数据没有办法收回。
-> - 给关卡数据加新字段时，前端仍要当可选的处理：退回不带版本的地址时，拿到的可能是没有它的旧响应。敌人的 `abilityList` 就是这样，没有时不显示机制。
+> - 给关卡数据加新字段时，前端仍要当可选的处理：退回不带版本的地址时，拿到的可能是没有它的旧响应。
 > - 其余接口没有版本号，完全跟随上表的缓存头。
 > - **没有数据版本可观测性**：`buildGameData` 把解包版本串写进了 Mongo `GameData` 集合的 `version` 文档，但 `arkrog_backend/routers` 下没有任何端点读取它，前端也没有任何版本展示。"数据更新是否成功到达前端"目前只能靠肉眼对比。该缺口待立 ADR 决定是否新增版本端点与前端展示（见[计划](damage-calculator-doc-plan.md)第五节）。
 

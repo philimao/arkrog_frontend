@@ -53,7 +53,7 @@ function calculator(input: CalculatorInput): CalculatorOutput
 | `charInput` | `CharInput & { attribute: CharAttribute }` | 干员养成输入 + 局外面板数值 | store 的 `charInput` 展开后，现场补 `attribute: CalculatorHelper.calculateOutsidePanel({ charInput, context: buffContext })` |
 | `charData` | `CharData` | 干员解包原始数据；其 `name` 同时是分发键 | store 的 `charData`（calcTypes.ts 的 `SlicedCalcCharState`） |
 | `enemyInput` | `EnemyInput` | 敌人**最终面板**（已应用加成；属性嵌套在 `attributes` 内） | CalcCenter 内 `useMemo` 调 `CalculatorHelper.calculateEnemyAttr({ enemyBase, context: globalAnalysisResult })`，不入 store |
-| `enemyData` | `EnemyData` | 敌人解包原始数据（字段为 `DefinedData<T>` 包装）。可选的 `abilityList` 是图鉴里的机制说明，不包 `DefinedData`，不参与计算；木桩、没写机制的敌人、以前缓存的关卡数据里没有 | store 的 `enemyData`（`SlicedCalcEnemyState`） |
+| `enemyData` | `EnemyData` | 敌人解包原始数据（字段为 `DefinedData<T>` 包装） | store 的 `enemyData`（`SlicedCalcEnemyState`） |
 | `relics` | `(RelicDataExt & RelicWrapper)[]` | 当前选中且用户激活的藏品（解包数据与用户态包装的合并对象） | CalcCenter 的 `selectedRelics` `useMemo`：`rogueInput[topic].relics` 的 id 列表 × `relicWrapperMap`（过滤 `userActive`）× `relicDataMap` 合并 |
 | `rogueInput` | `RogueInput` | 肉鸽主题与局内环境输入（难度/层数/科技树/通宝等） | store 的 `rogueInput`（`SlicedCalcGameDataState`） |
 

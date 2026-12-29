@@ -16,6 +16,7 @@ import type { ITopicSpecItem } from "../../TopicSpecSection/TopicSpecSelector";
 import {
   ENGINE_API_VERSION,
   type EngineInput,
+  type EngineInputNeed,
   type EngineModifiers,
   type EngineNotice,
   type EnginePanelModifiers,
@@ -23,9 +24,9 @@ import {
 } from "../../engine-api/types";
 import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
 import { panelRelics, type PanelPhase } from "../../relics/on-panel";
-import { dropSpEffects, filterRelics, filterStageRunes, initialSpOf, type EffectContext } from "./effects";
+import { dropSpEffects, filterRelics, filterStageRunes, initialSpOf, initialSpShort, type EffectContext } from "./effects";
 import { resolveOperatorData, toBlackboard } from "./operator-data";
-import { asTokenRelic, pickTokenFrame } from "./tokens";
+import { asTokenRelic, pickTokenFrame, tokenSkillId } from "./tokens";
 import { maxLevelOf, operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 
 /**
@@ -58,6 +59,8 @@ export interface AdapterState {
   skillTable?: Record<string, SkillData>;
   /** 要带哪几种召唤物的数据：引擎清单里这名干员的 `tokenIds` */
   tokenIds: string[];
+  /** 要另外带上哪几样：引擎清单里这名干员的 `needs`，没有就不带 */
+  needs?: EngineInputNeed[];
   /** 场景选项的值，原样写进输入。界面按清单算好（`engine-client/scenario.ts` 的 `resolveScenario`） */
   scenario: EngineInput["scenario"];
   sim?: Partial<EngineInput["sim"]>;
@@ -143,8 +146,12 @@ export const isFullyTrained = ({ charInput, charData }: Pick<AdapterState, "char
 /** 有一项没到顶时写进「当前假设」的那句话，排在最前面 */
 export const TRAINING_NOTE: EngineNotice = { scope: "operator", id: "training", message: "不是满练度：按游戏数据推算，可能有小出入" };
 
+/** 木桩没有自己的攻击间隔，统一按 2 秒打一下：挨打才反击、才攒技力的干员用得上。复制别的敌人得来的木桩也一样 */
+const DUMMY = { id: "enemy_000_dummy", attackIntervalSec: 2 };
+
 /** 敌人多久打一下。数据里没有攻击间隔的不发 */
-function attackInterval({ baseAttackTime, attackSpeed }: { baseAttackTime?: number; attackSpeed?: number }): { attackIntervalSec?: number } {
+function attackInterval(id: string, { baseAttackTime, attackSpeed }: { baseAttackTime?: number; attackSpeed?: number }): { attackIntervalSec?: number } {
+  if (id === DUMMY.id) return { attackIntervalSec: DUMMY.attackIntervalSec };
   const seconds = ((baseAttackTime ?? 0) * 100) / (attackSpeed || 100);
   return seconds > 0 ? { attackIntervalSec: seconds } : {};
 }
@@ -273,7 +280,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       relics: tokenRelics.used,
       topicItems: filterRelics("topic", dropSpEffects(allTopicItems, filteredTopicItems.withoutSp).map(asTokenRelic), tokenContext).used,
     });
-    const skillId = tokenData.skills?.[0]?.skillId;
+    const skillId = tokenSkillId(charData, tokenData, charInput.skillKey);
     const levels = skillId ? state.skillTable?.[skillId]?.levels : undefined;
     const level = levels?.[Math.min(charInput.skillLevel, levels.length - 1)];
     tokens[id] = {
@@ -330,6 +337,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
   const modifiers = { ...modifiersOf(context), relicAttackSpeedAdd: speedAdd };
   const panelModifiers = { base: panelPart(modifiersOf(shown.base)), skill: panelPart(modifiersOf(shown.skill)) };
   const used = JSON.stringify(panelPart(modifiers));
+  const spShort = initialSpShort(skill.spData.initSp, [...relics, ...topicItems]);
   return {
     schemaVersion: ENGINE_API_VERSION,
     dataVersion: state.dataVersion,
@@ -346,6 +354,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
         spType: String(skill.spData.spType),
         spCost: skill.spData.spCost,
         initSp: initialSpOf(skill.spData.initSp, skill.spData.spCost * Math.max(1, skill.spData.maxChargeTime), [...relics, ...topicItems]),
+        ...(spShort > 0 ? { initSpShort: spShort } : {}),
         spIncrement: skill.spData.increment,
         maxCharge: skill.spData.maxChargeTime,
         durationSec: skill.duration,
@@ -370,10 +379,18 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       ...(enemy.attributes.sleepImmune ? { sleepImmune: true } : {}),
       // 敌人是木桩时 enemyData 为空（或还是上一个敌人的），按地面单位算
       flying: !!enemyData && state.enemyBase.id === enemyData.id && enemyData.motion?.m_value === "FLY",
-      ...attackInterval(enemy.attributes),
+      ...attackInterval(enemy.id, enemy.attributes),
       ...(baseDef === enemy.attributes.def ? {} : { baseDef }),
       ...(Math.abs(defMul - 1) < 1e-9 || !Number.isFinite(defMul) ? {} : { defMul }),
+      // 清单里说要的才发；免疫的几项不免疫就不发
+      ...(state.needs?.includes("maxHp") && Number.isFinite(enemy.attributes.maxHp) ? { maxHp: enemy.attributes.maxHp } : {}),
+      ...(state.needs?.includes("levitateImmune") && enemy.attributes.levitateImmune ? { levitateImmune: true } : {}),
+      ...(state.needs?.includes("palsyImmune") && enemy.attributes.palsyImmune ? { palsyImmune: true } : {}),
+      ...(state.needs?.includes("freezeImmune") && enemy.attributes.frozenImmune ? { freezeImmune: true } : {}),
+      // 天赋看敌人重量的干员才用得上（予愿安洁莉娜），别人不发
+      ...((state.needs?.includes("weight") || talents.some(({ blackboard }) => "mass_level" in blackboard)) && Number.isFinite(enemy.attributes.massLevel) ? { weight: enemy.attributes.massLevel } : {}),
     },
+    ...(state.needs?.includes("theme") ? { theme: state.rogueInput.topic } : {}),
     scenario: { ...state.scenario },
     notices: { unsupported, ignored, assumptions },
   };

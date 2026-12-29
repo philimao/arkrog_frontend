@@ -17,7 +17,7 @@ sources:
   - app/modules/Tool/DamageCalculator/calculator/helper.ts
   - app/modules/Tool/DamageCalculator/calculator/blackboard.ts
   - app/modules/Tool/DamageCalculator/calculator/stage-rune.ts
-  - app/modules/Tool/DamageCalculator/EnemySection/EnemyGrid.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/StageSelector.tsx
   - app/modules/Tool/DamageCalculator/calculator/charImpl/近卫/司霆惊蛰.ts
   - app/modules/Tool/DamageCalculator/calculator/charImpl/狙击/维什戴尔.ts
   - app/stores/damageCalculator/localStorage.ts
@@ -90,7 +90,7 @@ sources:
 | app/stores/damageCalculator/calcUtils/relicUtils.ts 的 `zeroInitLayerRelicNames` | 层数表示「已经叠了几层」的藏品，按**中文名**登记 | 新增这类藏品；藏品改名 | **没有** |
 | utils.ts 的 `disallowedRelicNames`（“噤声”）与 `disallowedValueStrs`（支柱-次要战场、范式中和仪、坚御之手、慑空之手、翱翼、波纹之手的 rogue_6 版） | 加到干员身上会算错对象，或属于时间窗口型（[ADR-0007](adr/0007-relic-adaptation-scope-and-best-case.md)） | 藏品改名或换 buff key，会重新被当成常驻加成 | `relic-routing.test.ts` 锁定现有 key；上游改 key 不报警 |
 | app/stores/damageCalculator/calcUtils/gameDataUtils.ts 的 `getStageFinalLevelId` | 游戏里的选法：`levelReplaceIds` 不为空时用最后一项 | 游戏改选法，或后端不再下发该字段（会退回 `levelId`，漏掉拓展加入的敌人） | `stage-level-file.test.ts` 只锁定规则；**没有**对照真实数据的检查 |
-| EnemySection/EnemyGrid.tsx 的 `ignoreEnemyNames`、`ignoreEnemyIds` | 不能打的占位单位，按中文名或 id 隐藏 | 新增占位单位；改名 | **没有** |
+| EnemySection/StageSelector.tsx 的 `ignoreEnemyNames`、`ignoreEnemyIds` | 不能打的占位单位，按中文名或 id 隐藏 | 新增占位单位；改名 | **没有** |
 
 ## 本清单与自动化校验的关系
 

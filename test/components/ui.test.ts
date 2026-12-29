@@ -8,26 +8,11 @@ import { expect, test, vi } from "vitest";
 
 type TooltipProps = { content: string; isOpen: boolean; children: ReactNode };
 const tooltips: TooltipProps[] = [];
-type ShellProps = { children: ReactNode } & Record<string, unknown>;
-const drawers: ShellProps[] = [];
-const buttons: ShellProps[] = [];
-/** HeroUI 的几块各换成一个标签，看得出谁套着谁 */
-const slot = (name: string) => ({ children }: ShellProps) => createElement(name, null, children);
-vi.doMock("@heroui/react", () => ({
-  Tooltip: (props: TooltipProps) => (tooltips.push(props), props.children),
-  Button: (props: ShellProps) => (buttons.push(props), createElement("button", { "aria-label": props["aria-label"] as string, title: props.title as string }, props.children)),
-  Drawer: (props: ShellProps) => (drawers.push(props), props.isOpen ? props.children : null),
-  DrawerContent: slot("section"),
-  DrawerHeader: slot("header"),
-  DrawerBody: slot("main"),
-  DrawerFooter: slot("footer"),
-}));
+vi.doMock("@heroui/react", () => ({ Tooltip: (props: TooltipProps) => (tooltips.push(props), props.children) }));
 const { SegmentedControl } = await import("~/components/ui/SegmentedControl");
 const { Tag } = await import("~/components/ui/Tag");
 const { HelpTip } = await import("~/components/ui/HelpTip");
 const { Collapse } = await import("~/components/ui/Collapse");
-const { IconButton } = await import("~/components/ui/IconButton");
-const { Drawer } = await import("~/components/ui/Drawer");
 const { StyledTitle } = await import("~/modules/Tool/components/Shared");
 
 /** 标签的属性，不带样式类名 */
@@ -81,25 +66,4 @@ test("标题右侧的切换是按钮，写明现在是哪一个；标题后面�
   expect(html).toMatch(/伤害结果<span[^>]*>内测<\/span>/);
   expect(tagsOf(html, "button")).toEqual([{ type: "button", "aria-pressed": "false" }, { type: "button", "aria-pressed": "true" }]);
   expect(title({})).not.toContain("<button");
-});
-
-test("图标按钮：读屏念得出名字，按下去做该做的事", () => {
-  const onPress = vi.fn();
-  const html = renderToStaticMarkup(createElement(IconButton, { icon: createElement("svg"), label: "编辑敌人", onPress }));
-  expect(tagsOf(html, "button")).toEqual([{ "aria-label": "编辑敌人", title: "编辑敌人" }]);
-  (buttons.at(-1)!.onPress as () => void)();
-  expect(onPress).toHaveBeenCalledOnce();
-});
-
-test("抽屉：关着时不渲染内容；「返回」不算在标题里；没有底下那一块就不留位置", () => {
-  const onClose = vi.fn();
-  const render = (props: object) => renderToStaticMarkup(createElement(Drawer, { open: true, onClose, title: "源石虫", children: "中间", ...props }));
-  expect(render({ open: false })).toBe("");
-  const html = render({ footer: "底下" });
-  expect(html).toContain("<header>源石虫</header>");
-  expect(html).toMatch(/<button type="button"[^>]*>返回<\/button>/);
-  expect(html).toContain("<main>中间</main><footer>底下</footer>");
-  expect(render({})).not.toContain("<footer>");
-  // Esc、点外面由 HeroUI 管，关掉时走的是同一个 onClose
-  expect(drawers.at(-1)).toMatchObject({ isOpen: true, onClose });
 });

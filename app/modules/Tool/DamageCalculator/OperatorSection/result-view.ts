@@ -21,7 +21,8 @@ export interface DamagePart {
 export interface PhaseView {
   key: PhaseKey;
   label: string;
-  dps: number;
+  /** 瞬发的技能没有「技能期」可言，除出来是个没有意义的大数，是 null */
+  dps: number | null;
   /** 只有大于 0 的 */
   parts: DamagePart[];
   /** 总伤、时长（秒）、次数。随模拟时长变的、公式没有的是 null */
@@ -78,6 +79,8 @@ const orPending = (format: Intl.NumberFormat) => (value: number) => (Number.isNa
 export const formatExact = orPending(exact);
 /** 简洁版的数：取整，带千分位 */
 export const formatRounded = orPending(rounded);
+/** 占比 */
+export const formatShare = (share: number) => (share < 0.005 ? "<1%" : `${Math.round(share * 100)}%`);
 /** 干员的攻击力、攻速：照游戏里的写法不加逗号，和上面的面板表对得上 */
 export const formatAttribute = orPending(attribute);
 /** 一段范围，两头显示出来一样的只写一个 */
@@ -92,11 +95,14 @@ const partsOf = (byType: Record<string, number>, seconds = 1): DamagePart[] => {
   return types.map((type) => ({ type, dps: seconds > 0 ? byType[type] / seconds : 0, share: byType[type] / sum }));
 };
 
-/** 简洁版摆哪几块：主要那一行的 DPS 是大的，后面是其余各行的 DPS、技能期的总伤 */
+/** 技能期不到这么多帧的算瞬发 */
+const INSTANT_FRAMES = 3;
+
+/** 简洁版摆哪几块：主要那一行的 DPS 是大的，后面是其余各行的 DPS、技能期的总伤。没有 DPS 的不摆 */
 function tilesOf(phases: PhaseView[]): TileView[] {
   const main = phases[phases.length - 1];
   const skill = phases.find(({ key }) => key === "skill");
-  const dps = [main, ...phases.slice(0, -1)].map(({ key, label, dps: value, parts }) => ({ key: `${key}.dps`, label: `${label} DPS`, value, parts }));
+  const dps = [main, ...phases.slice(0, -1)].flatMap(({ key, label, dps: value, parts }) => (value === null ? [] : [{ key: `${key}.dps`, label: `${label} DPS`, value, parts }]));
   if (!skill || skill.total === null) return dps;
   // 「技能期 ×32」后面隔一个空格，不然数字和字粘在一起
   const label = `${skill.label}${/\d$/.test(skill.label) ? " " : ""}总伤`;
@@ -137,7 +143,7 @@ export function engineView({ summary, panel, dice }: EnginePublicResult): Result
     return {
       key,
       label: key === "skill" && summary.bigCycle ? `${LABELS.skill} ×${summary.bigCycle.skills}` : LABELS[key],
-      dps: segment.dps,
+      dps: key === "skill" && !endless && segment.frames > 0 && segment.frames <= INSTANT_FRAMES ? null : segment.dps,
       parts: partsOf(segment.byType, seconds),
       total: endless ? null : segment.total,
       seconds: endless ? null : seconds,

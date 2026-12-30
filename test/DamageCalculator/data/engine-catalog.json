@@ -423,6 +423,28 @@
        }
       },
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的黄金盟誓",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
        "key": "enemyCount",
        "kind": "count",
        "label": "敌人数量",
@@ -991,6 +1013,38 @@
      "id": "skchr_wisdel_1",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的魂灵之影",
+       "min": 0,
+       "max": 1,
+       "default": 1,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
        "key": "enemyCount",
        "kind": "count",
        "label": "敌人数量",
@@ -1004,6 +1058,38 @@
      "id": "skchr_wisdel_2",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的魂灵之影",
+       "min": 0,
+       "max": 1,
+       "default": 1,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
        "key": "enemyCount",
        "kind": "count",
        "label": "敌人数量",
@@ -1016,6 +1102,38 @@
     {
      "id": "skchr_wisdel_3",
      "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的魂灵之影",
+       "min": 0,
+       "max": 3,
+       "default": 3,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
       {
        "key": "enemyCount",
        "kind": "count",
@@ -1041,10 +1159,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 1,
        "default": 1
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -1054,10 +1186,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 3,
        "default": 3
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -1067,10 +1213,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 3,
        "default": 3
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     }
@@ -1170,10 +1330,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 1,
        "default": 1,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsOut",
+          "is": true
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
        "when": {
         "scenario": [
          {
@@ -1191,10 +1365,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 2,
        "default": 2
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -1204,10 +1392,16 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的召唤物",
+       "label": "参与输出的召唤物",
        "min": 0,
        "max": 2,
        "default": 2
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false
       }
      ]
     }
@@ -2566,6 +2760,24 @@
          "level": 1
         }
        }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
+       }
       }
      ]
     },
@@ -2589,6 +2801,24 @@
        "kind": "boolean",
        "label": "受到敌人攻击",
        "default": true
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
+       }
       }
      ]
     },
@@ -2605,6 +2835,24 @@
          "phase": 1,
          "level": 1
         }
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        },
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
        }
       }
      ]
@@ -2669,6 +2917,28 @@
         }
        ],
        "default": "upgraded"
+      },
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的仆役",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -2720,6 +2990,28 @@
         }
        ],
        "default": "upgraded"
+      },
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的仆役",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -2771,6 +3063,12 @@
         }
        ],
        "default": "upgraded"
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false
       }
      ]
     }
@@ -3887,10 +4185,40 @@
      "id": "skchr_mlyss_1",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的流形",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "流形挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -3898,10 +4226,40 @@
      "id": "skchr_mlyss_2",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的流形",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "流形挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -3909,10 +4267,40 @@
      "id": "skchr_mlyss_3",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的流形",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "流形挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     }
@@ -5177,10 +5565,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的龙",
+       "label": "参与输出的龙",
        "min": 0,
        "max": 3,
        "default": 3
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -5190,10 +5592,24 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的龙",
+       "label": "参与输出的龙",
        "min": 0,
        "max": 4,
        "default": 4
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -5203,7 +5619,7 @@
       {
        "key": "summonsInReach",
        "kind": "count",
-       "label": "打得到敌人的龙",
+       "label": "参与输出的龙",
        "min": 0,
        "max": 3,
        "default": 3
@@ -5213,6 +5629,20 @@
        "kind": "boolean",
        "label": "“弦惊”合成高级",
        "default": false
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     }
@@ -5252,6 +5682,20 @@
          }
         ]
        }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
+       }
       }
      ]
     },
@@ -5277,6 +5721,20 @@
          }
         ]
        }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
+       }
       }
      ]
     },
@@ -5295,6 +5753,20 @@
        "label": "敌人在正前方",
        "default": true,
        "when": {}
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "tokenOut",
+          "is": true
+         }
+        ]
+       }
       }
      ]
     }
@@ -5425,10 +5897,40 @@
      "id": "skchr_vigil_1",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的狼影",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "狼群挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -5436,10 +5938,40 @@
      "id": "skchr_vigil_2",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的狼影",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "狼群挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     },
@@ -5447,10 +5979,40 @@
      "id": "skchr_vigil_3",
      "scenarioOptions": [
       {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的狼影",
+       "min": 0,
+       "max": 3,
+       "default": 3
+      },
+      {
        "key": "allyBlocks",
        "kind": "boolean",
        "label": "狼群挡着敌人",
-       "default": true
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
       }
      ]
     }
@@ -5726,6 +6288,1257 @@
    ],
    "tokenIds": [
     "token_10031_swire2_gdtrap"
+   ]
+  },
+  {
+   "id": "char_485_pallas",
+   "name": "帕拉斯",
+   "skills": [
+    {
+     "id": "skchr_pallas_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "ownHp",
+       "kind": "choice",
+       "label": "自身生命",
+       "choices": [
+        {
+         "value": "high",
+         "label": "80% 以上"
+        },
+        {
+         "value": "mid",
+         "label": "50%～80%"
+        },
+        {
+         "value": "low",
+         "label": "不到一半"
+        }
+       ],
+       "default": "high",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_pallas_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "ownHp",
+       "kind": "choice",
+       "label": "自身生命",
+       "choices": [
+        {
+         "value": "high",
+         "label": "80% 以上"
+        },
+        {
+         "value": "mid",
+         "label": "50%～80%"
+        },
+        {
+         "value": "low",
+         "label": "不到一半"
+        }
+       ],
+       "default": "high",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_pallas_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "ownHp",
+       "kind": "choice",
+       "label": "自身生命",
+       "choices": [
+        {
+         "value": "high",
+         "label": "80% 以上"
+        },
+        {
+         "value": "mid",
+         "label": "50%～80%"
+        },
+        {
+         "value": "low",
+         "label": "不到一半"
+        }
+       ],
+       "default": "high",
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "allyInRange",
+       "kind": "boolean",
+       "label": "身前有队友",
+       "default": false
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1014_nearl2",
+   "name": "耀骑士临光",
+   "skills": [
+    {
+     "id": "skchr_nearl2_1",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "敌人被挡住",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_nearl2",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "revived",
+       "kind": "boolean",
+       "label": "倒下过一次",
+       "default": false,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_nearl2",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_nearl2_2",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "敌人被挡住",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_nearl2",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "revived",
+       "kind": "boolean",
+       "label": "倒下过一次",
+       "default": false,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_nearl2",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_nearl2_3",
+     "scenarioOptions": [
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "她或耀阳挡着敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       }
+      },
+      {
+       "key": "revived",
+       "kind": "boolean",
+       "label": "倒下过一次",
+       "default": false,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_nearl2",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_437_mizuki",
+   "name": "水月",
+   "skills": [
+    {
+     "id": "skchr_mizuki_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mizuki_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_mizuki_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_474_glady",
+   "name": "歌蕾蒂娅",
+   "skills": [
+    {
+     "id": "skchr_glady_1",
+     "scenarioOptions": [
+      {
+       "key": "pullTiles",
+       "kind": "count",
+       "label": "每次拖动几格",
+       "min": 0,
+       "max": 2,
+       "default": 0,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_glady",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_glady_2",
+     "scenarioOptions": [
+      {
+       "key": "pullTiles",
+       "kind": "count",
+       "label": "每次拖动几格",
+       "min": 0,
+       "max": 2,
+       "default": 0,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_glady",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_glady_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "weight"
+   ]
+  },
+  {
+   "id": "char_456_ash",
+   "name": "灰烬",
+   "skills": [
+    {
+     "id": "skchr_ash_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_ash_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyControlled",
+       "kind": "boolean",
+       "label": "队友一直晕住敌人",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_ash_3",
+     "scenarioOptions": [
+      {
+       "key": "hitWall",
+       "kind": "boolean",
+       "label": "破墙弹撞到高台",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1013_chen2",
+   "name": "假日威龙陈",
+   "skills": [
+    {
+     "id": "skchr_chen2_1",
+     "scenarioOptions": [
+      {
+       "key": "inFront",
+       "kind": "boolean",
+       "label": "敌人在前方一横排",
+       "default": true
+      },
+      {
+       "key": "waterTile",
+       "kind": "boolean",
+       "label": "场上有水地形",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_chen2_2",
+     "scenarioOptions": [
+      {
+       "key": "inFront",
+       "kind": "boolean",
+       "label": "敌人在前方一横排",
+       "default": true
+      },
+      {
+       "key": "waterTile",
+       "kind": "boolean",
+       "label": "场上有水地形",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "charged",
+       "kind": "boolean",
+       "label": "蓄力再放",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_chen2_3",
+     "scenarioOptions": [
+      {
+       "key": "inFront",
+       "kind": "boolean",
+       "label": "敌人在前方一横排",
+       "default": true
+      },
+      {
+       "key": "waterTile",
+       "kind": "boolean",
+       "label": "场上有水地形",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_430_fartth",
+   "name": "远牙",
+   "skills": [
+    {
+     "id": "skcom_quickattack[3]",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "最近没受过伤",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_fartth",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_fartth_2",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "最近没受过伤",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_fartth",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_fartth_3",
+     "scenarioOptions": [
+      {
+       "key": "unharmed",
+       "kind": "boolean",
+       "label": "最近没受过伤",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "distance",
+       "kind": "count",
+       "label": "和敌人隔几格",
+       "min": 1,
+       "max": 4,
+       "default": 4,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_002_fartth",
+          "minLevel": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "beyondRange",
+       "kind": "boolean",
+       "label": "技能打范围外敌人",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_003_kalts",
+   "name": "凯尔希",
+   "skills": [
+    {
+     "id": "skchr_kalts_1",
+     "scenarioOptions": [
+      {
+       "key": "allyInRange",
+       "kind": "boolean",
+       "label": "Mon3tr 在范围内",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_kalts",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "never": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_kalts_2",
+     "scenarioOptions": [
+      {
+       "key": "allyInRange",
+       "kind": "boolean",
+       "label": "Mon3tr 在范围内",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_kalts",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "never": true
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_kalts_3",
+     "scenarioOptions": [
+      {
+       "key": "allyInRange",
+       "kind": "boolean",
+       "label": "Mon3tr 在范围内",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_kalts",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "never": true
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10002_kalts_mon3tr"
+   ],
+   "needs": [
+    "tokenDetail"
+   ]
+  },
+  {
+   "id": "char_472_pasngr",
+   "name": "异客",
+   "skills": [
+    {
+     "id": "skchr_pasngr_1",
+     "scenarioOptions": [
+      {
+       "key": "enemyHighHp",
+       "kind": "boolean",
+       "label": "敌人生命很高",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_pasngr_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyHighHp",
+       "kind": "boolean",
+       "label": "敌人生命很高",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_pasngr_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyHighHp",
+       "kind": "boolean",
+       "label": "敌人生命很高",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "enemyNear",
+       "kind": "boolean",
+       "label": "敌人紧邻干员",
+       "default": false,
+       "when": {
+        "training": {
+         "phase": 2,
+         "level": 1
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_1012_skadi2",
+   "name": "浊心斯卡蒂",
+   "skills": [
+    {
+     "id": "skchr_skadi2_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_skadi2_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_skadi2_3",
+     "scenarioOptions": [
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的海嗣",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
+       "key": "healedAllies",
+       "kind": "count",
+       "label": "范围内的队友",
+       "min": 0,
+       "max": 2,
+       "default": 2
+      },
+      {
+       "key": "abyssalAlly",
+       "kind": "boolean",
+       "label": "有深海猎人队友",
+       "default": true,
+       "when": {
+        "scenario": [
+         {
+          "key": "healedAllies",
+          "atLeast": 1
+         }
+        ]
+       }
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10017_skadi2_dedant"
+   ],
+   "needs": [
+    "tokenDetail"
+   ]
+  },
+  {
+   "id": "char_426_billro",
+   "name": "卡涅利安",
+   "skills": [
+    {
+     "id": "skchr_billro_1",
+     "scenarioOptions": [
+      {
+       "key": "charged",
+       "kind": "boolean",
+       "label": "蓄力再放",
+       "default": false
+      }
+     ]
+    },
+    {
+     "id": "skchr_billro_2",
+     "scenarioOptions": [
+      {
+       "key": "charged",
+       "kind": "boolean",
+       "label": "蓄力再放",
+       "default": false
+      }
+     ]
+    },
+    {
+     "id": "skchr_billro_3",
+     "scenarioOptions": [
+      {
+       "key": "charged",
+       "kind": "boolean",
+       "label": "蓄力再放",
+       "default": true
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_2015_dusk",
+   "name": "夕",
+   "skills": [
+    {
+     "id": "skchr_dusk_1",
+     "scenarioOptions": [
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 24,
+       "default": 24,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_dusk_2",
+     "scenarioOptions": [
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 24,
+       "default": 24,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true
+      }
+     ]
+    },
+    {
+     "id": "skchr_dusk_3",
+     "scenarioOptions": [
+      {
+       "key": "killStacks",
+       "kind": "count",
+       "label": "击倒叠层",
+       "min": 0,
+       "max": 24,
+       "default": 24,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "summonsInReach",
+       "kind": "count",
+       "label": "参与输出的小自在",
+       "min": 0,
+       "max": 1,
+       "default": 1
+      },
+      {
+       "key": "summonsOnly",
+       "kind": "boolean",
+       "label": "仅召唤物",
+       "default": false,
+       "when": {
+        "scenario": [
+         {
+          "key": "summonsInReach",
+          "atLeast": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [
+    "token_10015_dusk_drgn"
+   ],
+   "needs": [
+    "tokenDetail"
+   ]
+  },
+  {
+   "id": "char_206_gnosis",
+   "name": "灵知",
+   "skills": [
+    {
+     "id": "skchr_gnosis_1",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_gnosis_2",
+     "scenarioOptions": [
+      {
+       "key": "charged",
+       "kind": "boolean",
+       "label": "蓄力再放",
+       "default": false
+      }
+     ]
+    },
+    {
+     "id": "skchr_gnosis_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "freezeImmune"
+   ]
+  },
+  {
+   "id": "char_362_saga",
+   "name": "嵯峨",
+   "skills": [
+    {
+     "id": "skcom_charge_cost[3]",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_saga",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_saga",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_saga_2",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_saga",
+          "minLevel": 2
+         }
+        ]
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_saga",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_saga_3",
+     "scenarioOptions": [
+      {
+       "key": "enemyLowHp",
+       "kind": "boolean",
+       "label": "敌人生命低于一半",
+       "default": true,
+       "when": {}
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_saga",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_479_sleach",
+   "name": "琴柳",
+   "skills": [
+    {
+     "id": "skcom_assist_cost[3]",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_sleach_2",
+     "scenarioOptions": []
+    },
+    {
+     "id": "skchr_sleach_3",
+     "scenarioOptions": []
+    }
+   ],
+   "tokenIds": []
+  },
+  {
+   "id": "char_420_flamtl",
+   "name": "焰尾",
+   "skills": [
+    {
+     "id": "skchr_flamtl_1",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_flamtl",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_flamtl_2",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_flamtl",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "skchr_flamtl_3",
+     "scenarioOptions": [
+      {
+       "key": "underAttack",
+       "kind": "boolean",
+       "label": "受到敌人攻击",
+       "default": true,
+       "when": {
+        "training": {
+         "phase": 1,
+         "level": 1
+        }
+       }
+      },
+      {
+       "key": "blocking",
+       "kind": "boolean",
+       "label": "阻挡敌人",
+       "default": {
+        "melee": true,
+        "ranged": false
+       },
+       "when": {
+        "equip": [
+         {
+          "id": "uniequip_003_flamtl",
+          "minLevel": 1
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "tokenIds": [],
+   "needs": [
+    "magicAttack"
    ]
   }
  ],

@@ -17,6 +17,17 @@ export interface DamagePart {
   share: number;
 }
 
+/** 干员自己、召唤物各打了多少 */
+export interface OwnerPart {
+  owner: "本体" | "召唤物";
+  dps: number;
+  /** 占这一行的多少，0～1 */
+  share: number;
+}
+
+/** 每种类型的单击，从小到大，显示出来一样的只留一个 */
+export type Singles = { type: string; values: number[] }[];
+
 /** 详细版的一行 */
 export interface PhaseView {
   key: PhaseKey;
@@ -25,6 +36,8 @@ export interface PhaseView {
   dps: number | null;
   /** 只有大于 0 的 */
   parts: DamagePart[];
+  /** 本体、召唤物各多少，只有大于 0 的。两边都有伤害的技能才有，不然是空的 */
+  owners: OwnerPart[];
   /** 总伤、时长（秒）、次数。随模拟时长变的、公式没有的是 null */
   total: number | null;
   seconds: number | null;
@@ -32,8 +45,10 @@ export interface PhaseView {
   /** 他自己每一击用的攻击力，和那时候的攻速。他自己没有打出伤害的是 null */
   atk: { min: number; max: number } | null;
   attackSpeed: number | null;
-  /** 每种类型的单击，从小到大，显示出来一样的只留一个 */
-  singles: { type: string; values: number[] }[];
+  /** 干员自己打的 */
+  singles: Singles;
+  /** 召唤物打的 */
+  summonSingles: Singles;
 }
 
 /** 简洁版的一块 */
@@ -117,15 +132,25 @@ function layoutOf({ idle, once, mode }: EnginePublicSummary): { keys: PhaseKey[]
   return { keys: ["attack", "skill", "cycle"], mode: null, endless: false };
 }
 
-/** 这一段里每种类型的单击 */
-function singlesOf(kinds: EnginePublicSummary["hitKinds"], key: PhaseKey): PhaseView["singles"] {
+/** 这一段里每种类型的单击，召唤物打的和干员自己打的分开取 */
+function singlesOf(kinds: EnginePublicSummary["hitKinds"], key: PhaseKey, summons: boolean): Singles {
   const byType = new Map<string, Set<number>>();
-  for (const { segment, type, value } of kinds) {
-    if (segment !== key) continue;
+  for (const { segment, type, value, summon = false } of kinds) {
+    if (segment !== key || summon !== summons) continue;
     byType.set(type, (byType.get(type) ?? new Set()).add(Math.round(value * 100) / 100));
   }
   const types = damageTypesOf(Object.fromEntries([...byType.keys()].map((type) => [type, 1])));
   return types.map((type) => ({ type, values: [...byType.get(type)!].sort((a, b) => a - b) }));
+}
+
+/** 这一段里干员自己、召唤物各打了多少 */
+function ownersOf({ total, dps, summons }: SegmentSummary): OwnerPart[] {
+  if (!summons || !(total > 0)) return [];
+  return [
+    { owner: "本体" as const, dps: dps - summons.dps, share: 1 - summons.total / total },
+    { owner: "召唤物" as const, dps: summons.dps, share: summons.total / total },
+    // 平均、相减会留下一点零头
+  ].filter(({ share }) => share > 1e-9);
 }
 
 /** 引擎的结果。没有稳态（没形成循环、技能没开出来、答不支持）时是 null */
@@ -134,6 +159,8 @@ export function engineView({ summary, panel, dice }: EnginePublicResult): Result
   if (!summary || !steady) return null;
   const { keys, mode, endless } = layoutOf(summary);
   const main = keys[keys.length - 1];
+  /** 只有一边有伤害的不用分：没有召唤物、只算召唤物 */
+  const mixed = keys.some((key) => ownersOf(steady[key]).length > 1) || new Set(keys.flatMap((key) => ownersOf(steady[key]).map(({ owner }) => owner))).size > 1;
 
   const phaseOf = (key: PhaseKey): PhaseView => {
     const segment: SegmentSummary = steady[key];
@@ -145,12 +172,14 @@ export function engineView({ summary, panel, dice }: EnginePublicResult): Result
       label: key === "skill" && summary.bigCycle ? `${LABELS.skill} ×${summary.bigCycle.skills}` : LABELS[key],
       dps: key === "skill" && !endless && segment.frames > 0 && segment.frames <= INSTANT_FRAMES ? null : segment.dps,
       parts: partsOf(segment.byType, seconds),
+      owners: mixed ? ownersOf(segment) : [],
       total: endless ? null : segment.total,
       seconds: endless ? null : seconds,
       hits: endless ? null : segment.hits,
       atk,
       attackSpeed: atk && speed,
-      singles: singlesOf(summary.hitKinds, key),
+      singles: singlesOf(summary.hitKinds, key, false),
+      summonSingles: singlesOf(summary.hitKinds, key, true),
     };
   };
 
@@ -190,12 +219,14 @@ export function formulaView(output: CalculatorOutput): ResultView | null {
       label: LABELS[key],
       dps: sum(dps),
       parts: partsOf(dps),
+      owners: [],
       total: sum(clean(output[key].total_damage)),
       seconds: null,
       hits: null,
       atk: null,
       attackSpeed: null,
       singles: [],
+      summonSingles: [],
     };
   });
   if (phases.every(({ dps, total }) => dps === 0 && total === 0)) return null;
@@ -206,7 +237,7 @@ export function formulaView(output: CalculatorOutput): ResultView | null {
 export function blankView(view: ResultView): ResultView {
   const orNull = (value: number | null) => (value === null ? null : NaN);
   const phases = view.phases.map(
-    (phase): PhaseView => ({ ...phase, dps: orNull(phase.dps), parts: [], total: orNull(phase.total), seconds: orNull(phase.seconds), hits: orNull(phase.hits), atk: null, attackSpeed: null, singles: [] }),
+    (phase): PhaseView => ({ ...phase, dps: orNull(phase.dps), parts: [], owners: [], total: orNull(phase.total), seconds: orNull(phase.seconds), hits: orNull(phase.hits), atk: null, attackSpeed: null, singles: [], summonSingles: [] }),
   );
   return {
     ...view,
@@ -225,12 +256,14 @@ export const PENDING_VIEW: ResultView = (() => {
       label: LABELS[key],
       dps: NaN,
       parts: [],
+      owners: [],
       total: NaN,
       seconds: NaN,
       hits: NaN,
       atk: null,
       attackSpeed: null,
       singles: [],
+      summonSingles: [],
     }),
   );
   return { phases, tiles: tilesOf(phases), mode: null, enemyCount: 1, enemies: [], range: null };

@@ -40,7 +40,7 @@ beforeAll(async () => {
 }, 60_000);
 
 const view = (cycle: number, patch: Partial<ResultView> = {}): ResultView => {
-  const phase = (key: "attack" | "skill" | "cycle", label: string, dps: number) => ({ key, label, dps, parts: [], total: dps * 10, seconds: 10, hits: 5, atk: null, attackSpeed: null, singles: [] });
+  const phase = (key: "attack" | "skill" | "cycle", label: string, dps: number) => ({ key, label, dps, parts: [], owners: [], total: dps * 10, seconds: 10, hits: 5, atk: null, attackSpeed: null, singles: [], summonSingles: [] });
   return { phases: [phase("attack", "普攻期", 100), phase("skill", "技能期", 900.5), phase("cycle", "周期", cycle)], tiles: [], mode: null, enemyCount: 1, enemies: [], range: null, ...patch };
 };
 const enemiesOf = (main: number) => ({ enemyCount: 3, enemies: [{ first: 1, last: 1, attack: 1, skill: 2, cycle: main, share: 1 }, { first: 2, last: 3, attack: 1, skill: 2, cycle: main / 2, share: 0.5 }] });

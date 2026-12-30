@@ -155,6 +155,49 @@ describe("单击", () => {
   });
 });
 
+describe("本体和召唤物", () => {
+  /** 一段里召唤物打了多少、几下 */
+  const withSummons = (part: SegmentSummary, total: number, hits = 5): SegmentSummary => ({ ...part, summons: { hits, total, dps: part.frames > 0 ? total / (part.frames / 30) : 0 } });
+  const split = (attack: number, skill: number) => ({
+    attack: withSummons(steady.attack, attack),
+    skill: withSummons(steady.skill, skill),
+    cycle: withSummons(steady.cycle, attack + skill),
+  });
+  const owners = (view: ResultView) => view.phases.map((phase) => phase.owners.map(({ owner, dps, share }) => [owner, Number(dps.toFixed(2)), Number(share.toFixed(2))]));
+
+  test("每一段各写本体、召唤物多少；有一段只有一边打出伤害的，那一段只写那一边", () => {
+    // 普攻期 5000、技能期 8000，召唤物各打了 1000、8000
+    expect(owners(viewOf({ steady: split(1000, 8000) }))).toEqual([
+      [["本体", 80, 0.8], ["召唤物", 20, 0.2]],
+      [["召唤物", 320, 1]],
+      [["本体", 53.33, 0.31], ["召唤物", 120, 0.69]],
+    ]);
+    // 普攻期只有本体、技能期只有召唤物，也是两边都有
+    expect(owners(viewOf({ steady: split(0, 8000) })).slice(0, 2)).toEqual([[["本体", 100, 1]], [["召唤物", 320, 1]]]);
+  });
+
+  test("全是一边打的不用分：没有召唤物、一只都不参与、只算召唤物", () => {
+    const none = [[], [], []];
+    expect(owners(viewOf({}))).toEqual(none);
+    expect(owners(viewOf({ steady: split(0, 0) }))).toEqual(none);
+    expect(owners(viewOf({ steady: split(5000, 8000) }))).toEqual(none);
+    const nothing = { ...NOTHING, summons: { hits: 0, total: 0, dps: 0 } };
+    expect(owners(viewOf({ steady: { attack: nothing, skill: nothing, cycle: nothing } }))).toEqual(none);
+  });
+
+  test("单击分开列，同一个数两边都有时各写各的", () => {
+    const hitKinds = [
+      { segment: "attack", type: "phy", value: 100 },
+      { segment: "attack", type: "phy", value: 100, summon: true },
+      { segment: "attack", type: "mag", value: 30, summon: true },
+      { segment: "skill", type: "mag", value: 50, summon: true },
+    ] as const;
+    const [attack, skill] = viewOf({ hitKinds: [...hitKinds] }).phases;
+    expect([attack.singles, attack.summonSingles]).toEqual([[{ type: "phy", values: [100] }], [{ type: "phy", values: [100] }, { type: "mag", values: [30] }]]);
+    expect([skill.singles, skill.summonSingles]).toEqual([[], [{ type: "mag", values: [50] }]]);
+  });
+});
+
 describe("几个敌人", () => {
   /** 每个敌人三段的 DPS；合计另算 */
   const enemiesOf = (list: [attack: number, skill: number, cycle: number][], summary: Partial<EnginePublicSummary> = {}) => {

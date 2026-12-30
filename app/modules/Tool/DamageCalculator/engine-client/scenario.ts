@@ -55,12 +55,23 @@ export function keepScenario(options: ScenarioOption[], picked: ScenarioValues):
   );
 }
 
+/** 这个选项的默认值，阻挡敌人的看干员是近战位还是远程位 */
+const defaultOf = ({ default: value }: ScenarioOption, position: string | undefined): ScenarioValue =>
+  typeof value === "object" ? value[position === "MELEE" ? "melee" : "ranged"] : value;
+
 /** 这个技能的全部选项现在各取什么值：用户选过的用他选的，没选过的用默认值 */
 export function resolveScenario(options: ScenarioOption[], picked: ScenarioValues, position: string | undefined): ScenarioValues {
-  const defaults = options
-    .filter((option) => scenarioChoices(option).length > 0)
-    .map(({ key, default: value }) => [key, typeof value === "object" ? value[position === "MELEE" ? "melee" : "ranged"] : value]);
+  const defaults = options.filter((option) => scenarioChoices(option).length > 0).map((option) => [option.key, defaultOf(option, position)]);
   return { ...Object.fromEntries(defaults), ...keepScenario(options, picked) };
+}
+
+/**
+ * 用户点了某个选项的一档。点回默认值的不算选过：同一个选项各技能的默认可以不同（卡涅利安「蓄力再放」一、二技能否，三技能是），
+ * 记着的话，在二技能里点过又点回「否」，换到三技能还会是「否」。
+ */
+export function pickScenario(option: ScenarioOption, picked: ScenarioValues, value: ScenarioValue, position: string | undefined): ScenarioValues {
+  const { [option.key]: _, ...others } = picked;
+  return value === defaultOf(option, position) ? others : { ...others, [option.key]: value };
 }
 
 /** 判断选项有没有用要看的：干员现在的练度和模组 */

@@ -3,7 +3,7 @@ import { styled } from "styled-components";
 import { numeral } from "../layout/parts";
 import { mainPhase, targetDps, focusedComparison, type Metric } from "../scheme/metrics";
 import { DamageBar, DamageType, Numeral } from "./result-parts";
-import { formatAttribute, formatExact, formatRange, formatShare, type PhaseView, type ResultView } from "./result-view";
+import { formatAttribute, formatExact, formatRange, formatShare, type PhaseView, type ResultView, type Singles } from "./result-view";
 
 const StyledLabel = styled.div`
   min-height: 20px;
@@ -110,6 +110,10 @@ const StyledPhase = styled.section`
 `;
 const StyledParts = styled.div`
   margin: 7px 0 10px;
+  /* 下面紧接着本体、召唤物那一行 */
+  & + & {
+    margin-top: -4px;
+  }
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
@@ -161,6 +165,11 @@ const StyledSingles = styled.div`
       color: var(--light-gray);
     }
   }
+  & > h5 {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 700;
+  }
   & > div {
     margin-top: 5px;
     display: flex;
@@ -184,8 +193,23 @@ const STATS = [
   ["hits", "次数"],
 ] as const;
 
-/** 一段：DPS、构成，总伤、时长、次数，单击。瞬发的技能没有 DPS，构成写占比 */
-function Phase({ phase: { label, dps, parts, atk, attackSpeed, singles, ...stats }, several }: { phase: PhaseView; several: boolean }) {
+/** 每种伤害类型一行，后面是各种单击 */
+const SingleRows = ({ singles }: { singles: Singles }) =>
+  singles.map(({ type, values }) => (
+    <div key={type}>
+      <DamageType type={type} small />
+      <div>
+        {values.length > MAX_SINGLES ? (
+          <Numeral>{formatRange({ min: values[0], max: values[values.length - 1] })}</Numeral>
+        ) : (
+          values.map((value) => <Numeral key={value}>{formatExact(value)}</Numeral>)
+        )}
+      </div>
+    </div>
+  ));
+
+/** 一段：DPS、构成，本体和召唤物各多少，总伤、时长、次数，单击。瞬发的技能没有 DPS，构成写占比 */
+function Phase({ phase: { label, dps, parts, owners, atk, attackSpeed, singles, summonSingles, ...stats }, several }: { phase: PhaseView; several: boolean }) {
   const shown = STATS.filter(([key]) => stats[key] !== null);
   return (
     <StyledPhase>
@@ -209,6 +233,17 @@ function Phase({ phase: { label, dps, parts, atk, attackSpeed, singles, ...stats
           </span>
         ))}
       </StyledParts>
+      {owners.length > 0 && (
+        <StyledParts>
+          {owners.map(({ owner, dps: own, share }) => (
+            <span key={owner}>
+              {owner}
+              {dps !== null && <Numeral>{formatExact(own)}</Numeral>}
+              <small>{formatShare(share)}</small>
+            </span>
+          ))}
+        </StyledParts>
+      )}
       {shown.length > 0 && (
         <StyledStats>
           {shown.map(([key, name]) => (
@@ -219,7 +254,7 @@ function Phase({ phase: { label, dps, parts, atk, attackSpeed, singles, ...stats
           ))}
         </StyledStats>
       )}
-      {singles.length > 0 && (
+      {singles.length + summonSingles.length > 0 && (
         <StyledSingles>
           <header>
             <b>单击伤害</b>
@@ -234,18 +269,13 @@ function Phase({ phase: { label, dps, parts, atk, attackSpeed, singles, ...stats
               </span>
             )}
           </header>
-          {singles.map(({ type, values }) => (
-            <div key={type}>
-              <DamageType type={type} small />
-              <div>
-                {values.length > MAX_SINGLES ? (
-                  <Numeral>{formatRange({ min: values[0], max: values[values.length - 1] })}</Numeral>
-                ) : (
-                  values.map((value) => <Numeral key={value}>{formatExact(value)}</Numeral>)
-                )}
-              </div>
-            </div>
-          ))}
+          <SingleRows singles={singles} />
+          {summonSingles.length > 0 && (
+            <>
+              <h5>召唤物</h5>
+              <SingleRows singles={summonSingles} />
+            </>
+          )}
         </StyledSingles>
       )}
     </StyledPhase>

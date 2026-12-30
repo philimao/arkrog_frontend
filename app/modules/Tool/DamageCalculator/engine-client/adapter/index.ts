@@ -401,6 +401,7 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       ...(state.needs?.includes("freezeImmune") && enemy.attributes.frozenImmune ? { freezeImmune: true } : {}),
       ...(state.needs?.includes("trembleImmune") && enemy.attributes.disarmedCombatImmune ? { trembleImmune: true } : {}),
       ...(state.needs?.includes("seaMonster") && !!enemyData && state.enemyBase.id === enemyData.id && enemyData.enemyTags?.m_value?.includes("seamonster") ? { seaMonster: true } : {}),
+      ...(state.needs?.includes("magicAttack") && !!enemyData && state.enemyBase.id === enemyData.id && enemyData.damageType?.includes("MAGIC") && !enemyData.damageType.includes("PHYSIC") ? { magicAttack: true } : {}),
       // 天赋看敌人重量的干员才用得上（予愿安洁莉娜），别人不发
       ...((state.needs?.includes("weight") || talents.some(({ blackboard }) => "mass_level" in blackboard)) && Number.isFinite(enemy.attributes.massLevel) ? { weight: enemy.attributes.massLevel } : {}),
     },

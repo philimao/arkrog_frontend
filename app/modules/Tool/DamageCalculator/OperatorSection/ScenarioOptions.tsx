@@ -5,7 +5,8 @@ import { HelpTip } from "~/components/ui/HelpTip";
 import { SegmentedControl } from "~/components/ui/SegmentedControl";
 import { Stepper } from "~/components/ui/Stepper";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { resolveScenario, scenarioChoices, scenarioOperatorOf, scenarioOptionsOf, shownOptions } from "../engine-client/scenario";
+import type { ScenarioValue } from "../engine-api/types";
+import { pickScenario, resolveScenario, scenarioChoices, scenarioOperatorOf, scenarioOptionsOf, shownOptions } from "../engine-client/scenario";
 
 /** 一排按钮最多摆几档。更多的只会是连续的整数，用「− 数 +」 */
 const MAX_SEGMENTS = 6;
@@ -76,7 +77,8 @@ export function ScenarioOptions({ summary }: { summary?: ReactNode }) {
         const { key, label, description } = option;
         const choices = scenarioChoices(option);
         const value = choices.find((choice) => choice.value === scenario[key])?.key ?? "";
-        const onChange = (next: string) => setEngineScenario({ ...picked, [key]: choices.find((choice) => choice.key === next)!.value });
+        const pick = (next: ScenarioValue) => setEngineScenario(pickScenario(option, picked, next, position));
+        const onChange = (next: string) => pick(choices.find((choice) => choice.key === next)!.value);
         return (
           <StyledOption key={key}>
             <StyledLabel>
@@ -84,7 +86,7 @@ export function ScenarioOptions({ summary }: { summary?: ReactNode }) {
               {description && <HelpTip text={description} />}
             </StyledLabel>
             {option.kind === "count" && choices.length > MAX_SEGMENTS ? (
-              <Stepper label={label} min={option.min} max={option.max} value={Number(scenario[key])} onChange={(next) => setEngineScenario({ ...picked, [key]: next })} />
+              <Stepper label={label} min={option.min} max={option.max} value={Number(scenario[key])} onChange={pick} />
             ) : (
               <SegmentedControl label={label} height={26} options={choices.map((choice) => ({ value: choice.key, label: choice.label }))} value={value} onChange={onChange} />
             )}

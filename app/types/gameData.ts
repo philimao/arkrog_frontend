@@ -483,6 +483,8 @@ export interface EnemyData {
   displayName?: DefinedData<string>;
   description: DefinedData<string>;
   prefabKey: DefinedData<string>;
+  /** 图鉴里的攻击方式：`PHYSIC`、`MAGIC`、`HEAL`、`NO_DAMAGE`，可以有几样。图鉴里没有的敌人、旧数据没有这一项 */
+  damageType?: string[];
   attributes: {
     maxHp: DefinedData<number>;
     atk: DefinedData<number>;

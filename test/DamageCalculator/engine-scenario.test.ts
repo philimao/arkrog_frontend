@@ -15,6 +15,7 @@ import { damageTypeStyle, damageTypesOf } from "~/modules/Tool/DamageCalculator/
 import {
   isOptionUseful,
   keepScenario,
+  pickScenario,
   resolveScenario,
   scenarioChoices,
   scenarioOperatorOf,
@@ -48,6 +49,19 @@ describe("取值", () => {
     for (const bad of bads) expect(keepScenario(all, bad), JSON.stringify(bad)).toEqual({});
   });
 
+  test("点回默认值的不算选过：各技能默认不同的，换技能以后按那个技能的默认走", () => {
+    const chargedOf = (skillKey: string) => optionsOf(real, skillKey).find(({ key }) => key === "charged")!;
+    const [second, third] = ["skchr_billro_2", "skchr_billro_3"].map(chargedOf);
+    expect([second.default, third.default]).toEqual([false, true]);
+    const on = pickScenario(second, { enemyCount: 2 }, true, "MELEE");
+    expect(on).toEqual({ enemyCount: 2, charged: true });
+    expect(pickScenario(second, on, false, "MELEE")).toEqual({ enemyCount: 2 });
+    expect(pickScenario(third, {}, false, "MELEE")).toEqual({ charged: false });
+    // 默认值分近战位、远程位的
+    expect(pickScenario(blocking, {}, true, "MELEE")).toEqual({});
+    expect(pickScenario(blocking, {}, true, "RANGED")).toEqual({ [blocking.key]: true });
+  });
+
   test("每种类型能取哪些值", () => {
     expect(scenarioChoices(blocking).map(({ label, value }) => [label, value])).toEqual([["是", true], ["否", false]]);
     expect(scenarioChoices(policy)[1]).toEqual({ key: "burst", label: "攒满连放", value: "burst" });
@@ -63,7 +77,7 @@ describe("取值", () => {
     expect(resolveScenario(optionsOf(real, "skchr_ray_2"), {}, "RANGED")).toEqual({ scoutZone: true });
     expect(resolveScenario(optionsOf(real, "skchr_leizi2_1"), {}, "MELEE")).toMatchObject({ chargePolicy: "keep", enemyCount: 1 });
     expect(resolveScenario(optionsOf(real, "skchr_mlynar_3"), {}, "MELEE")).toMatchObject({ enemyNear: true, enemyCount: 1 });
-    expect(resolveScenario(optionsOf(real, "skchr_radian_1"), {}, "RANGED")).toEqual({ summonsInReach: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_radian_1"), {}, "RANGED")).toEqual({ summonsInReach: 1, summonsOnly: false });
     // 同一个选项，各技能的范围可以不同：一技能放不下的值换过去就回到默认
     const radian = (skill: number) => optionsOf(real, `skchr_radian_${skill}`);
     expect([1, 2, 3].map((skill) => scenarioChoices(radian(skill)[0]).map(({ value }) => value))).toEqual([[0, 1], [0, 1, 2, 3], [0, 1, 2, 3]]);
@@ -175,7 +189,7 @@ describe("换干员、换技能", async () => {
     expect(store().engineScenario).toEqual({});
     expect(now()).toEqual({ blocking: true, enemyControlled: true, enemyCount: 1 });
     goTo("电弧");
-    expect(now()).toEqual({ summonsInReach: 3 });
+    expect(now()).toEqual({ summonsInReach: 3, summonsOnly: false });
 
     // 只有一技能有的选项，换到二技能就去掉，换回来是默认
     goTo("司霆惊蛰");

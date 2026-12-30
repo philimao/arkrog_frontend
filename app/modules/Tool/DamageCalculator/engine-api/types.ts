@@ -204,10 +204,12 @@ export interface EngineEnemyInput {
   trembleImmune?: boolean;
   /** 是海怪。不是的不发 */
   seaMonster?: boolean;
+  /** 打的是法术。物理、两样都有的不发 */
+  magicAttack?: boolean;
 }
 
 /** 有的干员要多知道的几样东西。`theme` 是选了哪个集成战略主题，`tokenDetail` 是召唤物的天赋和再部署时间，别的是 `EngineEnemyInput` 的同名字段 */
-export type EngineInputNeed = "maxHp" | "weight" | "levitateImmune" | "palsyImmune" | "freezeImmune" | "trembleImmune" | "seaMonster" | "tokenDetail" | "theme";
+export type EngineInputNeed = "maxHp" | "weight" | "levitateImmune" | "palsyImmune" | "freezeImmune" | "trembleImmune" | "seaMonster" | "magicAttack" | "tokenDetail" | "theme";
 
 /** 场景选项的值 */
 export type ScenarioValue = boolean | number | string;
@@ -273,6 +275,8 @@ export interface SegmentSummary {
   byType: Record<string, number>;
   /** 每秒伤害 */
   dps: number;
+  /** 上面这些里召唤物打出的那一份，其余是干员自己的。只有召唤物会自己攻击的技能才有，旧的后端没有 */
+  summons?: { hits: number; total: number; dps: number };
 }
 
 /** 稳态范围内的一种单击 */
@@ -282,6 +286,8 @@ export interface EnginePublicHitKind {
   type: string;
   /** 一击的伤害 */
   value: number;
+  /** 是召唤物打的。干员自己打的没有这个字段，旧的后端都没有 */
+  summon?: true;
 }
 
 export interface EnginePublicSummary {

@@ -133,6 +133,17 @@ describe("详细版", () => {
     expect(text).toBe("技能期 DPS|永久生效|2,222|普攻期|1,111| DPS|物理|1,111|100%|技能期|2,222| DPS|物理|2,222|100%|单击伤害|物理|456.7");
   });
 
+  test("召唤物会打伤害的：构成下面一行写本体、召唤物各多少，单击里召唤物的另起一段。简洁版不写", () => {
+    const part = (dps: number, summon: number) => ({ ...segment(dps), summons: { hits: 1, total: summon * 10, dps: summon } });
+    const hitKinds = [{ segment: "skill", type: "phy", value: 456.7 }, { segment: "skill", type: "mag", value: 50, summon: true }];
+    const patch = { summary: { ...summary, steady: { attack: part(1000, 250), skill: part(2000, 2000), cycle: part(1500, 900) }, hitKinds } };
+    const text = detail(patch);
+    expect(text).toContain("普攻期|1,000| DPS|物理|1,000|100%|本体|750|75%|召唤物|250|25%|总伤");
+    expect(text).toContain("技能期|2,000| DPS|物理|2,000|100%|召唤物|2,000|100%|总伤|20,000|时长（秒）|10|次数|5|单击伤害|物理|456.7|召唤物|法术|50|");
+    expect(text).toContain("周期|1,500| DPS|物理|1,500|100%|本体|600|40%|召唤物|900|60%|总伤");
+    expect(render(ok(patch), { resultView: "simple" })).not.toMatch(/本体|召唤物/);
+  });
+
   test("一种类型的单击：6 种逐个列，再多只写最小到最大", () => {
     const kinds = (n: number) => Array.from({ length: n }, (_, i) => ({ segment: "skill", type: "phy", value: 100 + i }));
     const cell = (n: number) => /单击伤害\|物理\|(.*?)\|周期/.exec(detail({ summary: { ...summary, hitKinds: kinds(n) } }))![1];

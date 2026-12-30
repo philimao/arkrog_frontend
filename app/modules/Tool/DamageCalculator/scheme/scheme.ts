@@ -91,7 +91,7 @@ export function describeScheme(state: Source, topicName: string): Scheme | null 
   const { topic } = rogueInput;
   const input = rogueInput[topic];
 
-  const options = scenarioOptionsOf(state.engineCatalog, charInput.skillKey);
+  const options = scenarioOptionsOf(state.engineCatalog, charInput);
   const scenario = resolveScenario(options, state.engineScenario ?? {}, charData.position);
   const output = shownOptions(options, scenarioOperatorOf(charInput), scenario).map((option): SchemeField => ({
     key: option.key,

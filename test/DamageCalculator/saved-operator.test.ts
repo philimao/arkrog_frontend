@@ -58,7 +58,7 @@ const ZERO = { atkOutPercent: 0, atkInPercent: 0, atkFinal: 0, atkSpd: 0 };
 const TYPED = { atkOutPercent: 10, atkInPercent: 50, atkFinal: 200, atkSpd: -15 };
 const COUNT = "单次攻击电流判定数";
 const specs = () => store().charInput.charSpec.map(({ label, key }) => [label, key]);
-const scenario = () => resolveScenario(scenarioOptionsOf(store().engineCatalog, store().charInput.skillKey), store().engineScenario, store().charData.position);
+const scenario = () => resolveScenario(scenarioOptionsOf(store().engineCatalog, store().charInput), store().engineScenario, store().charData.position);
 /** 司霆惊蛰，三样都改过 */
 const arrange = () => {
   store().setEngineCatalog(loadCatalog());

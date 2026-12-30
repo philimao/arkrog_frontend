@@ -63,7 +63,7 @@ beforeEach(() => {
   scheme = SCHEME;
   statuses = new Map();
   Object.assign(state, {
-    engineCatalog: catalog(), engineScenario: {}, calcOutput: formulaOf(0), charInput: { skillKey: "s" }, resultView: "simple", baseline: null,
+    engineCatalog: catalog(), engineScenario: {}, calcOutput: formulaOf(0), charInput: { name: "某人", skillKey: "s" }, charData: { position: "MELEE" }, resultView: "simple", baseline: null,
     setEngineState: vi.fn(), setEngineScenario: vi.fn(), setResultView: vi.fn(), setBaseline: vi.fn(), captureInputs: vi.fn(),
   });
 });
@@ -79,14 +79,14 @@ test("简洁版：一个大数，色带和占比，下面三个小的；数字�
   expect(render(ok())).toBe("周期 DPS|3,333|物理|90%|plasma|10%|普攻期 DPS|1,111|技能期 DPS|2,222|技能期总伤|22,220");
 });
 
-test("几个敌人的写明是合计，旁边是主目标，下面一人一条；开了就不关、只放一次、放不出来的各有标签", () => {
+test("几个敌人的写明是合计，旁边是主目标，下面一人一条；开了就不关、只放一次、只算普攻的各有标签", () => {
   const enemies = [steady, steady, steady];
   const several = render(ok({ summary: { ...summary, enemies } }));
   expect(several.startsWith("周期 DPS · 合计|3,333|主目标 DPS|3,333|")).toBe(true);
   expect(several).toMatch(/各目标周期 DPS\|目标 1～3\|3,333$/);
   expect(render(ok({ summary: { ...summary, mode: "whole" } }))).toContain("技能期 DPS|永久生效|2,222");
   expect(render(ok({ summary: { ...summary, once: true } }))).toContain("技能期 DPS|只放一次|2,222");
-  expect(render(ok({ summary: { ...summary, idle: true } }))).toBe("普攻期 DPS|技能放不出来|1,111|物理|100%");
+  expect(render(ok({ summary: { ...summary, idle: true } }))).toBe("普攻期 DPS|只算普攻|1,111|物理|100%");
   expect(render(ok())).not.toContain("合计");
 });
 

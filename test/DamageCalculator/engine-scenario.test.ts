@@ -25,6 +25,9 @@ import {
 } from "~/modules/Tool/DamageCalculator/engine-client/scenario";
 
 const real = catalogFixture as EngineCatalog;
+/** 用例里只写技能号，干员从清单里找 */
+const optionsOf = (catalog: EngineCatalog | null, skillKey: string | undefined) =>
+  scenarioOptionsOf(catalog, { name: catalog?.operators.find(({ skills }) => skills.some(({ id }) => id === skillKey))?.name ?? "", skillKey: skillKey ?? "" });
 const { blocking, policy, count, unknown, all } = everyKind;
 
 describe("取值", () => {
@@ -54,19 +57,19 @@ describe("取值", () => {
 
   test("真清单：选项按技能查；清单没到、技能没接入时是空的", () => {
     expect(real.schemaVersion).toBe(ENGINE_API_VERSION);
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_svrash_3"), {}, "MELEE")).toEqual({ blocking: true, enemyCount: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_svrash_3"), {}, "MELEE")).toEqual({ blocking: true, enemyCount: 1 });
     // 条件类的选项默认成立（清单里的默认值取最高档），「几个敌人」仍是 1
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_hodrer_1"), {}, "MELEE")).toEqual({ blocking: true, enemyControlled: true, enemyCount: 1 });
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_ray_2"), {}, "RANGED")).toEqual({ scoutZone: true });
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_leizi2_1"), {}, "MELEE")).toMatchObject({ chargePolicy: "keep", enemyCount: 1 });
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_mlynar_3"), {}, "MELEE")).toMatchObject({ enemyNear: true, enemyCount: 1 });
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_radian_1"), {}, "RANGED")).toEqual({ summonsInReach: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_hodrer_1"), {}, "MELEE")).toEqual({ blocking: true, enemyControlled: true, enemyCount: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_ray_2"), {}, "RANGED")).toEqual({ scoutZone: true });
+    expect(resolveScenario(optionsOf(real, "skchr_leizi2_1"), {}, "MELEE")).toMatchObject({ chargePolicy: "keep", enemyCount: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_mlynar_3"), {}, "MELEE")).toMatchObject({ enemyNear: true, enemyCount: 1 });
+    expect(resolveScenario(optionsOf(real, "skchr_radian_1"), {}, "RANGED")).toEqual({ summonsInReach: 1 });
     // 同一个选项，各技能的范围可以不同：一技能放不下的值换过去就回到默认
-    const radian = (skill: number) => scenarioOptionsOf(real, `skchr_radian_${skill}`);
+    const radian = (skill: number) => optionsOf(real, `skchr_radian_${skill}`);
     expect([1, 2, 3].map((skill) => scenarioChoices(radian(skill)[0]).map(({ value }) => value))).toEqual([[0, 1], [0, 1, 2, 3], [0, 1, 2, 3]]);
     expect([1, 2, 3].map((skill) => resolveScenario(radian(skill), { summonsInReach: 2 }, "RANGED").summonsInReach)).toEqual([1, 2, 2]);
     for (const [catalog, id] of [[null, "skchr_svrash_3"], [real, "skchr_none"], [real, undefined], [real, "skchr_kroos2_1"]] as const)
-      expect(scenarioOptionsOf(catalog, id)).toEqual([]);
+      expect(optionsOf(catalog, id)).toEqual([]);
   });
 });
 
@@ -98,7 +101,7 @@ describe("什么时候才显示", () => {
   });
 
   const shownFor = (skillId: string, operator: Partial<ScenarioOperator> = {}, picked: ScenarioValues = {}) => {
-    const options = scenarioOptionsOf(real, skillId);
+    const options = optionsOf(real, skillId);
     return shownOptions(options, { ...usual, ...operator }, resolveScenario(options, picked, "MELEE")).map(({ key }) => key);
   };
 
@@ -118,7 +121,7 @@ describe("什么时候才显示", () => {
     // 收起来的照样按选过的值发给引擎，条件恢复时还在
     const picked = { enemyCount: 2, blocking: false, enemyNear: false };
     expect(mlynar(picked)).toEqual(["enemyCount"]);
-    expect(resolveScenario(scenarioOptionsOf(real, "skchr_mlynar_3"), picked, "MELEE")).toEqual(picked);
+    expect(resolveScenario(optionsOf(real, "skchr_mlynar_3"), picked, "MELEE")).toEqual(picked);
   });
 
   test("从来不起作用的不显示；一个都不剩的就是空的", () => {
@@ -150,7 +153,7 @@ describe("换干员、换技能", async () => {
   const store = () => useDamageCalculatorStore.getState();
   const { skill_table, uniequip_table } = useGameDataStore.getState();
   const goTo = (name: string) => store().setActiveCharName(name, skill_table, uniequip_table);
-  const now = () => resolveScenario(scenarioOptionsOf(store().engineCatalog, store().charInput.skillKey), store().engineScenario, store().charData.position);
+  const now = () => resolveScenario(scenarioOptionsOf(store().engineCatalog, store().charInput), store().engineScenario, store().charData.position);
 
   test("换技能保留还适用的，换干员全部回到默认", async () => {
     await calculator.prepare(loadSample("电弧二技能打高普尼克"));
@@ -195,7 +198,7 @@ describe("换干员、换技能", async () => {
     const shown = () => {
       const operator = scenarioOperatorOf(store().charInput);
       expect(calculator.build().operator).toMatchObject(operator);
-      return shownOptions(scenarioOptionsOf(real, "skchr_rosmon_3"), operator, now()).map(({ key }) => key);
+      return shownOptions(optionsOf(real, "skchr_rosmon_3"), operator, now()).map(({ key }) => key);
     };
     const equip = (id: string, level: number) => {
       store().setUniEquipId(id);

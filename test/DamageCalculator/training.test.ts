@@ -247,3 +247,21 @@ describe("本地存的状态", () => {
     expect(calculatorStorage.read()?.resultView).toBeUndefined();
   });
 });
+
+describe("认自己的模组", () => {
+  test("每名干员都选得上，认出来的模组正好是自己的：没有潜能信物的（伺夜）、代号是别人结尾的（林）也一样", () => {
+    const names: string[] = store().charList.filter(Boolean).map(({ name }: Any) => name);
+    expect(names).toEqual(expect.arrayContaining(["伺夜", "林", "余"]));
+    // 赤冬、深律不在数据包里，补两个结尾一样的，看林、余会不会认错
+    const table: Any = { ...tables.uniequip_table };
+    for (const [id, like] of [["uniequip_002_baslin", "uniequip_002_lin"], ["uniequip_002_akafyu", "uniequip_002_yu"]]) table[id] = { ...table[like], uniEquipId: id, charId: "别人" };
+    const count: Any = {};
+    for (const name of names) {
+      store().setActiveCharName(name, tables.skill_table, table);
+      const own = `char_${store().charData.phases[0].characterPrefabKey.split("_").slice(1).join("_")}`;
+      expect(input().equips.map(({ charId }: Any) => charId), name).toEqual(input().equips.map(() => own));
+      count[name] = input().equips.length;
+    }
+    expect([count.伺夜, count.林, count.余]).toEqual([3, 3, 2]);
+  });
+});

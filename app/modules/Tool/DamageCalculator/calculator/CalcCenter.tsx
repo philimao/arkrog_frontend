@@ -331,7 +331,7 @@ export default function CalcCenter() {
         skillTable: skill_table,
         tokenIds: engineOperator.tokenIds,
         needs: engineOperator.needs,
-        scenario: resolveScenario(scenarioOptionsOf(engineCatalog, charInput.skillKey), engineScenario, charData.position),
+        scenario: resolveScenario(scenarioOptionsOf(engineCatalog, charInput), engineScenario, charData.position),
       });
       // 先留着上一次的结果或原因，免得每改一次输入就闪一下
       const { result, error } = useDamageCalculatorStore.getState().engineState;

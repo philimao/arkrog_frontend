@@ -58,7 +58,7 @@ export function ScenarioOptions() {
   const position = useDamageCalculatorStore((state) => state.charData?.position);
 
   // 清单没取到、技能没接入时是空的
-  const options = scenarioOptionsOf(catalog, charInput?.skillKey);
+  const options = scenarioOptionsOf(catalog, charInput);
   if (options.length === 0) return null;
   const scenario = resolveScenario(options, picked, position);
   const shown = shownOptions(options, scenarioOperatorOf(charInput), scenario);

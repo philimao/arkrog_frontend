@@ -86,9 +86,9 @@ for (const name of names) {
   const [[id, char]] = chars;
   put("character_table", id, char);
   for (const { skillId } of char.skills) if (skillId) put("skill_table", skillId, ext.skill_table[skillId]);
-  // 和整包刷新同一个办法认模组：模组号以干员的英文代号结尾
-  const suffix = char.potentialItemId?.split("_").pop();
-  if (suffix) for (const [equipId, equip] of Object.entries(ext.uniequip_table)) if (equipId.endsWith(suffix)) put("uniequip_table", equipId, equip);
+  // 和页面同一个办法认模组：模组号里的代号整段相同
+  const code = id.split("_").slice(2).join("_");
+  for (const [equipId, equip] of Object.entries(ext.uniequip_table)) if (equipId.split("_").slice(2).join("_") === code) put("uniequip_table", equipId, equip);
   putTokens(char);
 }
 if (changed.length > 0) throw new Error("不该到这里：" + changed.join("、"));

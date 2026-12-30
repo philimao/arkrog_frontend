@@ -25,7 +25,7 @@ import {
 import { getRelicCondition, isRelicConditionMet } from "../../relics/conditions";
 import { panelRelics, type PanelPhase } from "../../relics/on-panel";
 import { dropSpEffects, filterRelics, filterStageRunes, initialSpOf, initialSpShort, type EffectContext } from "./effects";
-import { resolveOperatorData, toBlackboard } from "./operator-data";
+import { resolveOperatorData, resolveTokenTalents, toBlackboard } from "./operator-data";
 import { asTokenRelic, pickTokenFrame, tokenSkillId } from "./tokens";
 import { maxLevelOf, operatorAttributes } from "~/stores/damageCalculator/calcUtils/charUtils";
 
@@ -260,8 +260,14 @@ export function buildEngineInput(state: AdapterState): EngineInput {
     const tokenFrame = tokenData && pickTokenFrame(tokenData, charInput.phaseLevel, charInput.level);
     // 没有数据的不写，引擎看到缺了会报
     if (!tokenData || !tokenFrame) continue;
-    if (uniEquip?.tokenAttributeBlackboard?.[id]?.length)
-      unsupported.push({ scope: "equip", id: `${charInput.uniEquipId}.${id}`, message: "模组对召唤物的加成没有算进结果" });
+    // 模组直接加给召唤物的属性：面板那几样并进去，防御用不上，别的（部署费用、个数、再部署时间）照旧报给引擎
+    const fromEquip = { atk: 0, max_hp: 0, attack_speed: 0, def: 0, respawn_time: 0 };
+    let leftOver = false;
+    for (const { key, value } of uniEquip?.tokenAttributeBlackboard?.[id] ?? []) {
+      if (key in fromEquip) fromEquip[key as keyof typeof fromEquip] += value;
+      if (!["atk", "max_hp", "attack_speed", "def"].includes(key)) leftOver = true;
+    }
+    if (leftOver) unsupported.push({ scope: "equip", id: `${charInput.uniEquipId}.${id}`, message: "模组对召唤物的加成没有算进结果" });
     // 手填的加成、伺烛客之类是给干员本人的
     const tokenInput: CharInput = {
       ...charInput,
@@ -286,15 +292,21 @@ export function buildEngineInput(state: AdapterState): EngineInput {
     tokens[id] = {
       name: tokenData.name,
       base: {
-        atk: tokenFrame.atk,
+        atk: tokenFrame.atk + fromEquip.atk,
         baseAttackTime: tokenFrame.baseAttackTime,
-        attackSpeed: tokenFrame.attackSpeed + gains.relic_rune_add.attack_speed.calculate(),
+        attackSpeed: tokenFrame.attackSpeed + fromEquip.attack_speed + gains.relic_rune_add.attack_speed.calculate(),
         spRecoveryPerSec: tokenFrame.spRecoveryPerSec,
-        maxHp: tokenFrame.maxHp,
+        maxHp: tokenFrame.maxHp + fromEquip.max_hp,
       },
       maxDeployCount: tokenFrame.maxDeployCount,
       modifiers: toModifiers(gains),
       skill: skillId && level ? { id: skillId, spCost: level.spData.spCost, initSp: level.spData.initSp, blackboard: toBlackboard(level.blackboard) } : null,
+      ...(state.needs?.includes("tokenDetail")
+        ? {
+            talents: resolveTokenTalents(tokenData, id, uniEquip, { phase: charInput.phaseLevel, level: charInput.level, potential: charInput.potential }),
+            respawnSec: Math.max(0, tokenFrame.respawnTime + fromEquip.respawn_time),
+          }
+        : {}),
     };
     if (state.relics.length > 0 || state.topicSpecItems.length > 0)
       assumptions.push({
@@ -387,6 +399,8 @@ export function buildEngineInput(state: AdapterState): EngineInput {
       ...(state.needs?.includes("levitateImmune") && enemy.attributes.levitateImmune ? { levitateImmune: true } : {}),
       ...(state.needs?.includes("palsyImmune") && enemy.attributes.palsyImmune ? { palsyImmune: true } : {}),
       ...(state.needs?.includes("freezeImmune") && enemy.attributes.frozenImmune ? { freezeImmune: true } : {}),
+      ...(state.needs?.includes("trembleImmune") && enemy.attributes.disarmedCombatImmune ? { trembleImmune: true } : {}),
+      ...(state.needs?.includes("seaMonster") && !!enemyData && state.enemyBase.id === enemyData.id && enemyData.enemyTags?.m_value?.includes("seamonster") ? { seaMonster: true } : {}),
       // 天赋看敌人重量的干员才用得上（予愿安洁莉娜），别人不发
       ...((state.needs?.includes("weight") || talents.some(({ blackboard }) => "mass_level" in blackboard)) && Number.isFinite(enemy.attributes.massLevel) ? { weight: enemy.attributes.massLevel } : {}),
     },

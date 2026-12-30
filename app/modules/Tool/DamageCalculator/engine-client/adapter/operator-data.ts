@@ -65,3 +65,18 @@ export function resolveOperatorData(
   }
   return { trait, talents: [...talents.values()], unsupported };
 }
+
+/** 召唤物自己的天赋：按干员的练度、潜能选，模组里写给这种召唤物的盖掉同名的，没写明给哪一种的就是都给 */
+export function resolveTokenTalents(tokenData: CharData, tokenId: string, equip: UniEquipPhaseData | undefined, training: Training): TalentInput[] {
+  const talents = new Map<string, TalentInput>();
+  const put = (candidates: unknown, fallbackKey: (picked: TalentCandidate) => string) => {
+    const picked = pickCandidate(candidates as TalentCandidate[] | null, training);
+    if (!picked) return;
+    const prefabKey = picked.prefabKey ?? fallbackKey(picked);
+    talents.set(prefabKey, { prefabKey, blackboard: toBlackboard(picked.blackboard) });
+  };
+  (tokenData.talents ?? []).forEach((talent, index) => put(talent.candidates, () => `${index + 1}`));
+  for (const { isToken, addOrOverrideTalentDataBundle: bundle } of equip?.parts ?? [])
+    if (isToken) put((bundle?.candidates as (TalentCandidate & { tokenKey: string | null })[] | null)?.filter(({ tokenKey }) => !tokenKey || tokenKey === tokenId), ({ talentIndex = -1 }) => `${talentIndex + 1}`);
+  return [...talents.values()];
+}

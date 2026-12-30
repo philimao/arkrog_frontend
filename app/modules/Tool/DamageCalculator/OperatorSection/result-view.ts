@@ -111,7 +111,7 @@ function tilesOf(phases: PhaseView[]): TileView[] {
 
 /** 一次引擎的结果摆哪几行，标什么。先看放不放得出来、是不是只放一次：这两种的 `mode` 也可能是 `whole` */
 function layoutOf({ idle, once, mode }: EnginePublicSummary): { keys: PhaseKey[]; mode: ResultView["mode"]; endless: boolean } {
-  if (idle) return { keys: ["attack"], mode: { text: "技能放不出来", tone: "warning" }, endless: true };
+  if (idle) return { keys: ["attack"], mode: { text: "只算普攻", tone: "neutral" }, endless: true };
   if (once) return { keys: ["skill"], mode: { text: "只放一次", tone: "neutral" }, endless: false };
   if (mode === "whole") return { keys: ["attack", "skill"], mode: { text: "永久生效", tone: "neutral" }, endless: true };
   return { keys: ["attack", "skill", "cycle"], mode: null, endless: false };

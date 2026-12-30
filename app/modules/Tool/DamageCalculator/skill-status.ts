@@ -2,6 +2,7 @@ import type { EngineState } from "~/stores/damageCalculator/calcTypes";
 import { DamageCalculatorSettings } from "./black-list";
 import { hasCalculatorImpl } from "./calculator/impls";
 import type { EngineCatalog } from "./engine-api/types";
+import { catalogSkill } from "./engine-client/scenario";
 
 /** 一个技能在公式路径、逐帧引擎上各是什么状态 */
 export interface SkillStatus {
@@ -21,8 +22,7 @@ export function hasFormula(charName: string, skillId: string): boolean {
 export function skillStatus(charName: string, skillId: string, catalog: EngineCatalog | null): SkillStatus {
   const formula = hasFormula(charName, skillId);
   if (!catalog) return { formula, engine: "unknown" };
-  // 只看技能号：技能号在全体干员里不重复
-  const supported = catalog.operators.some(({ skills }) => skills.some(({ id }) => id === skillId));
+  const supported = catalogSkill(catalog, charName, skillId) !== undefined;
   return { formula, engine: supported ? "supported" : catalog.noDamageSkills[skillId] ? "noDamage" : "none" };
 }
 

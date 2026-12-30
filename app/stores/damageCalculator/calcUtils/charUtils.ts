@@ -100,9 +100,9 @@ export function getSkillLevels(skill: SkillData, phaseLevel: number): { key: num
 
 /** 这名干员的全部模组，包括「无模组」那一项。能不能带另用 `isEquipUnlocked` 判断 */
 export function getUniEquips(charData: CharData, uniequip_table: Record<string, UniEquipData>) {
-  return Object.values(uniequip_table).filter((uniEquip) =>
-    uniEquip.uniEquipId.endsWith(charData.potentialItemId.split("_").pop()!),
-  );
+  // 要整段代号相同：只看结尾的话，「lin」会认到别人的「…lin」上
+  const code = charData.phases[0].characterPrefabKey.split("_").slice(2).join("_");
+  return Object.values(uniequip_table).filter(({ uniEquipId }) => uniEquipId.split("_").slice(2).join("_") === code);
 }
 
 /* ---------- 联动 ---------- */

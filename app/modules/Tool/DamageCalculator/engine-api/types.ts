@@ -102,6 +102,10 @@ export interface EngineTokenInput {
   modifiers: EngineModifiers;
   /** 召唤物自己的技能，取和干员技能相同的等级；没有技能时为 null */
   skill: { id: string; spCost: number; initSp: number; blackboard: Blackboard } | null;
+  /** 召唤物自己的天赋，按干员当前的练度、潜能选好，模组改过的已经换掉；没有的不发，旧页面没有这一项 */
+  talents?: TalentInput[];
+  /** 再部署要等几秒，模组减的已经算进去；旧页面没有这一项 */
+  respawnSec?: number;
 }
 
 /** 界面上处于激活状态的一项干员特殊配置 */
@@ -196,10 +200,14 @@ export interface EngineEnemyInput {
   palsyImmune?: boolean;
   /** 免疫冻结。不免疫的不发 */
   freezeImmune?: boolean;
+  /** 免疫战栗。不免疫的不发 */
+  trembleImmune?: boolean;
+  /** 是海怪。不是的不发 */
+  seaMonster?: boolean;
 }
 
-/** 有的干员要多知道的几样东西。`theme` 是选了哪个集成战略主题，别的是 `EngineEnemyInput` 的同名字段 */
-export type EngineInputNeed = "maxHp" | "weight" | "levitateImmune" | "palsyImmune" | "freezeImmune" | "theme";
+/** 有的干员要多知道的几样东西。`theme` 是选了哪个集成战略主题，`tokenDetail` 是召唤物的天赋和再部署时间，别的是 `EngineEnemyInput` 的同名字段 */
+export type EngineInputNeed = "maxHp" | "weight" | "levitateImmune" | "palsyImmune" | "freezeImmune" | "trembleImmune" | "seaMonster" | "tokenDetail" | "theme";
 
 /** 场景选项的值 */
 export type ScenarioValue = boolean | number | string;

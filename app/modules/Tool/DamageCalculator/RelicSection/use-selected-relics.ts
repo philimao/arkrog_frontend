@@ -10,7 +10,7 @@ export function useOperatorSituation(): Omit<ConditionSituation, "relics"> {
     useShallow(({ charData, charInput, engineCatalog, engineScenario }) => ({ charData, charInput, engineCatalog, engineScenario })),
   );
   return useMemo(() => {
-    const { blocking } = resolveScenario(scenarioOptionsOf(engineCatalog, charInput?.skillKey), engineScenario ?? {}, charData?.position);
+    const { blocking } = resolveScenario(scenarioOptionsOf(engineCatalog, charInput), engineScenario ?? {}, charData?.position);
     return { charData, charInput, ...(typeof blocking === "boolean" ? { blocking } : {}) };
   }, [charData, charInput, engineCatalog, engineScenario]);
 }

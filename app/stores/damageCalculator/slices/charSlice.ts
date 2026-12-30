@@ -22,8 +22,8 @@ const charSpecConfigsOf = (charName: string) => (skillKey: string, uniEquipId: s
 };
 
 /** 还是这名干员：场景选项里还适用的留着。清单没到时分不出来，先都留着，用的时候会再核对 */
-const keptScenario = ({ engineCatalog, engineScenario }: Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, skillKey: string) =>
-  engineCatalog ? keepScenario(scenarioOptionsOf(engineCatalog, skillKey), engineScenario) : engineScenario;
+const keptScenario = ({ engineCatalog, engineScenario }: Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, charInput: { name: string; skillKey: string }) =>
+  engineCatalog ? keepScenario(scenarioOptionsOf(engineCatalog, charInput), engineScenario) : engineScenario;
 
 /** 改练度、技能、模组里的几样，其余的跟着联动（规则见 `updateCharState`）。技能、模组可能被换掉，所以特殊配置和场景选项每次都重算 */
 function retrain(state: SlicedCalcCharState & Pick<SlicedCalculatorState, "engineCatalog" | "engineScenario">, change: Partial<TrainingWish>) {
@@ -35,7 +35,7 @@ function retrain(state: SlicedCalcCharState & Pick<SlicedCalculatorState, "engin
     { phaseLevel, level, skillKey, skillLevel, uniEquipId: wantedUniEquipId, uniEquipLevel, potential, ...change },
   );
   state.charSpecConfigs = configsOf(state.charInput.skillKey, state.charInput.uniEquipId);
-  if (state.charInput.skillKey !== skillKey) state.engineScenario = keptScenario(state, state.charInput.skillKey);
+  if (state.charInput.skillKey !== skillKey) state.engineScenario = keptScenario(state, state.charInput);
 }
 
 export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharActions> = (set, get) => ({
@@ -111,7 +111,7 @@ export const createCharSlice: SliceCreator<SlicedCalcCharState & SlicedCalcCharA
         state.charInput = charInput;
         // 换了干员，上一名干员选的场景选项一个都不带过来
         if (!sameChar) state.engineScenario = {};
-        state.engineScenario = picked ? usableScenario(picked.scenario) : keptScenario(state, skillKey);
+        state.engineScenario = picked ? usableScenario(picked.scenario) : keptScenario(state, charInput);
       },
       undefined,
       "setActiveCharName",

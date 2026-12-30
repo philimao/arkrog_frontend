@@ -186,7 +186,7 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
       ...calculator.state({ topicItems: topicItems(), dummyEnemy: options.dummyEnemy }),
       ...(options.dummyEnemy ? { enemySpec: undefined } : {}),
       dataVersion: "",
-      scenario: options.scenario ?? resolveScenario(scenarioOptionsOf(catalog, s.charInput.skillKey), {}, s.charData.position),
+      scenario: options.scenario ?? resolveScenario(scenarioOptionsOf(catalog, s.charInput), {}, s.charData.position),
     });
     if (options.extraSpRecovery)
       for (const { modifiers } of [input, ...Object.values(input.operator.tokens ?? {})]) modifiers.spRecoveryPerSecAdd += options.extraSpRecovery;
@@ -601,7 +601,7 @@ test.skipIf(!FILE)("生成扫描用的请求体", { timeout: 3_600_000 }, async 
             enemyBase: s.enemyBase,
             enemySpec: undefined,
             dataVersion: "",
-            scenario: resolveScenario(scenarioOptionsOf(catalog, skill), {}, s.charData.position),
+            scenario: resolveScenario(scenarioOptionsOf(catalog, s.charInput), {}, s.charData.position),
           });
           fs.writeSync(out, `${JSON.stringify({ label: `手填木桩 | ${rogueKey} | ${name} ${skill} | ${attribute}=${text}`, body: toRequestBody(input) })}\n`);
           groups["手填木桩"] = (groups["手填木桩"] ?? 0) + 1;

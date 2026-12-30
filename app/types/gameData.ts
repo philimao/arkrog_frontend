@@ -267,6 +267,8 @@ export interface AttributeKeyFrame {
 
 // 精英化阶段
 export interface CharPhase {
+  /** 干员编号，如 `char_427_vigil` */
+  characterPrefabKey: string;
   rangeId: string;
   maxLevel: number;
   attributesKeyFrames: AttributeKeyFrame[];
@@ -330,8 +332,8 @@ export interface CharData {
   rarity: `TIER_${number}`;
   profession: Profession;
   subProfessionId: string;
-  /** 潜能物品ID */
-  potentialItemId: string;
+  /** 潜能物品ID。有的干员没有（伺夜） */
+  potentialItemId: string | null;
   appellation: string;
   displayTokenDict: object | null;
   isNotObtainable: boolean;

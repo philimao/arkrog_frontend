@@ -16,12 +16,13 @@ export interface ScenarioChoice {
   value: ScenarioValue;
 }
 
-/** 清单里这个技能有哪些场景选项。清单还没取到、技能没有接入时是空的。技能号在全体干员里不重复 */
-export function scenarioOptionsOf(catalog: EngineCatalog | null, skillId: string | undefined): ScenarioOption[] {
-  for (const { skills } of catalog?.operators ?? [])
-    for (const skill of skills) if (skill.id === skillId) return skill.scenarioOptions;
-  return [];
-}
+/** 清单里这名干员的这个技能，没有接入时是空的。要连干员一起认：`skcom_…` 这样的通用技能好几名干员共用一个技能号 */
+export const catalogSkill = (catalog: EngineCatalog | null, charName: string | undefined, skillId: string | undefined) =>
+  catalog?.operators.find(({ name }) => name === charName)?.skills.find(({ id }) => id === skillId);
+
+/** 这个技能有哪些场景选项。清单还没取到、技能没有接入时是空的 */
+export const scenarioOptionsOf = (catalog: EngineCatalog | null, charInput: { name: string; skillKey: string } | null | undefined): ScenarioOption[] =>
+  catalogSkill(catalog, charInput?.name, charInput?.skillKey)?.scenarioOptions ?? [];
 
 /** 一个选项能取的全部值。不认识的类型（后端比页面新）没有可选的值，于是不显示、也不发 */
 export function scenarioChoices(option: ScenarioOption): ScenarioChoice[] {

@@ -85,11 +85,11 @@ describe("引擎的几种情况", () => {
     expect(view.mode).toEqual({ text: "只放一次", tone: "neutral" });
   });
 
-  test("放不出来：只有普攻期的 DPS，总伤、时长、次数随模拟时长变，不给；标黄", () => {
+  test("技能不起作用的只算普攻：只有普攻期的 DPS，总伤、时长、次数随模拟时长变，不给", () => {
     const view = viewOf({ mode: "whole", idle: true, steady: three(steady.attack, NOTHING), atkUsed: { attack: same(1000), skill: null } });
     expect(rows(view)).toEqual([["普攻期", 100, null, null, null]]);
     expect(tiles(view)).toEqual([["普攻期 DPS", 100]]);
-    expect(view.mode).toEqual({ text: "技能放不出来", tone: "warning" });
+    expect(view.mode).toEqual({ text: "只算普攻", tone: "neutral" });
   });
 
   test("开了就不关：普攻期、技能期只有 DPS，大块是技能期的", () => {

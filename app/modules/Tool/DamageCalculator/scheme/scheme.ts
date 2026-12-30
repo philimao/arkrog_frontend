@@ -59,7 +59,7 @@ type Source = Pick<
 >;
 
 /** 敌人面板的八项，按页面上的先后 */
-export const ENEMY_ATTRIBUTES = ["maxHp", "atk", "def", "moveSpeed", "magicResistance", "epResistance", "epDamageResistance", "damageResistance"];
+export const ENEMY_ATTRIBUTES = ["maxHp", "atk", "def", "magicResistance", "moveSpeed", "epResistance", "epDamageResistance", "damageResistance"];
 const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
 const signed = (value: number, unit = "") => `${value > 0 ? "+" : ""}${number.format(value)}${unit}`;
 

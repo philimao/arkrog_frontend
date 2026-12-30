@@ -244,7 +244,7 @@ const StyledAttrValueBox = styled.div`
   align-items: center;
   padding: 0 0.75rem;
   background: var(--black-gray);
-  font-family: "NovecentoWide", sans-serif;
+  font-family: var(--yyj-digits), sans-serif;
   font-weight: bold;
   font-size: 1.25rem;
 `;

@@ -5,7 +5,7 @@ import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import Environment from "../EnemySection/Environment";
 import OperatorConfig from "../OperatorSection/OperatorConfig";
 import ResetButton from "../RelicSection/ResetButton";
-import { useCompact } from "./media";
+import { useCompact, usePhone } from "./media";
 
 const Tabs = styled.div`
   display: flex;
@@ -35,6 +35,7 @@ const Tabs = styled.div`
 
 export function Setup() {
   const compact = useCompact();
+  const phone = usePhone();
   const [tab, setTab] = useState(0);
   const count = useDamageCalculatorStore((s) => s.rogueInput[s.rogueInput.topic].relics.length);
   return (
@@ -51,10 +52,10 @@ export function Setup() {
                 window.scrollTo(0, 0);
               }}
             >
-              {name}
+              <span className={phone ? "yyj-mobile-tab" : undefined}>{name}</span>
             </button>
           ))}
-          <ResetButton />
+          <ResetButton mobile={phone} />
         </Tabs>
       )}
       <div hidden={compact && tab !== 0}>

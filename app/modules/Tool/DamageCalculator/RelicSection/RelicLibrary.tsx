@@ -122,7 +122,8 @@ const StyledTrial = styled.div`
   font-size: 13px;
   color: var(--light-gray);
   & > b {
-    ${numeral}
+    font-family: var(--yyj-mixed), sans-serif;
+    font-weight: 400;
     font-size: 19px;
     color: var(--ak-blue);
   }

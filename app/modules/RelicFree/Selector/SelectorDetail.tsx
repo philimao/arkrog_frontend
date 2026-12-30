@@ -36,7 +36,7 @@ const StyledCardTitleText = styled.div<{ type: string }>`
 `;
 const StyledCardTitleNum = styled.div`
   font-size: 2rem;
-  font-family: "Novecento", sans-serif;
+  font-family: var(--yyj-digits), sans-serif;
   transform: translateY(-1rem);
   user-select: none;
 `;
@@ -53,7 +53,7 @@ const StyledDifficulty = styled.div`
   position: absolute;
   right: 0;
   top: -1.5rem;
-  font-family: "Novecento", sans-serif;
+  font-family: var(--yyj-mixed), sans-serif;
   opacity: 0.1;
   user-select: none;
 `;
@@ -66,7 +66,7 @@ const StyledStageType = styled.div`
   background: var(--black-gray);
   font-size: 0.8rem;
   color: #ffffff30;
-  font-family: "Novecento", sans-serif;
+  font-family: var(--yyj-latin), sans-serif;
   user-select: none;
   cursor: pointer;
 `;

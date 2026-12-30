@@ -2,7 +2,7 @@
 version: alpha
 name: 影语集
 description: 明日方舟集成战略工具站的界面规范：深灰底、直角、一种强调色，用标签、数字和状态说话，少写句子。
-last-verified: 2026-12-29
+last-verified: 2026-12-30
 sources:
   - app/modules/Tool/DamageCalculator/layout/Setup.tsx
   - app/modules/Tool/DamageCalculator/layout/PhoneNavbar.tsx
@@ -10,6 +10,11 @@ sources:
   - app/modules/Tool/DamageCalculator/RelicSection/relic-use.ts
   - app/styles/variable.css
   - app/styles/app.css
+  - app/styles/yyj-fonts.css
+  - app/styles/v41-controls.css
+  - app/modules/RelicFree/Selector/SelectorBanner.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/EnemyCard.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/OperatorConfig.tsx
   - app/routes/RootLayout.tsx
   - app/components/Icons/Svg.tsx
   - app/components/Loading.tsx
@@ -108,24 +113,24 @@ typography:
     fontWeight: 400
     lineHeight: 1.33
   numeral-hero:
-    fontFamily: NovecentoWide, sans-serif
+    fontFamily: YYJ Digits, sans-serif
     fontSize: 4rem
-    fontWeight: 400
+    fontWeight: 450
     lineHeight: 1.1
   numeral-lg:
-    fontFamily: NovecentoWide, sans-serif
+    fontFamily: YYJ Digits, sans-serif
     fontSize: 1.75rem
-    fontWeight: 400
+    fontWeight: 450
     lineHeight: 1.2
   numeral-md:
-    fontFamily: NovecentoWide, sans-serif
+    fontFamily: YYJ Digits, sans-serif
     fontSize: 1.25rem
-    fontWeight: 400
+    fontWeight: 450
     lineHeight: 1.4
   numeral-sm:
-    fontFamily: NovecentoWide, sans-serif
+    fontFamily: YYJ Digits, sans-serif
     fontSize: 0.875rem
-    fontWeight: 400
+    fontWeight: 450
     lineHeight: 1.43
 rounded:
   none: 0px
@@ -369,7 +374,7 @@ components:
 
 ## Typography
 
-正文用系统字体，数字用 `NovecentoWide`，层级靠字号和粗细。
+正文、导航和普通表单沿用界面字体。只在原有展示字体的位置设置数字、英文或混排字形，保留同一控件内其余文字的字体顺序。
 
 | token | 大小 | 类名 | 用在 |
 | --- | --- | --- | --- |
@@ -379,16 +384,18 @@ components:
 | `body`、`body-strong` | 1rem | `text-base` | 正文、输入框；加粗的给按钮、页签、卡片上的名字 |
 | `label`、`label-strong` | 0.875rem | `text-sm` | 标签名、表格、次要文字；加粗的给文字切换、数值格的名字 |
 | `caption` | 0.75rem | `text-xs` | 状态标签、单位、表头、备注 |
-| `numeral-hero` | 4rem | `font-novecento-wide text-[4rem]` | 一块里唯一的主数 |
-| `numeral-lg` | 1.75rem | `font-novecento-wide text-[1.75rem]` | 其余大数 |
-| `numeral-md` | 1.25rem | `font-novecento-wide text-xl` | 能改的属性、表格里要突出的数 |
-| `numeral-sm` | 0.875rem | `font-novecento-wide text-sm` | 数值格、表格 |
+| `numeral-hero` | 4rem | `yyj-digits text-[4rem]` | 一块里唯一的主数 |
+| `numeral-lg` | 1.75rem | `yyj-digits text-[1.75rem]` | 其余大数 |
+| `numeral-md` | 1.25rem | `yyj-digits text-xl` | 能改的属性、表格里要突出的数 |
+| `numeral-sm` | 0.875rem | `yyj-digits text-sm` | 数值格、表格 |
 
 - 字号只用这几档，不写 0.8rem、0.9rem 这类中间值，最小 0.75rem。
 - 根字号会变：窗口 920px 以下是 14px，1120px 以上是 16px。字号、间距、尺寸一律写 rem；只有 1px、2px 的线和 4px 的圆角写 px。
 - 没写字号的字固定是 16px，不跟着根字号变，所以正文也要写 `text-base`。
-- `NovecentoWide` 只有数字、英文和半角符号，汉字会变回正文字体。它只有一个字重，不要再加粗。它的数字不等宽，会跳动的数靠左或靠右对齐，不居中。
-- `Novecento` 只用在英文名和卡片上的大号水印。`HanSans`、`HanSerif` 是裁剪过的字体，缺字会变样，只留给导航、横幅和记录卡片上已有的字，新界面不用。
+- 数字与数值符号用 `yyj-digits`（YYJ Duo 450，宽度轴 110，尺寸补偿 107%），英文用 `yyj-latin`（Outfit 500）。含两者的字段如难度水印、赛事名次用 `yyj-mixed`，由字体的字符范围分配标点。按字段选择，内容变化时保留同一套样式。数字宽度不等，动态数值靠左或靠右对齐。
+- 无藏六主题英文副标题用 `yyj-topic-title`（Outfit 700，字距 1px，电脑 20px、手机 17.5px）。按词组自然换行。银凇止境的 Ǫ 使用内嵌的 YYJ Ogonek，复制和读屏时保留原文。
+- `app/styles/app.css` 先载入 `yyj-fonts.css`，再载入 `v41-controls.css`。字号、变轴和宽度仅补偿一次。YYJ Duo 基于 League Spartan 修改，YYJ Ogonek 基于 Outfit 修改。随站点保留 [YYJ Duo 许可](public/licenses/OFL-YYJDuo.txt) 和 [Outfit 与补字许可](public/licenses/OFL-Outfit-latin.txt)。
+- `HanSans`、`HanSerif` 是裁剪过的字体，缺字会变样，只留给导航、横幅和记录卡片上已有的字，新界面不用。
 
 ## Layout
 
@@ -465,7 +472,7 @@ components:
 
 **数字**
 
-- 用 `NovecentoWide`。单位跟在数字后面，隔一个空格，用 `caption`、`light-mid-gray`：`50.87 秒`。`%` 紧贴数字。
+- 展示数值用 `yyj-digits`。单位跟在数字后面，隔一个空格，用 `caption`、`light-mid-gray`：`50.87 秒`。`%` 紧贴数字。
 - 伤害、总量这类结果数，一千起加逗号。简洁版取整（`121,551`），详细版最多两位小数、去掉末尾的 0（`121,550.5`，不写成 `121550.50`）。
 - 干员、敌人面板上的属性照游戏里的写法，不加逗号：攻击力 `1101`。
 - 占比写整数百分比，不到 1% 的写 `<1%`。范围用「～」连接，没有数的格子写 `-`，不写 0。
@@ -645,7 +652,7 @@ components:
 
 - 宽度小于 768px 的计算器用 54px 单行顶栏，菜单原位展开站点导航与搜索。干员、敌人、藏品三个标签右边留出重置，藏品数包含停用的。手机和平板都不用电脑底栏。
 - 768～880px，或宽 768～1100px 且高不超过 500px，沿用站点导航，左侧三个配置标签，右侧结果栏单独滚动。
-- 干员列表在配置下方，每行五人，职业筛选展开两行。精简时按当前、最近使用、列表顺序选六人，下面保留技能卡。搜索时展示所有匹配项。敌人列表在属性下方，每行四个，缺少头像时保留名字和位置。生命值等数字优先放在一行，空间不足时改为两列，木桩编辑四行两列。数字框唤起数字键盘，聚焦时给输入让位。
+- 干员列表在配置下方，每行五人，职业筛选展开两行。精简时按当前、最近使用、列表顺序选六人，下面保留技能卡。搜索时展示所有匹配项。敌人列表在属性下方，每行四个，缺少头像时保留名字和位置。生命值等数字优先放在一行，空间不足时改为两列，木桩保持两行四列，点击或 Tab 聚焦时全选原始数字，回车或离开时恢复千位分隔。数字框唤起数字键盘，聚焦时给输入让位。
 - 手机摘要默认贴底，也可以放到标签上方。并排显示主数、多目标时的主目标 DPS、技能期总伤。点数字可以换主指标，详情、基准和试选一起换，缺值不比较。锁定后在下方显示基准和操作。详情左上返回配置、右上复制结果，可切简洁和详细。
 - 藏品页的常用按个人记录排列，无记录时留空。已选卡片点图标停用或恢复，移除单独放在右下方。主题机制和加成明细并排，机制页短名图标三列、有说明或控件两列、长说明一列。
 - 藏品库和主题机制占满窗口，高度用 `dvh`，底边留出安全区。分类和已选图标各在自己的一行内横向滚动。
@@ -655,7 +662,10 @@ components:
 - 一律写 px，不跟着根字号变。
 - 区块标题 22px 粗，下面没有蓝线；名字 16px；下拉和输入框高 37px，字 14px、15px；控件的名字 13px；说明和数值的名字 12px；对比里的表头 11px，手机辅助文字可用 10～11px。
 - 下拉、输入框、标题、文字按钮用 `layout/parts.tsx` 的 `FieldSelect`、`TextInput`、`StyledHeading`、`StyledLink`。
-- 数字的字体只在 `CalculatorLayout` 的 `--calc-numeral` 写一处，用 `layout/parts.tsx` 的 `numeral` 取。
+- 展示数字用 `layout/parts.tsx` 的 `numeral`。主数字字距 −0.0037em，次级数字 0.022em。普通表单、等级前缀、手机藏品页签计数和结果的 DPS 标签沿用原界面字体。
+- 手机三个配置页签均为 15px / 700，重置为 12px / 400，点击范围不变。收起的模组整段用原界面字体，手机 11px、电脑 14px，字重 700。等级输入值用表单字体，16px / 400。
+- 技能下拉展开时按最长选项和选中标记排版，在视口内换行。收起时电脑一行，手机最多两行，可省略。萨卡兹与界园的电脑输出条件优先，同行能放下完整技能和模组摘要才显示。
+- 目标数旁常显当前主题条件。萨卡兹显示思维状态，界园显示伺烛客和在化境地块上各自的是或否。简洁、详细、置顶、置底和对比沿用同一份当前方案。
 - 主数最大 66px，放不下就缩小。
 
 **颜色**

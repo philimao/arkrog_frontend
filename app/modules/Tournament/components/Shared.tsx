@@ -52,6 +52,6 @@ export const StyledEditButton = styled.button`
 
 export const StyledStageTitleNum = styled.div`
   font-size: 3rem;
-  font-family: "Novecento", sans-serif;
+  font-family: var(--yyj-digits), sans-serif;
   transform: translateY(-1.25rem);
 `;

@@ -15,7 +15,7 @@ const StyledResetButton = styled.button`
 `;
 
 /** 回到默认。不先弹窗确认，点错了用提示条里的「撤销」放回去 */
-export default function ResetButton() {
+export default function ResetButton({ mobile = false }: { mobile?: boolean }) {
   const resetInputs = useDamageCalculatorStore((state) => state.resetInputs);
   const undoToast = useUndoToast();
 
@@ -32,7 +32,7 @@ export default function ResetButton() {
 
   return (
     <StyledResetButton type="button" onClick={reset}>
-      重置
+      {mobile ? <span className="yyj-mobile-reset">重置</span> : "重置"}
     </StyledResetButton>
   );
 }

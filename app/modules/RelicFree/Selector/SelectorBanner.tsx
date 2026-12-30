@@ -2,6 +2,7 @@ import { styled } from "styled-components";
 import type { RogueKey, TopicData } from "~/types/gameData";
 import { useSearchParams } from "react-router";
 import React from "react";
+import { PHONE } from "~/components/ui/media";
 
 const StyledBannerContainer = styled.div`
   margin-bottom: 2rem;
@@ -32,13 +33,45 @@ const StyledBannerForeground = styled.div`
 const StyledDecorationText = styled.div`
   display: inline-block;
   padding-bottom: 0.25rem;
-  font-family: "Novecento", sans-serif;
-  letter-spacing: 1px;
-  font-size: 1.25rem;
-  font-weight: 700;
   border-bottom: var(--ak-blue) 0.5rem solid;
   transform: translateY(-0.3rem);
+  ${PHONE} {
+    && {
+      font-size: 17.5px;
+    }
+  }
 `;
+
+/** 只指定允许换行的词组边界。标题改名或新增主题时仍显示原文。 */
+const titleStarts: Partial<Record<RogueKey, string>> = {
+  rogue_1: "PHANTOM &",
+  rogue_2: "MIZUKI & CAERULA ARBOR",
+  rogue_3: "EXPEDITIONER'S",
+  rogue_4: "SARKAZ'S",
+  rogue_5: "SUI'S GARDEN OF",
+  rogue_6: "THE BLACK FLOW OF THE",
+};
+
+function TopicTitle({ topic }: { topic: TopicData }) {
+  const first = titleStarts[topic.id];
+  const text = topic.name_en?.normalize("NFC") ?? "";
+  const grouped = first && (text === first || text.startsWith(first + " "));
+  return (
+    <StyledDecorationText lang="en" className={grouped ? "yyj-topic-title" : undefined}>
+      {grouped ? (
+        <>
+          <span>{first}</span>
+          {text !== first && (
+            <>
+              {" "}
+              <span>{text.slice(first.length + 1)}</span>
+            </>
+          )}
+        </>
+      ) : text}
+    </StyledDecorationText>
+  );
+}
 
 const LeftMask = styled.div`
   position: absolute;
@@ -151,7 +184,7 @@ export default function SelectorBanner({
             {currentTopic.name}
           </div>
           <div className="grow">
-            <StyledDecorationText>{currentTopic.name_en}</StyledDecorationText>
+            <TopicTitle topic={currentTopic} />
           </div>
           <div className="whitespace-pre-wrap text-light-mid-gray text-sm leading-6">
             {currentTopic.lineText}

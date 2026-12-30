@@ -22,6 +22,7 @@ const StyledMain = styled.div`
   gap: 4px 12px;
   & > strong {
     ${numeral}
+    letter-spacing: -0.0037em;
     font-size: min(42px, 10vw);
     line-height: 1.15;
     color: var(--ak-blue);
@@ -62,6 +63,9 @@ const StyledEnemies = styled.section`
   & th,
   & td {
     padding: 4px 6px;
+    @media (width < 360px) {
+      padding-inline: 3px;
+    }
     text-align: right;
     font-size: 12px;
     font-weight: 400;

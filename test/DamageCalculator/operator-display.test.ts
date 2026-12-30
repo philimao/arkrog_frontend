@@ -71,7 +71,7 @@ test("精英 0：没解锁的技能置灰并说明，模组带不了、写「未
   store().setPhaseLevel("2");
 });
 
-test("第三行：别的主题是技能摘要和模组名；萨卡兹、界园是自己的开关，不写摘要", async () => {
+test("第三行展示技能和模组，萨卡兹与界园改放主题开关，没有输出条件时不另起一行", async () => {
   const switches = (html: string) => [...html.matchAll(/role="switch" aria-checked="(\w+)" aria-label="([^"]+)"/g)].map(([, on, label]) => `${label} ${on}`);
   await store().setRogueKey("rogue_6");
   expect(switches(render())).toEqual([]);
@@ -85,6 +85,22 @@ test("第三行：别的主题是技能摘要和模组名；萨卡兹、界园�
   expect(switches(render())).toEqual(["伺烛客 false", "在化境地块上 true"]);
   expect(textOf(render())).not.toContain("初始 |");
   store().setDygmnyTile(false);
+});
+
+test("主题开关占用第三行时，完整摘要跟在输出条件右边，测量空间前保持隐藏", async () => {
+  const option = { key: "enemyCount", kind: "count", label: "敌人数量", min: 1, max: 6, default: 1 };
+  const skill = { id: store().charInput.skillKey, scenarioOptions: [option] };
+  store().setEngineCatalog({ schemaVersion: 0, operators: [{ id: "x", name: "银灰", tokenIds: [], skills: [skill] }], noDamageSkills: {} });
+  try {
+    for (const topic of ["rogue_4", "rogue_5"]) {
+      await store().setRogueKey(topic);
+      const html = render();
+      expect(html).toMatch(/aria-label="输出条件".*visibility:hidden.*初始 .*消耗 .*X-雪境羽兽护理套组/);
+      expect(html).toContain('aria-label="技能与模组说明"');
+    }
+  } finally {
+    store().setEngineCatalog(null);
+  }
 });
 
 test("只有旧公式看的几项：引擎接入了当前技能就不摆，没有接入、或者取不到引擎的清单时照旧", () => {

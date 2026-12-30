@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { COMPACT } from "../layout/media";
 import { styled } from "styled-components";
 import { HelpTip } from "~/components/ui/HelpTip";
@@ -9,7 +10,12 @@ import { resolveScenario, scenarioChoices, scenarioOperatorOf, scenarioOptionsOf
 /** 一排按钮最多摆几档。更多的只会是连续的整数，用「− 数 +」 */
 const MAX_SEGMENTS = 6;
 
+const StyledRow = styled.div`
+  display: flex;
+  align-items: center;
+`;
 const StyledScenario = styled.div`
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -50,7 +56,7 @@ const StyledLabel = styled.div`
  * 只看清单、当前技能和练度，不看引擎这一次有没有算出结果：引擎算不了的原因可能就是某个选项，收起来就改不回去了。
  * 一个能摆的都没有时整条不显示。
  */
-export function ScenarioOptions() {
+export function ScenarioOptions({ summary }: { summary?: ReactNode }) {
   const picked = useDamageCalculatorStore((state) => state.engineScenario);
   const setEngineScenario = useDamageCalculatorStore((state) => state.setEngineScenario);
   const catalog = useDamageCalculatorStore((state) => state.engineCatalog);
@@ -64,7 +70,7 @@ export function ScenarioOptions() {
   const shown = shownOptions(options, scenarioOperatorOf(charInput), scenario);
   if (shown.length === 0) return null;
 
-  return (
+  const controls = (
     <StyledScenario role="group" aria-label="输出条件">
       {shown.map((option) => {
         const { key, label, description } = option;
@@ -86,5 +92,12 @@ export function ScenarioOptions() {
         );
       })}
     </StyledScenario>
+  );
+  if (!summary) return controls;
+  return (
+    <StyledRow>
+      {controls}
+      {summary}
+    </StyledRow>
   );
 }

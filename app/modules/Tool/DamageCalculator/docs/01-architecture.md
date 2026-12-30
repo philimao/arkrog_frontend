@@ -1,6 +1,10 @@
 ---
-last-verified: 2026-12-29
+last-verified: 2026-12-30
 sources:
+  - app/modules/Tool/DamageCalculator/use-live-text.ts
+  - app/modules/Tool/DamageCalculator/OperatorSection/SkillNotes.tsx
+  - app/modules/Tool/DamageCalculator/OperatorSection/ScenarioOptions.tsx
+  - app/modules/Tool/DamageCalculator/EnemySection/EnemyCard.tsx
   - app/modules/Tool/DamageCalculator/layout/media.ts
   - app/modules/Tool/DamageCalculator/layout/use-page-update.ts
   - app/modules/Tool/DamageCalculator/scheme/metrics.ts
@@ -246,7 +250,7 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 ### 木桩跳过表达式与加成
 
-敌人名为 `木桩` 时走完全不同的分支：CalcCenter 的 useEffect ③ 直接 `setEnemyExpression({})`（不构建任何表达式）；`calculateEnemyAttr` 开头直接返回 `enemyBase` 原值，不应用任何乘区。木桩属性由用户在 `EnemySection/EnemyCard.tsx` 中手动编辑，边填边生效，作为"自定义靶子"使用。验证藏品对敌人侧的效果时不要选木桩——所有敌人侧乘区都不会生效。
+敌人名为 `木桩` 时走完全不同的分支：CalcCenter 的 useEffect ③ 直接 `setEnemyExpression({})`（不构建任何表达式）；`calculateEnemyAttr` 开头直接返回 `enemyBase` 原值，不应用任何乘区。`EnemySection/EnemyCard.tsx` 的八个属性格同时承担展示和输入，复制其他敌人时取当前属性值。聚焦去掉千分位并全选，停顿 400 毫秒、回车或失焦时由 `useLiveText` 提交。清空和非法输入保留最近有效值，明确输入 0 生效。验证藏品对敌人侧的效果时不要选木桩——所有敌人侧乘区都不会生效。
 
 ### 关卡数据按最终关卡文件加载
 
@@ -309,7 +313,9 @@ const modules = import.meta.glob("./charImpl/*/**.ts", { eager: true });
 
 **改机制的层数、勾选、停用走 `editSpecItem`，不要直接改列表。** 灵感、岁时、通宝这些列表由面板组件按难度重建，用户改过的另记在 `specItemEdits`，重建以后由 `settleSpecItems`（`calcUtils/specItems.ts`）补回去。每次都从面板建好时的样子补起，所以清掉 `specItemEdits` 就回到默认。
 
-**手机常用藏品**由 `RelicSection/relic-use.ts` 的 `noteRelicUse` 记录。退出藏品库时只记相对进入时新增的件，藏品页直接选入时记一次。改层数、勾选、停用和恢复不增加次数。`frequentRelics` 只排列当前主题和难度下的候选，次数多的在前，同次数按最近使用时间降序。
+**主题与技能摘要** 结果区的目标数和主题开关取自当前 `scheme`。萨卡兹的思维负荷、界园的伺烛客和化境地块与对比表共用 `operator` 字段，锁定基准不改变当前值。这两个主题的电脑端由 `ScenarioOptions` 保留输出条件所需空间，`SkillNotes` 的行内摘要同时观察剩余空间和内容自然宽度，整行放下才可见。
+
+**手机常用藏品**无当前主题的个人记录时显示空态。由 `RelicSection/relic-use.ts` 的 `noteRelicUse` 记录。退出藏品库时只记相对进入时新增的件，藏品页直接选入时记一次。改层数、勾选、停用和恢复不增加次数。`frequentRelics` 只排列当前主题和难度下的候选，次数多的在前，同次数按最近使用时间降序。
 
 **重置**：底栏或标签旁的「重置」（`RelicSection/ResetButton.tsx`）调用 `resetInputs`。它不先弹窗确认，返回一个撤销用的函数，点提示条里的「撤销」就把页面和存档放回重置之前。先取关卡数据再动别的，取不到时什么都不变。加了新的用户输入，要同时想好存不存、重置清不清，并加进 `slices/gameDataSlice.ts` 的 `INPUTS`，不然撤销时放不回去。
 

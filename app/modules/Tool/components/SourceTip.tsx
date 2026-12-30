@@ -1,7 +1,8 @@
 import { Tooltip } from "@heroui/react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { styled } from "styled-components";
 import { focusRing } from "~/components/ui/focus-ring";
+import { useTooltipOpen } from "~/components/ui/use-tooltip-open";
 
 const StyledTrigger = styled.button`
   position: relative;
@@ -20,8 +21,7 @@ const StyledTrigger = styled.button`
  */
 export default function SourceTip({ content, children }: { content: () => ReactNode; children: ReactNode }) {
   // Tooltip 按下去就关，触屏上一直打不开，所以打开、关上由这里管（同 `HelpTip`）
-  const [open, setOpen] = useState(false);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const { trigger, open, setOpen } = useTooltipOpen();
   /** 按下去的时候：是不是手指，那时开着没有 */
   const press = useRef({ touch: false, open: false });
   return (
@@ -31,8 +31,7 @@ export default function SourceTip({ content, children }: { content: () => ReactN
       onOpenChange={setOpen}
       delay={150}
       closeDelay={150}
-      isDismissable
-      shouldCloseOnInteractOutside={(element) => !trigger.current?.contains(element)}
+      isDismissable={false}
       radius="none"
       classNames={{ content: "max-w-[92vw] border border-mid-gray bg-black-gray px-3 py-2" }}
     >

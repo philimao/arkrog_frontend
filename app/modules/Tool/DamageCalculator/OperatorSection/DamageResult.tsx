@@ -74,6 +74,7 @@ const Summary = styled.section`
     }
     button[aria-pressed="true"] strong {
       color: var(--ak-blue);
+      letter-spacing: -0.0037em;
       font-size: 22px;
     }
     button:disabled {
@@ -105,6 +106,22 @@ const MetricTabs = styled.div`
   }
 `;
 const metricNames = { main: "合计输出", target: "主目标", skillTotal: "技能爆发" };
+
+/** 与复制、锁定对比共用方案字段，窄屏只在两个条件之间折行。 */
+function TargetSummary({ scheme, targets, phone = false }: { scheme: Scheme; targets: number; phone?: boolean }) {
+  const conditions = scheme.operator.filter(({ key }) => key === "thoughtLoad" || key === "candleHolder" || key === "dygmnyTile");
+  return (
+    <>
+      {phone && (conditions.length ? <br /> : " · ")}
+      <span className="whitespace-nowrap">{targets} 目标</span>
+      {conditions.map(({ key, label, value }) => (
+        <span key={key} className="whitespace-nowrap">
+          {" / "}{key === "thoughtLoad" ? `思维${value}` : `${label} ${value}`}
+        </span>
+      ))}
+    </>
+  );
+}
 
 function PositionButton() {
   const top = useDamageCalculatorStore((s) => s.summaryTop);
@@ -488,7 +505,8 @@ function Result({ scheme }: { scheme: Scheme }) {
     <Summary inert={page !== "summary"} style={{ visibility: page === "summary" ? "visible" : "hidden" }}>
       <header>
         <b>
-          {brief.operator} S{brief.skillIndex} 对 {brief.enemy} · {targets} 目标
+          {brief.operator} S{brief.skillIndex} 对 {brief.enemy}
+          <TargetSummary scheme={scheme} targets={targets} phone />
         </b>
         <PositionButton />
         <StyledLink type="button" onClick={() => showPage("detail")}>
@@ -571,7 +589,9 @@ function Result({ scheme }: { scheme: Scheme }) {
             {brief.operator} · {brief.skill}
           </b>
           <p>
-            <em>{brief.targets} 目标</em>
+            <em>
+              <TargetSummary scheme={scheme} targets={brief.targets} />
+            </em>
             <span>
               {brief.stage.join(" · ")} / {brief.enemy}
             </span>

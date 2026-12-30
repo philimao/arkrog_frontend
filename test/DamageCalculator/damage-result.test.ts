@@ -79,6 +79,25 @@ test("简洁版：一个大数，色带和占比，下面三个小的；数字�
   expect(render(ok())).toBe("周期 DPS|3,333|物理|90%|plasma|10%|普攻期 DPS|1,111|技能期 DPS|2,222|技能期总伤|22,220");
 });
 
+test("目标数旁跟随当前主题的开关，默认值也显示，简洁和详细共用", () => {
+  const context = (fields: Scheme["operator"], resultView: "simple" | "detail") => {
+    scheme = { ...SCHEME, operator: [...SCHEME.operator, ...fields] };
+    return textOf(htmlOf(ok(), { resultView })).split("第一层")[0].replaceAll("|", "");
+  };
+  for (const mode of ["simple", "detail"] as const) {
+    for (const value of ["清晰", "混乱"]) {
+      expect(context([{ key: "thoughtLoad", label: "思维负荷", value }], mode)).toMatch(`1 目标 / 思维${value}`);
+    }
+    const garden = context([
+      { key: "candleHolder", label: "伺烛客", value: "否" },
+      { key: "dygmnyTile", label: "在化境地块上", value: "是" },
+    ], mode);
+    expect(garden).toContain("1 目标 / 伺烛客 否 / 在化境地块上 是");
+    expect(garden).not.toContain("思维");
+    expect(context([], mode)).not.toMatch(/思维|伺烛客|化境地块/);
+  }
+});
+
 test("几个敌人的写明是合计，旁边是主目标，下面一人一条；开了就不关、只放一次、只算普攻的各有标签", () => {
   const enemies = [steady, steady, steady];
   const several = render(ok({ summary: { ...summary, enemies } }));

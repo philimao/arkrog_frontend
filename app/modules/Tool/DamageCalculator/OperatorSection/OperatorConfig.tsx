@@ -83,7 +83,8 @@ const StyledControls = styled.div`
   gap: 5px 14px;
   ${COMPACT} {
     && {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+      /* 给「专精三」、潜能和模组箭头各留足一行。技能收起时可用两行。 */
+      grid-template-columns: minmax(0, 1.5fr) minmax(58px, 1fr) minmax(61px, 1fr);
       gap: 3px 4px;
     }
     & > :nth-child(8) {
@@ -135,8 +136,16 @@ const StyledLevel = styled.div`
   }
   & > input {
     padding-left: 30px;
-    ${numeral}
+    font-weight: 400;
     font-size: 16px;
+  }
+  ${COMPACT} {
+    & > span {
+      left: 5px;
+    }
+    & > input {
+      padding-inline: 23px 4px;
+    }
   }
 `;
 
@@ -384,6 +393,7 @@ function Training({ onSwitch }: { onSwitch: () => void }) {
           />
           <FieldSelect
             label="技能"
+            popoverProps={{ placement: "bottom-start", classNames: { base: "calc-skill-options", content: "rounded-none" } }}
             icon={compact && skill && <CustomIcon name={`技能_${skill.name}`} className="w-4 h-4" />}
             array={skills}
             getKey={(item) => item.skillId}
@@ -425,6 +435,7 @@ function Training({ onSwitch }: { onSwitch: () => void }) {
         {/* 第三行让给了主题开关，技能的几个数写到说明里 */}
         {notes && <SkillNotes withFacts={compact || !!switches} />}
       </div>
+      <ScenarioOptions summary={!compact && switches ? <SkillSummary inline /> : undefined} />
     </>
   );
 }
@@ -479,7 +490,6 @@ export default function OperatorConfig() {
           </StyledHeading>
           <StyledConfig>
             <Training onSwitch={switchOperator} />
-            <ScenarioOptions />
             <CharSpecs />
             <PanelStrip open={panel} toggle={!compact && togglePanel} id={panelId} />
           </StyledConfig>

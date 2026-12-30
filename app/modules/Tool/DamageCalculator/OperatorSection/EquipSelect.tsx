@@ -1,17 +1,16 @@
-import { COMPACT } from "../layout/media";
+import { COMPACT, useCompact } from "../layout/media";
 import { Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
 import { useState } from "react";
 import { styled } from "styled-components";
 import { focusRing } from "~/components/ui/focus-ring";
 import { isEquipUnlocked, isNoEquip } from "~/stores/damageCalculator/calcUtils/charUtils";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
-import { Chevron, Field, numeral } from "../layout/parts";
+import { Chevron, Field } from "../layout/parts";
 
 const StyledTrigger = styled.button`
   ${COMPACT} {
     && {
-      font-size: 11px;
-      padding: 0 4px;
+      padding: 0 3px;
       gap: 1px;
     }
   }
@@ -23,9 +22,6 @@ const StyledTrigger = styled.button`
   justify-content: space-between;
   gap: 8px;
   background: var(--black-gray);
-  font-size: 14px;
-  font-weight: 700;
-  white-space: nowrap;
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -65,7 +61,8 @@ const StyledGroup = styled.div`
     font-size: 13px;
     line-height: 19px;
     & > b {
-      ${numeral}
+      font-family: var(--yyj-latin), sans-serif;
+      font-weight: 500;
       font-size: 15px;
       color: var(--light-mid-gray);
     }
@@ -84,6 +81,7 @@ const StyledGroup = styled.div`
 
 /** 模组和等级合在一个下拉里：先是「未装配」，下面一个模组一组，点哪一级就换成哪一级 */
 export default function EquipSelect() {
+  const compact = useCompact();
   const charInput = useDamageCalculatorStore((state) => state.charInput);
   const setUniEquipId = useDamageCalculatorStore((state) => state.setUniEquipId);
   const setUniEquipLevel = useDamageCalculatorStore((state) => state.setUniEquipLevel);
@@ -102,7 +100,12 @@ export default function EquipSelect() {
     <Field label="模组">
       <Popover isOpen={open} onOpenChange={setOpen} placement="bottom-end" radius="none" offset={4} classNames={{ content: "rounded-none bg-dark-gray p-2.5" }}>
         <PopoverTrigger>
-          <StyledTrigger type="button" aria-label="模组" disabled={real.length === 0}>
+          <StyledTrigger
+            type="button"
+            aria-label="模组"
+            className={compact ? "yyj-module-value yyj-module-mobile" : "yyj-module-value"}
+            disabled={real.length === 0}
+          >
             {current ? `${current.typeName2} · Lv.${uniEquipLevel + 1}` : "未装配"}
             <Chevron open={open} />
           </StyledTrigger>

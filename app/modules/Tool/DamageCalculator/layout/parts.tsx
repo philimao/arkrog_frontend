@@ -1,5 +1,5 @@
 import { COMPACT } from "./media";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { css, styled } from "styled-components";
 import { focusRing } from "~/components/ui/focus-ring";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
@@ -8,11 +8,21 @@ import ToolSelect from "~/modules/Tool/components/ToolSelect";
  * 计算器几个区块共用的小件。尺寸照界面稿写 px，不跟着根字号变，只给计算器用（`DESIGN.md` 的「伤害计算器」）
  */
 
-/** 数字。换字体只改 `CalculatorLayout` 里的 `--calc-numeral` 一处 */
+/** 展示数值，弹层也能直接使用全局的字体别名。 */
 export const numeral = css`
-  font-family: var(--calc-numeral, "NovecentoWide"), sans-serif;
-  font-weight: 400;
+  font-family: var(--yyj-digits), sans-serif;
+  font-weight: 450;
+  font-synthesis: none;
+  letter-spacing: 0.022em;
 `;
+
+/** 展示数字的字宽上界，单位 em。按四分之一个字取整，兼顾千分位和窄数字。 */
+const DIGIT_WIDTHS: Record<string, number> = { "0": 0.69, "1": 0.37, "3": 0.62, "4": 0.59, "5": 0.63, "7": 0.62, ",": 0.33, ".": 0.37 };
+export function fitNumeral(text: string, spacing = 0.022): CSSProperties {
+  const width = [...text].reduce((sum, char) => sum + (DIGIT_WIDTHS[char] ?? 0.66) + spacing, 0);
+  const em = Math.max(1, Math.ceil(width * 4) / 4);
+  return { "--fit": `${100 / em}cqi` } as CSSProperties;
+}
 
 /** 区块标题那一行，右边可以放一个操作 */
 export const StyledHeading = styled.div`
@@ -100,6 +110,12 @@ const StyledField = styled.div`
       padding-right: 0;
       white-space: normal;
       line-height: 15px;
+    }
+    && [aria-label="技能"] [data-slot="value"] {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
     }
     && [data-slot="selectorIcon"] {
       right: 2px;

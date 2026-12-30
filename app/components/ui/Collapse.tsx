@@ -39,7 +39,7 @@ const StyledHeader = styled.button`
 `;
 
 const StyledCount = styled.span`
-  font-family: "NovecentoWide", sans-serif;
+  font-family: sans-serif;
   color: var(--light-mid-gray);
 `;
 

@@ -34,10 +34,10 @@ const StyledSegment = styled.label<{ $height?: number; $danger?: boolean }>`
     white-space: nowrap;
     color: var(--light-gray);
   }
-  /* 数字字体只有一个字重，不加粗 */
+  /* 纯数字选项使用展示数字，文字选项保留界面字体。 */
   & > span[data-numeric] {
     padding: 0;
-    font-family: "NovecentoWide", sans-serif;
+    font-family: var(--yyj-digits), sans-serif;
     font-weight: 400;
   }
   & > input:hover + span {

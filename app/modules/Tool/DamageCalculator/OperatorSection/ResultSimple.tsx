@@ -1,14 +1,9 @@
 import type { ReactNode } from "react";
 import { styled } from "styled-components";
 import { targetDps, mainPhase, type Metric } from "../scheme/metrics";
-import { numeral } from "../layout/parts";
+import { fitNumeral, numeral } from "../layout/parts";
 import { DamageBar, DamageType, LengthBar, Numeral } from "./result-parts";
 import { formatRounded, formatShare, type ResultView } from "./result-view";
-
-/** 数字字体里每个字大约多宽，单位是字号。没写的是 0.62 */
-const WIDTHS: Record<string, number> = { "0": 0.72, "1": 0.48, "4": 0.66, ",": 0.28 };
-/** 一串数字多宽。取到半个字，免得每换一个数就多一份样式 */
-const widthOf = (text: string) => Math.ceil([...text].reduce((sum, char) => sum + (WIDTHS[char] ?? 0.62), 0) * 2) / 2;
 
 const StyledMain = styled.div`
   display: flex;
@@ -37,15 +32,16 @@ const StyledLabel = styled.div`
   color: var(--light-gray);
 `;
 /** 大数字：最大 66px，放不下就缩小，不换行也不截断 */
-const StyledNumber = styled.div<{ $em: number }>`
+const StyledNumber = styled.div`
   ${numeral}
+  letter-spacing: -0.0037em;
   height: 74px;
   display: flex;
   align-items: center;
-  font-size: min(66px, calc(100cqi / ${({ $em }) => $em}));
+  font-size: min(66px, var(--fit));
   @media (height <= 540px) and (width >= 768px) {
     height: 48px;
-    font-size: min(42px, calc(100cqi / ${({ $em }) => $em}));
+    font-size: min(42px, var(--fit));
   }
   white-space: nowrap;
   color: var(--ak-blue);
@@ -90,7 +86,7 @@ const StyledTiles = styled.dl`
   }
   & dd {
     ${numeral}
-    font-size: min(clamp(16px, 1.6vw, 23px), 17cqi);
+    font-size: min(clamp(16px, 1.6vw, 23px), 17cqi, var(--fit));
     line-height: 1.4;
     white-space: nowrap;
   }
@@ -167,7 +163,7 @@ export function ResultSimple({ view, note, metric = "main" }: { view: ResultView
       <StyledMain>
         <div>
           {/* 数字字体里的「—」又粗又宽，放这么大像一块色条 */}
-          <StyledNumber $em={Math.max(widthOf(text), 1)}>{Number.isNaN(main.value) ? <span className="font-sans text-[40px]">{text}</span> : text}</StyledNumber>
+          <StyledNumber style={fitNumeral(text, 0)}>{Number.isNaN(main.value) ? <span className="font-sans text-[40px]">{text}</span> : text}</StyledNumber>
         </div>
         {side && (
           <div>
@@ -191,12 +187,15 @@ export function ResultSimple({ view, note, metric = "main" }: { view: ResultView
       )}
       {rest.length > 0 && (
         <StyledTiles>
-          {rest.map(({ key, label, value }) => (
-            <div key={key}>
-              <dt>{label}</dt>
-              <dd>{formatRounded(value)}</dd>
-            </div>
-          ))}
+          {rest.map(({ key, label, value }) => {
+            const number = formatRounded(value);
+            return (
+              <div key={key}>
+                <dt>{label}</dt>
+                <dd style={fitNumeral(number)}>{number}</dd>
+              </div>
+            );
+          })}
         </StyledTiles>
       )}
     </>

@@ -64,7 +64,7 @@ const StyledBuffTriggerInfo = styled.div<{ $type: string }>`
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: "NovecentoWide", sans-serif;
+  font-family: var(--yyj-digits), sans-serif;
 `;
 
 const StyledBuffTriggerInfoInner = styled.div`

@@ -137,7 +137,7 @@ const StyledCornerMark = styled.div`
   & > span {
     position: absolute;
     top: 0;
-    font-family: "Novecento", sans-serif;
+    font-family: var(--yyj-digits), sans-serif;
   }
 `;
 

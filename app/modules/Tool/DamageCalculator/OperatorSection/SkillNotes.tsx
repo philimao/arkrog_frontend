@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { styled } from "styled-components";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import type { SkillLevelData } from "~/types/gameData";
@@ -27,24 +28,75 @@ const StyledSummary = styled.div`
 `;
 
 /** 技能的几个数：初始、消耗、持续多久 */
-const Facts = ({ skill }: { skill: SkillLevelData }) => (
-  <div>
-    {skillFacts(skill).map(({ before, value, after }) => (
-      <span key={before + after}>
-        {before} <b>{value}</b> {after}
-      </span>
-    ))}
-  </div>
-);
-
-/** 技能的几个数和模组的名字，两行 */
-export function SkillSummary() {
-  const { skill, uniEquip, uniEquipName, equips, uniEquipId } = useDamageCalculatorStore((state) => state.charInput);
+function Facts({ skill }: { skill: SkillLevelData }) {
+  const facts = skillFacts(skill);
+  if (!facts.length) return null;
   return (
-    <StyledSummary>
+    <div>
+      {facts.map(({ before, value, after }) => (
+        <span key={before + after}>
+          {before} <b>{value}</b> {after}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+const StyledInline = styled(StyledSummary)`
+  flex-direction: row;
+  align-items: baseline;
+  width: max-content;
+  padding-left: 18px;
+  gap: 14px;
+  white-space: nowrap;
+  & > div {
+    flex-wrap: nowrap;
+  }
+`;
+const StyledAvailable = styled.div`
+  flex: 1 0 0;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  overflow: clip;
+  & > div {
+    flex: none;
+  }
+`;
+
+/** 输出条件先占满所需空间。摘要保留自然宽度，隐藏期间也能感知字体和内容变化。 */
+function InlineSummary({ children }: { children: React.ReactNode }) {
+  const slot = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(false);
+  useLayoutEffect(() => {
+    const available = slot.current!;
+    const row = content.current!;
+    const measure = () => setFits(row.getBoundingClientRect().width <= available.getBoundingClientRect().width);
+    const observer = new ResizeObserver(measure);
+    observer.observe(available);
+    observer.observe(row);
+    measure();
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <StyledAvailable ref={slot}>
+      <StyledInline ref={content} style={{ visibility: fits ? "visible" : "hidden" }}>
+        {children}
+      </StyledInline>
+    </StyledAvailable>
+  );
+}
+
+/** 技能的几个数和模组全名，主题开关占据第三行时放到输出条件的右侧。 */
+export function SkillSummary({ inline = false }: { inline?: boolean }) {
+  const { skill, uniEquip, uniEquipName, equips, uniEquipId } = useDamageCalculatorStore((state) => state.charInput);
+  const Summary = inline ? InlineSummary : StyledSummary;
+  return (
+    <Summary>
       {skill && <Facts skill={skill} />}
       <div>{uniEquip ? `${equips.find((item) => item.uniEquipId === uniEquipId)?.typeName2 ?? ""}-${uniEquipName}` : "未装配模组"}</div>
-    </StyledSummary>
+    </Summary>
   );
 }
 

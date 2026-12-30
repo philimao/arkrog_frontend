@@ -1,0 +1,2 @@
+# 按上游原样分发许可，保留文件中的换行和行尾空格。
+public/licenses/OFL-*.txt -text whitespace=-blank-at-eol

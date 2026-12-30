@@ -33,7 +33,7 @@ const StyledFinalResultRank = styled.div`
   top: -1rem;
   font-size: 3rem;
   font-weight: 700;
-  font-family: "NovecentoWide", sans-serif;
+  font-family: var(--yyj-mixed), sans-serif;
   color: transparent;
   -webkit-text-stroke: 1px var(--mid-gray);
   user-select: none;

@@ -12,6 +12,22 @@ const GAP = 14;
  * 只在计算器页面换。站点的导航也写着 `sticky`，在别的页面上一样没有起作用，这里照旧让它跟着页面滚走
  */
 const StickyInsideBackground = createGlobalStyle`
+  /* 下拉挂在 body 下。组件默认把弹层的行内宽度锁在触发框宽度。 */
+  [data-slot="popover"]:has(.calc-skill-options) {
+    width: max-content !important;
+    min-width: min(196px, 100vw - 32px);
+    max-width: calc(100vw - 32px);
+  }
+  .calc-skill-options [role="option"] {
+    height: auto;
+    min-height: 36px;
+  }
+  .calc-skill-options [role="option"] [data-label] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: clip;
+  }
   ${PHONE} {
     .calculator-layout input { scroll-margin-block: 180px; }
     body:has(.calculator-layout) .Toastify__toast-container--top-right {
@@ -52,8 +68,6 @@ const StickyInsideBackground = createGlobalStyle`
 `;
 
 const StyledLayout = styled.div`
-  /* 计算器里用的数字字体。以后换字体只改这里 */
-  --calc-numeral: "NovecentoWide";
   /* 真实伤害在计算器里用橙色，别的页面不变 */
   --damage-true: #ffbb3d;
   /* 两栏比站点平常的内容区宽一点，左右各往外伸出一截 */

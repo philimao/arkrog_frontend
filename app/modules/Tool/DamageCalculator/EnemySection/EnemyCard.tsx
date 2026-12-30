@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { styled } from "styled-components";
 import { Tag } from "~/components/ui/Tag";
 import { SegmentedControl } from "~/components/ui/SegmentedControl";
@@ -6,8 +6,8 @@ import { HelpTip } from "~/components/ui/HelpTip";
 import ExpressionDisplay from "~/modules/Tool/components/ExpressionDisplay";
 import { useDamageCalculatorStore } from "~/stores/damageCalculatorStore";
 import type { EnemyInput } from "~/types/gameData";
-import { COMPACT, useCompact, TWO_COLUMNS } from "../layout/media";
-import { Chevron, Field, StyledLink, TextInput, numeral } from "../layout/parts";
+import { useCompact } from "../layout/media";
+import { Chevron, StyledLink, fitNumeral, numeral } from "../layout/parts";
 import { MANUAL_LIMITS, clampManual } from "../manual-input";
 import { useLiveText } from "../use-live-text";
 import { allowedBlackboardKeyMap, camelToSnake } from "../utils";
@@ -20,8 +20,8 @@ const ATTRIBUTES: Record<string, { min: number; max?: number; help?: string }> =
   maxHp: { min: 0 },
   atk: { min: 0 },
   def: MANUAL_LIMITS.enemyDef,
-  moveSpeed: { min: 0 },
   magicResistance: MANUAL_LIMITS.enemyMagicResistance,
+  moveSpeed: { min: 0 },
   epResistance: { min: 0 },
   epDamageResistance: { min: 0 },
   // 三种：局外减伤（精英敌人、终结的骨架，取最大值）；敌人自己的词条；年代印痕
@@ -35,7 +35,11 @@ const COLORS: Record<string, string> = {
 const format = (value: number) => value.toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 const StyledCard = styled.div`
+  container-type: inline-size;
   padding: 8px 14px 9px;
+  @media (width < 360px) {
+    padding-inline: 7px;
+  }
   background: var(--dark-gray);
   & > header {
     min-height: 26px;
@@ -46,6 +50,11 @@ const StyledCard = styled.div`
     & > h3 {
       font-size: 16px;
       font-weight: 700;
+    }
+    & > small {
+      margin-left: auto;
+      color: var(--light-gray);
+      font-size: 12px;
     }
     & > button {
       margin-left: auto;
@@ -65,38 +74,10 @@ const StyledLevelTag = styled(Tag)<{ $type: string }>`
 `;
 const StyledValues = styled.dl`
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));
-  gap: 0 34px;
-  ${COMPACT} {
-    /* 让长生命值先占足一行，不能把小数拆开。 */
-    grid-template-columns: repeat(4, minmax(min-content, 1fr));
-    @media (width < 360px) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    gap: 6px 2px;
-    && > div {
-      flex-direction: column;
-      gap: 0;
-    }
-    && dt {
-      gap: 1px;
-      font-size: 11px;
-      white-space: normal;
-      text-align: center;
-    }
-    dd {
-      white-space: nowrap;
-      max-width: 100%;
-    }
-    &:has([data-wide]) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    dd[data-wide] {
-      white-space: normal;
-      overflow-wrap: anywhere;
-    }
-  }
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px 16px;
   & > div {
+    min-width: 0;
     min-height: 30px;
     display: flex;
     align-items: center;
@@ -113,20 +94,67 @@ const StyledValues = styled.dl`
   }
   & dd {
     ${numeral}
+    min-width: 0;
     font-size: 15px;
+    white-space: nowrap;
+    text-align: right;
+    flex: 1;
+    container-type: inline-size;
+  }
+  & dd > div,
+  & dd input:not(:focus) {
+    font-size: min(15px, var(--fit));
+  }
+  @container (width < 640px) {
+    /* 最后两格给六字属性名和说明图标留足宽度。 */
+    grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(66px, 1fr) minmax(83px, 1fr);
+    gap: 6px 4px;
+    & > div {
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 0;
+    }
+    & dt {
+      gap: 1px;
+      font-size: 11px;
+    }
+    & dd {
+      width: 100%;
+      text-align: center;
+    }
+    & dt button::after {
+      bottom: -3px;
+    }
+  }
+  /* 实际敌人可能有很长的数值，木桩保持固定的四列。 */
+  &:has([data-wide]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & dd[data-wide] {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 `;
-const StyledEditor = styled.div`
-  margin-top: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--mid-gray);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px 12px;
-  ${TWO_COLUMNS} {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+const StyledInput = styled.input`
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  background: transparent;
+  color: inherit;
+  text-align: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  border-bottom: 2px solid transparent;
+  &:focus {
+    outline: none;
+    background: var(--black-gray);
+    border-bottom-color: var(--ak-blue);
+    font-size: 16px;
   }
 `;
+
 const StyledChoice = styled.div`
   padding: 8px 0;
   display: flex;
@@ -137,21 +165,41 @@ const StyledChoice = styled.div`
 `;
 
 function DummyInput({ name, value, onCommit }: { name: string; value: number; onCommit: (value: number) => void }) {
-  const { text, setText, flush, leave } = useLiveText(value, (draft) => onCommit(clampManual(parseFloat(draft), ATTRIBUTES[name])));
-  const label = labelOf(name);
+  const input = useRef<HTMLInputElement>(null);
+  const [editing, setEditing] = useState(false);
+  const { text, setText, leave } = useLiveText(value, (draft) => {
+    const next = Number(draft);
+    if (Number.isFinite(next)) onCommit(clampManual(next, ATTRIBUTES[name]));
+  });
+  // 去掉分隔符后全选。WebKit 在触摸结束时会再放置光标，只在首次聚焦且尚未输入时补选。
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!editing || !el) return;
+    const initial = el.value;
+    el.select();
+    const frame = requestAnimationFrame(() => {
+      if (document.activeElement === el && el.value === initial && el.selectionStart === el.selectionEnd) el.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [editing]);
   return (
-    <Field label={label}>
-      <TextInput
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        aria-label={label}
-        value={text}
-        onChange={(evt) => setText(evt.target.value)}
-        onBlur={leave}
-        onKeyDown={(evt) => evt.key === "Enter" && flush()}
-      />
-    </Field>
+    <StyledInput
+      ref={input}
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      aria-label={labelOf(name)}
+      value={editing ? text : format(value)}
+      onFocus={() => setEditing(true)}
+      onChange={(evt) => setText(evt.target.value)}
+      onBlur={() => {
+        leave();
+        setEditing(false);
+      }}
+      onKeyDown={(evt) => {
+        if (evt.key === "Enter" && !evt.nativeEvent.isComposing) evt.currentTarget.blur();
+      }}
+    />
   );
 }
 
@@ -162,7 +210,6 @@ export default function EnemyCard() {
   const { enemyData: picked, levelData, enemyBase, enemyExpression, setEnemyData, setEnemyBase } = useDamageCalculatorStore();
   const compact = useCompact();
   const [open, setOpen] = useState(true);
-  const [editing, setEditing] = useState(false);
   const enemyData = currentEnemy(picked, levelData?.enemies ?? []);
   if (!enemyData || !enemyBase) return null;
   const isDummy = enemyBase.name === DUMMY;
@@ -183,7 +230,6 @@ export default function EnemyCard() {
       attributes: { ...enemyBase.attributes, ...copied },
     } as EnemyInput);
     setOpen(true);
-    setEditing(true);
   };
   /** 换类型会按解包数据重建一遍，填过的数要放回去 */
   const setLevelType = (levelType: string) => {
@@ -205,10 +251,7 @@ export default function EnemyCard() {
         {enemyBase.enemyTags.length > 0 && <Tag>{enemyTagMap[enemyBase.enemyTags[0]]}</Tag>}
         <FixedSpecTags />
         {isDummy ? (
-          <StyledLink type="button" aria-expanded={editing} onClick={() => setEditing(!editing)}>
-            {editing ? "收起" : "编辑属性"}
-            <Chevron open={editing} />
-          </StyledLink>
+          <small>{compact ? "点按数值可编辑" : "点击数值可编辑"}</small>
         ) : (
           <StyledLink type="button" onClick={copyToDummy}>
             复制到木桩
@@ -249,33 +292,26 @@ export default function EnemyCard() {
                     {labelOf(key)}
                     {help && <HelpTip text={help} />}
                   </dt>
-                  <dd className={COLORS[key]} data-wide={value.length > 12 || undefined}>
-                    {expression ? <ExpressionDisplay mode="in_game" plain expression={expression} value={value} /> : value}
+                  <dd className={COLORS[key]} style={fitNumeral(value)} data-wide={(!isDummy && value.length > 12) || undefined}>
+                    {isDummy ? (
+                      <DummyInput
+                        name={key}
+                        value={attributes[key]}
+                        onCommit={(next) => {
+                          if (next === attributes[key]) return;
+                          if (!picked) setEnemyData(enemyData);
+                          const now = useDamageCalculatorStore.getState().enemyBase;
+                          setEnemyBase({ ...now, attributes: { ...now.attributes, [key]: next } });
+                        }}
+                      />
+                    ) : expression ? (
+                      <ExpressionDisplay mode="in_game" plain expression={expression} value={value} />
+                    ) : value}
                   </dd>
                 </div>
               );
             })}
           </StyledValues>
-          {isDummy && editing && (
-            <StyledEditor>
-              {Object.keys(ATTRIBUTES).map((key) => (
-                <DummyInput
-                  key={key}
-                  name={key}
-                  value={attributes[key]}
-                  onCommit={(value) => {
-                    // 还没选过敌人的，先把木桩选上，不然改的数存不下来
-                    if (!picked) setEnemyData(enemyData);
-                    const now = useDamageCalculatorStore.getState().enemyBase;
-                    setEnemyBase({
-                      ...now,
-                      attributes: { ...now.attributes, [key]: value },
-                    });
-                  }}
-                />
-              ))}
-            </StyledEditor>
-          )}
         </>
       )}
     </StyledCard>

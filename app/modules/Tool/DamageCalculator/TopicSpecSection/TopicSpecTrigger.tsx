@@ -57,7 +57,7 @@ const StyledSpecTrigger = styled.button`
 const StyledTopicSpecTriggerInfo = styled.div<{ $background: string }>`
   background: #333333 ${({ $background }) => ($background ? `url("${cosHost + $background}")` : "none")} no-repeat center center / contain;
   aspect-ratio: 4/3;
-  font-family: "NovecentoWide", sans-serif;
+  font-family: var(--yyj-latin), sans-serif;
 `;
 
 const StyledTopicSpecTriggerInfoInner = styled.div`

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./yyj-fonts.css";
+@import "./v41-controls.css";
 @plugin "@tailwindcss/typography";
 @plugin './hero.ts';
 /* Note: You may need to change the path to fit your project structure */
@@ -126,27 +128,7 @@ body {
 }
 
 @layer base {
-  /* 字体放在 app/styles/fonts/ 而不是 public/fonts/：这样 Vite 会给文件名加内容哈希
-     并输出到 assets-v2/，直接命中 nginx 现有的一年 immutable 长缓存规则。
-     放 public/ 时该规则覆盖不到 /fonts/——2026-08-17 线上实测这四个文件一个
-     Cache-Control 都没有，浏览器退化到启发式缓存，几乎每次访问都重下：
-     CDN 明细里字体 1.27GB/日、7147 次/日，是流量第二大项。 */
-  @font-face {
-    font-family: "Novecento";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("./fonts/Novecento.woff2") format("woff2");
-  }
-
-  @font-face {
-    font-family: "NovecentoWide";
-    font-style: normal;
-    font-weight: 400;
-    font-display: swap;
-    src: url("./fonts/NovecentoWide.woff2") format("woff2");
-  }
-
+  /* 字体由 Vite 写入带内容哈希的 assets-v2，独立许可由 public/licenses 随站点发布。 */
   @font-face {
     font-family: "HanSans";
     font-style: normal;
@@ -168,16 +150,6 @@ body {
     font-display: swap;
     src: url("./fonts/SourceHanSerifCN-Bold.digits.woff2") format("woff2");
   }
-}
-
-.font-novecento {
-  font-family: "Novecento", sans-serif;
-  font-weight: 400;
-}
-
-.font-novecento-wide {
-  font-family: "NovecentoWide", sans-serif;
-  font-weight: 400;
 }
 
 .font-han-sans {

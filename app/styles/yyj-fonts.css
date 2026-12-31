@@ -1,41 +1,38 @@
-/* 影语集全站字体 v1.3 | Only map former display-font runs.
-   Distribute the two OFL texts in /licenses/ with the WOFF2 files. */
+/* 仅用于指定的展示字段。字宽 105、光学尺寸 16、圆度和倾斜 0 已固定在字体内。 */
 @font-face {
-  font-family: "YYJ Digits";
-  src: url("./fonts/YYJDuo.woff2") format("woff2");
+  font-family: "yyj GSF";
+  src: url("./fonts/GoogleSansFlex.woff2") format("woff2");
   font-style: normal;
-  font-weight: 100 900;
-  font-variation-settings: "wght" 450, "wdth" 110;
+  font-weight: 500 700;
   font-display: swap;
-  size-adjust: 107%;
-  ascent-override: 91%;
-  descent-override: 20%;
-  line-gap-override: 0%;
-  unicode-range: U+0023, U+0025, U+0028-0029, U+002B-003A, U+003D, U+003F, U+005B, U+005D, U+00D7, U+00F7, U+2212;
 }
 
-@font-face {
-  font-family: "YYJ Latin";
-  src: url("./fonts/Outfit-latin.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-variation-settings: "wght" 500;
-  font-display: swap;
-  ascent-override: 97.37%;
-  descent-override: 21.4%;
-  line-gap-override: 0%;
-  unicode-range: U+0020-0022, U+0026-0029, U+002C-002F, U+003A-003B, U+003F, U+0041-005A, U+005B, U+005D, U+0061-007A, U+00B7, U+2018-2019, U+201C-201D;
-}
-
-
-/* 按字段选择 mixed、latin 或 digits。混排优先匹配数字和通用符号，整段使用同一个类。 */
 :root {
-  --yyj-digits: "YYJ Digits";
-  --yyj-latin: "YYJ Latin";
-  --yyj-mixed: "YYJ Digits", "YYJ Latin";
+  --yyj-gsf: "yyj GSF", sans-serif;
 }
 
-/* Replace --yyj-rest with the existing font stack after removing the old font. */
-.yyj-mixed { font-family: var(--yyj-mixed), var(--yyj-rest, sans-serif); }
-.yyj-digits { font-family: var(--yyj-digits), var(--yyj-rest, sans-serif); }
-.yyj-latin { font-family: var(--yyj-latin), var(--yyj-rest, sans-serif); }
+.yyj-gsf {
+  font-family: var(--yyj-gsf);
+  font-weight: 500;
+  font-style: normal;
+  font-optical-sizing: none;
+  font-variation-settings: normal;
+  font-synthesis: none;
+}
+
+.yyj-gsf.yyj-topic-title {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+
+.yyj-gsf.yyj-topic-title.yyj-topic-mobile { font-size: 17.5px; }
+
+.yyj-topic-title > span {
+  display: inline-block;
+  white-space: nowrap;
+}

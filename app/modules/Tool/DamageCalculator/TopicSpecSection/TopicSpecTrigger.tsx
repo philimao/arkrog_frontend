@@ -9,29 +9,29 @@ import type { ITopicSpecItem } from "./TopicSpecSelector";
 import { Uncounted } from "../RelicSection/Shared";
 import { getTopicConfig } from "../topics";
 
-const triggerConfigs: Record<RogueTopic, { text: string; background: string }> = {
+const triggerConfigs: Record<RogueTopic, { text: [string, string]; background: string }> = {
   [RogueTopic.ROGUE_1]: {
-    text: "幻觉&剧目",
+    text: ["幻觉", "剧目"],
     background: "",
   },
   [RogueTopic.ROGUE_2]: {
-    text: "回响&排异",
+    text: ["回响", "排异"],
     background: "",
   },
   [RogueTopic.ROGUE_3]: {
-    text: "密文板&坍缩",
+    text: ["密文板", "坍缩"],
     background: "",
   },
   [RogueTopic.ROGUE_4]: {
-    text: "灵感&年代",
+    text: ["灵感", "年代"],
     background: "/images%2Frogue_4%2F%E7%81%B5%E6%84%9F%E5%B9%B4%E4%BB%A3.png",
   },
   [RogueTopic.ROGUE_5]: {
-    text: "通宝&岁时",
+    text: ["通宝", "岁时"],
     background: "/images%2Frogue_5%2F%E9%80%9A%E5%AE%9D%E5%B2%81%E6%97%B6.png",
   },
   [RogueTopic.ROGUE_6]: {
-    text: "零件&理想域",
+    text: ["零件", "理想域"],
     background: "/images/rogue_6/%E9%9B%B6%E4%BB%B6%E7%90%86%E6%83%B3%E5%9F%9F.png",
   },
 };
@@ -57,7 +57,7 @@ const StyledSpecTrigger = styled.button`
 const StyledTopicSpecTriggerInfo = styled.div<{ $background: string }>`
   background: #333333 ${({ $background }) => ($background ? `url("${cosHost + $background}")` : "none")} no-repeat center center / contain;
   aspect-ratio: 4/3;
-  font-family: var(--yyj-latin), sans-serif;
+  font-family: sans-serif;
 `;
 
 const StyledTopicSpecTriggerInfoInner = styled.div`
@@ -126,17 +126,20 @@ export default memo(function TopicSpecTrigger({ compact = false }: { compact?: b
   const toggleActive = ({ id, userActive }: ITopicSpecItem) => editSpecItem(id, { userActive: !userActive });
 
   if (isGenericTopic || allowedRogueKeys.includes(rogueInput.topic)) {
+    const { text, background } = triggerConfigs[rogueInput.topic];
     if (compact)
       return (
         <button type="button" onClick={toggleShowTopicSpec}>
-          {triggerConfigs[rogueInput.topic].text} ›
+          {text.join("&")} ›
         </button>
       );
     return (
       <StyledTopicSpecContainer>
         <StyledSpecTrigger type="button" onClick={toggleShowTopicSpec}>
-          <StyledTopicSpecTriggerInfo $background={triggerConfigs[rogueInput.topic].background}>
-            <StyledTopicSpecTriggerInfoInner>{triggerConfigs[rogueInput.topic].text}</StyledTopicSpecTriggerInfoInner>
+          <StyledTopicSpecTriggerInfo $background={background}>
+            <StyledTopicSpecTriggerInfoInner>
+              {text[0]}<span className="yyj-gsf">&amp;</span>{text[1]}
+            </StyledTopicSpecTriggerInfoInner>
           </StyledTopicSpecTriggerInfo>
         </StyledSpecTrigger>
         <StyledTopicSpecNodeWrapper>

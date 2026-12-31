@@ -2,7 +2,7 @@ import { styled } from "styled-components";
 import type { RogueKey, TopicData } from "~/types/gameData";
 import { useSearchParams } from "react-router";
 import React from "react";
-import { PHONE } from "~/components/ui/media";
+import { usePhone } from "~/modules/Tool/DamageCalculator/layout/media";
 
 const StyledBannerContainer = styled.div`
   margin-bottom: 2rem;
@@ -35,11 +35,6 @@ const StyledDecorationText = styled.div`
   padding-bottom: 0.25rem;
   border-bottom: var(--ak-blue) 0.5rem solid;
   transform: translateY(-0.3rem);
-  ${PHONE} {
-    && {
-      font-size: 17.5px;
-    }
-  }
 `;
 
 /** 只指定允许换行的词组边界。标题改名或新增主题时仍显示原文。 */
@@ -53,18 +48,22 @@ const titleStarts: Partial<Record<RogueKey, string>> = {
 };
 
 function TopicTitle({ topic }: { topic: TopicData }) {
+  const phone = usePhone();
   const first = titleStarts[topic.id];
   const text = topic.name_en?.normalize("NFC") ?? "";
   const grouped = first && (text === first || text.startsWith(first + " "));
+  // 数据保持 NFC。银凇的 Ǫ 用同一文本节点里的 O 和组合下钩定位。
+  const visible = topic.id === "rogue_3" ? text.replaceAll("\u01EA", "O\u0328") : text;
+  const titleClass = phone ? "yyj-gsf yyj-topic-title yyj-topic-mobile" : "yyj-gsf yyj-topic-title";
   return (
-    <StyledDecorationText lang="en" className={grouped ? "yyj-topic-title" : undefined}>
+    <StyledDecorationText lang="en" className={grouped ? titleClass : undefined}>
       {grouped ? (
         <>
           <span>{first}</span>
           {text !== first && (
             <>
               {" "}
-              <span>{text.slice(first.length + 1)}</span>
+              <span>{visible.slice(first.length + 1)}</span>
             </>
           )}
         </>

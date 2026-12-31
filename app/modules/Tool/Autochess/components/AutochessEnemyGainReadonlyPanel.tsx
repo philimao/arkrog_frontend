@@ -238,14 +238,12 @@ const StyledInputWrapper = styled.div`
 `;
 
 /** 对齐 ToolInput / EnemyDisplay 数值行的深色底 */
-const StyledAttrValueBox = styled.div`
+const StyledAttrValueBox = styled.div.attrs({ className: "yyj-gsf" })`
   height: 2rem;
   display: flex;
   align-items: center;
   padding: 0 0.75rem;
   background: var(--black-gray);
-  font-family: var(--yyj-digits), sans-serif;
-  font-weight: bold;
   font-size: 1.25rem;
 `;
 

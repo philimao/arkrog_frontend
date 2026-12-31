@@ -64,7 +64,7 @@ const StyledBuffTriggerInfo = styled.div<{ $type: string }>`
   display: flex;
   justify-content: center;
   align-items: center;
-  font-family: var(--yyj-digits), sans-serif;
+  font-family: sans-serif;
 `;
 
 const StyledBuffTriggerInfoInner = styled.div`
@@ -107,7 +107,7 @@ function BuffTrigger({ type, show, onClick }: { type: string; show: boolean; onC
     <StyledBuffTrigger type="button" aria-expanded={show} onClick={onClick}>
       <StyledBuffTriggerInfo $type={type}>
         <StyledBuffTriggerInfoInner>
-          <div>{type === "operator" ? additionEntry.out_game_char.length + additionEntry.in_game_char.length : additionEntry.enemy.length}</div>
+          <div className="yyj-gsf">{type === "operator" ? additionEntry.out_game_char.length + additionEntry.in_game_char.length : additionEntry.enemy.length}</div>
           <div>{typeMap[type as never] + "加成"}</div>
         </StyledBuffTriggerInfoInner>
       </StyledBuffTriggerInfo>

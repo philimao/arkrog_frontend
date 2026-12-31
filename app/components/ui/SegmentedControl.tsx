@@ -2,6 +2,8 @@ import { useId } from "react";
 import { css, styled } from "styled-components";
 import { PHONE } from "./media";
 
+const numericLabel = { className: "yyj-gsf", "data-numeric": true };
+
 const StyledGroup = styled.div`
   display: inline-flex;
   flex-wrap: wrap;
@@ -37,8 +39,7 @@ const StyledSegment = styled.label<{ $height?: number; $danger?: boolean }>`
   /* 纯数字选项使用展示数字，文字选项保留界面字体。 */
   & > span[data-numeric] {
     padding: 0;
-    font-family: var(--yyj-digits), sans-serif;
-    font-weight: 400;
+    font-weight: 500;
   }
   & > input:hover + span {
     color: var(--ak-blue);
@@ -108,7 +109,7 @@ export function SegmentedControl<V extends string>({
             checked={option.value === value}
             onChange={() => onChange(option.value)}
           />
-          <span data-numeric={/^\d+$/.test(option.label) || undefined}>{option.label}</span>
+          <span {...(/^\d+$/.test(option.label) ? numericLabel : {})}>{option.label}</span>
         </StyledSegment>
       ))}
     </StyledGroup>

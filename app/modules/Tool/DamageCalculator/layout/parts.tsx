@@ -8,18 +8,25 @@ import ToolSelect from "~/modules/Tool/components/ToolSelect";
  * 计算器几个区块共用的小件。尺寸照界面稿写 px，不跟着根字号变，只给计算器用（`DESIGN.md` 的「伤害计算器」）
  */
 
-/** 展示数值，弹层也能直接使用全局的字体别名。 */
+/** 计算器的展示数值沿用 yyj-gsf，并保留数值区的字距。 */
 export const numeral = css`
-  font-family: var(--yyj-digits), sans-serif;
-  font-weight: 450;
+  font-family: var(--yyj-gsf);
+  font-weight: 500;
+  font-style: normal;
+  font-optical-sizing: none;
+  font-variation-settings: normal;
   font-synthesis: none;
   letter-spacing: 0.022em;
 `;
 
-/** 展示数字的字宽上界，单位 em。按四分之一个字取整，兼顾千分位和窄数字。 */
-const DIGIT_WIDTHS: Record<string, number> = { "0": 0.69, "1": 0.37, "3": 0.62, "4": 0.59, "5": 0.63, "7": 0.62, ",": 0.33, ".": 0.37 };
+/** Google Sans Flex 500 的前进宽度上界（em）。合计后向上取到 0.25em，给像素取整留余量。 */
+const DIGIT_WIDTHS: Record<string, number> = {
+  "0": 0.71, "1": 0.42, "2": 0.58, "3": 0.59, "4": 0.64,
+  "5": 0.61, "6": 0.62, "7": 0.55, "8": 0.61, "9": 0.62,
+  ",": 0.28, ".": 0.28,
+};
 export function fitNumeral(text: string, spacing = 0.022): CSSProperties {
-  const width = [...text].reduce((sum, char) => sum + (DIGIT_WIDTHS[char] ?? 0.66) + spacing, 0);
+  const width = [...text].reduce((sum, char) => sum + (DIGIT_WIDTHS[char] ?? 1) + spacing, 0);
   const em = Math.max(1, Math.ceil(width * 4) / 4);
   return { "--fit": `${100 / em}cqi` } as CSSProperties;
 }

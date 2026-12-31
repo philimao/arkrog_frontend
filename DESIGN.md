@@ -2,7 +2,7 @@
 version: alpha
 name: 影语集
 description: 明日方舟集成战略工具站的界面规范：深灰底、直角、一种强调色，用标签、数字和状态说话，少写句子。
-last-verified: 2026-12-30
+last-verified: 2026-12-31
 sources:
   - app/modules/Tool/DamageCalculator/layout/Setup.tsx
   - app/modules/Tool/DamageCalculator/layout/PhoneNavbar.tsx
@@ -113,24 +113,24 @@ typography:
     fontWeight: 400
     lineHeight: 1.33
   numeral-hero:
-    fontFamily: YYJ Digits, sans-serif
+    fontFamily: yyj GSF, sans-serif
     fontSize: 4rem
-    fontWeight: 450
+    fontWeight: 500
     lineHeight: 1.1
   numeral-lg:
-    fontFamily: YYJ Digits, sans-serif
+    fontFamily: yyj GSF, sans-serif
     fontSize: 1.75rem
-    fontWeight: 450
+    fontWeight: 500
     lineHeight: 1.2
   numeral-md:
-    fontFamily: YYJ Digits, sans-serif
+    fontFamily: yyj GSF, sans-serif
     fontSize: 1.25rem
-    fontWeight: 450
+    fontWeight: 500
     lineHeight: 1.4
   numeral-sm:
-    fontFamily: YYJ Digits, sans-serif
+    fontFamily: yyj GSF, sans-serif
     fontSize: 0.875rem
-    fontWeight: 450
+    fontWeight: 500
     lineHeight: 1.43
 rounded:
   none: 0px
@@ -384,17 +384,17 @@ components:
 | `body`、`body-strong` | 1rem | `text-base` | 正文、输入框；加粗的给按钮、页签、卡片上的名字 |
 | `label`、`label-strong` | 0.875rem | `text-sm` | 标签名、表格、次要文字；加粗的给文字切换、数值格的名字 |
 | `caption` | 0.75rem | `text-xs` | 状态标签、单位、表头、备注 |
-| `numeral-hero` | 4rem | `yyj-digits text-[4rem]` | 一块里唯一的主数 |
-| `numeral-lg` | 1.75rem | `yyj-digits text-[1.75rem]` | 其余大数 |
-| `numeral-md` | 1.25rem | `yyj-digits text-xl` | 能改的属性、表格里要突出的数 |
-| `numeral-sm` | 0.875rem | `yyj-digits text-sm` | 数值格、表格 |
+| `numeral-hero` | 4rem | `yyj-gsf text-[4rem]` | 一块里唯一的主数 |
+| `numeral-lg` | 1.75rem | `yyj-gsf text-[1.75rem]` | 其余大数 |
+| `numeral-md` | 1.25rem | `yyj-gsf text-xl` | 能改的属性、表格里要突出的数 |
+| `numeral-sm` | 0.875rem | `yyj-gsf text-sm` | 数值格、表格 |
 
 - 字号只用这几档，不写 0.8rem、0.9rem 这类中间值，最小 0.75rem。
 - 根字号会变：窗口 920px 以下是 14px，1120px 以上是 16px。字号、间距、尺寸一律写 rem；只有 1px、2px 的线和 4px 的圆角写 px。
 - 没写字号的字固定是 16px，不跟着根字号变，所以正文也要写 `text-base`。
-- 数字与数值符号用 `yyj-digits`（YYJ Duo 450，宽度轴 110，尺寸补偿 107%），英文用 `yyj-latin`（Outfit 500）。含两者的字段如难度水印、赛事名次用 `yyj-mixed`，由字体的字符范围分配标点。按字段选择，内容变化时保留同一套样式。数字宽度不等，动态数值靠左或靠右对齐。
-- 无藏六主题英文副标题用 `yyj-topic-title`（Outfit 700，字距 1px，电脑 20px、手机 17.5px）。按词组自然换行。银凇止境的 Ǫ 使用内嵌的 YYJ Ogonek，复制和读屏时保留原文。
-- `app/styles/app.css` 先载入 `yyj-fonts.css`，再载入 `v41-controls.css`。字号、变轴和宽度仅补偿一次。YYJ Duo 基于 League Spartan 修改，YYJ Ogonek 基于 Outfit 修改。随站点保留 [YYJ Duo 许可](public/licenses/OFL-YYJDuo.txt) 和 [Outfit 与补字许可](public/licenses/OFL-Outfit-latin.txt)。
+- 原有展示数字、常规英文、编号和相邻符号统一用 `yyj-gsf`（Google Sans Flex 500）。只标记对应字段，保留原字号、字距和对齐方式。中文、图标、普通表单、等级输入和收起的模组沿用界面字体。数字宽度不等，动态数值靠左或靠右对齐。
+- 无藏六主题英文副标题用 `yyj-gsf yyj-topic-title`（700，字距 1px，电脑 20px、手机加 `yyj-topic-mobile` 为 17.5px）。只允许在指定词组间换行。银凇止境的 Ǫ 数据保留 NFC，显示时在同一段文字中用 O 和组合下钩 U+0328。
+- `app/styles/app.css` 先载入 `yyj-fonts.css`，再载入 `v41-controls.css`。全站共用一份 Google Sans Flex 5.000 的 WOFF2 子集，保留 [OFL 许可](public/licenses/OFL-GoogleSansFlex.txt)。字宽 105、光学尺寸 16、圆度和倾斜 0 已固定，只有字重轴 500–700 可变。用 `font-weight` 选字重，关闭自动光学尺寸和字体合成，不加尺寸补偿或横向拉伸。
 - `HanSans`、`HanSerif` 是裁剪过的字体，缺字会变样，只留给导航、横幅和记录卡片上已有的字，新界面不用。
 
 ## Layout
@@ -472,7 +472,7 @@ components:
 
 **数字**
 
-- 展示数值用 `yyj-digits`。单位跟在数字后面，隔一个空格，用 `caption`、`light-mid-gray`：`50.87 秒`。`%` 紧贴数字。
+- 展示数值用 `yyj-gsf`。单位跟在数字后面，隔一个空格，用 `caption`、`light-mid-gray`：`50.87 秒`。`%` 紧贴数字。
 - 伤害、总量这类结果数，一千起加逗号。简洁版取整（`121,551`），详细版最多两位小数、去掉末尾的 0（`121,550.5`，不写成 `121550.50`）。
 - 干员、敌人面板上的属性照游戏里的写法，不加逗号：攻击力 `1101`。
 - 占比写整数百分比，不到 1% 的写 `<1%`。范围用「～」连接，没有数的格子写 `-`，不写 0。

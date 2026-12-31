@@ -122,7 +122,7 @@ const StyledTrial = styled.div`
   font-size: 13px;
   color: var(--light-gray);
   & > b {
-    font-family: var(--yyj-mixed), sans-serif;
+    font-family: sans-serif;
     font-weight: 400;
     font-size: 19px;
     color: var(--ak-blue);
@@ -392,6 +392,9 @@ function Trial({ current }: { current: CurrentResult }) {
     );
   const { brief } = scheme;
   const metric = focusedComparison(before, ready?.view ?? null, current.metric);
+  // 中文标签沿用界面字体，英文单位和数值一起排版。
+  const hasDps = metric.label.endsWith("DPS");
+  const label = hasDps ? metric.label.slice(0, -3) : metric.label + " ";
   const text = (value: number | null) => (value === null ? "—" : formatRounded(value));
   return (
     <StyledTrial>
@@ -402,7 +405,8 @@ function Trial({ current }: { current: CurrentResult }) {
       </span>
       <span>试选前 {text(metric.before)}</span>
       <b>
-        {metric.label} {text(metric.after)}
+        {label}
+        <span className="yyj-gsf">{hasDps && "DPS "}{text(metric.after)}</span>
       </b>
       <Change before={metric.before} after={settled ? metric.after : null} />
       {ready?.formula && <span style={{ color: "var(--warning-yellow)" }}>公式估算</span>}

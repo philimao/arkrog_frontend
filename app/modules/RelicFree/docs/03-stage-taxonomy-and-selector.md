@@ -1,5 +1,5 @@
 ---
-last-verified: 2026-12-30
+last-verified: 2026-12-31
 sources:
   - app/utils/stageSelector.ts
   - app/modules/RelicFree/Selector/index.tsx
@@ -123,7 +123,7 @@ ro6 的 `c` 码是这条约束的正面样本：新增类型码的同时补齐�
 
 ## 四、stagePreview 徽标口径与同名关 TYPE-a/b 消歧
 
-**主题横幅** 使用 `SelectorBanner.tsx` 的 `TopicTitle` 显示 `name_en`。已知六个标题按 `titleStarts` 保留完整词组，组间空格允许自然换行。银凇止境保留 NFC 形式的 Ǫ（U+01EA），补字随 `app/styles/v41-controls.css` 发布。新增主题先显示原文，再补充分组规则。计数用展示数字，难度水印使用混排字体，同名关标记使用英文字体。
+**主题横幅** 使用 `SelectorBanner.tsx` 的 `TopicTitle` 显示 `name_en`。已知六个标题按 `titleStarts` 保留完整词组，组间空格允许自然换行。银凇止境的数据保留 NFC 形式的 Ǫ（U+01EA）。显示时在第二个词组的同一文本节点中使用大写 O 和组合下钩（U+004F U+0328），由 Google Sans Flex 700 定位。新增主题先显示原文，再补充分组规则。计数、难度水印和同名关标记用 Google Sans Flex 500，关卡名称保持原样。
 
 关卡卡片（`SelectorDetail`）从 `relicFreeStore` 的 `stagePreview`（`GET /relic-free/stage-preview` 下发，见 [06-data-pipeline.md](06-data-pipeline.md)）读取每关的 `StagePreviewData`（类型定义在 `app/types/gameData.ts`）：
 

@@ -137,7 +137,6 @@ const StyledCornerMark = styled.div`
   & > span {
     position: absolute;
     top: 0;
-    font-family: var(--yyj-digits), sans-serif;
   }
 `;
 
@@ -274,7 +273,7 @@ export default function RecordCard({
         <StyledChar className="char-image" $url={bgChar} />
         {/* 难度角标 */}
         <StyledCornerMark className="difficulty-mark size-10 sm:size-14 lg:size-16">
-          <span className="right-1 sm:right-2 text-lg sm:text-xl lg:text-2xl xl:text-3xl">
+          <span className="yyj-gsf right-1 sm:right-2 text-lg sm:text-xl lg:text-2xl xl:text-3xl">
             {record.level.replace("N", "")}
           </span>
         </StyledCornerMark>

@@ -127,7 +127,7 @@ export default function FooterPanel() {
               }}
             >
               <StyledRelicCountInner>
-                <div className="text-lg">{selectedIds.length}</div>
+                <div className="yyj-gsf text-lg">{selectedIds.length}</div>
                 <div>藏品</div>
               </StyledRelicCountInner>
             </Badge>

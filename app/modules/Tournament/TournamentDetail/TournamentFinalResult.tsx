@@ -27,13 +27,11 @@ const StyledFinalResultAvatar = styled.div`
   }
 `;
 
-const StyledFinalResultRank = styled.div`
+const StyledFinalResultRank = styled.div.attrs({ className: "yyj-gsf" })`
   position: absolute;
   right: 0;
   top: -1rem;
   font-size: 3rem;
-  font-weight: 700;
-  font-family: var(--yyj-mixed), sans-serif;
   color: transparent;
   -webkit-text-stroke: 1px var(--mid-gray);
   user-select: none;

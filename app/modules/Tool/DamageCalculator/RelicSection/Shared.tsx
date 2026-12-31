@@ -17,7 +17,7 @@ export const StyledRelicCount = styled.button.attrs({ type: "button" })`
 
 export const StyledRelicCountInner = styled.div`
   text-align: center;
-  font-family: var(--yyj-digits), sans-serif;
+  font-family: sans-serif;
 `;
 
 export const StyledClearRelicsButton = styled.button`

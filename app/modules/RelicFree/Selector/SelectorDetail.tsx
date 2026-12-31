@@ -34,9 +34,8 @@ const StyledCardTitleText = styled.div<{ type: string }>`
   color: ${(props) =>
     props.type === "normal" ? "var(--ak-blue)" : props.type === "elite" ? "var(--ak-red)" : "var(--ak-purple)"};
 `;
-const StyledCardTitleNum = styled.div`
+const StyledCardTitleNum = styled.div.attrs({ className: "yyj-gsf" })`
   font-size: 2rem;
-  font-family: var(--yyj-digits), sans-serif;
   transform: translateY(-1rem);
   user-select: none;
 `;
@@ -48,17 +47,16 @@ const StyledCardBody = styled.div`
   background: var(--dark-gray);
 `;
 
-const StyledDifficulty = styled.div`
+const StyledDifficulty = styled.div.attrs({ className: "yyj-gsf" })`
   font-size: 5rem;
   position: absolute;
   right: 0;
   top: -1.5rem;
-  font-family: var(--yyj-mixed), sans-serif;
   opacity: 0.1;
   user-select: none;
 `;
 
-const StyledStageType = styled.div`
+const StyledStageType = styled.div.attrs({ className: "yyj-gsf" })`
   position: absolute;
   right: 0;
   bottom: 0;
@@ -66,7 +64,6 @@ const StyledStageType = styled.div`
   background: var(--black-gray);
   font-size: 0.8rem;
   color: #ffffff30;
-  font-family: var(--yyj-latin), sans-serif;
   user-select: none;
   cursor: pointer;
 `;

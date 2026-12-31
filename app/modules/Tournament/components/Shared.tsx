@@ -50,8 +50,7 @@ export const StyledEditButton = styled.button`
   background: var(--black-gray);
 `;
 
-export const StyledStageTitleNum = styled.div`
+export const StyledStageTitleNum = styled.div.attrs({ className: "yyj-gsf" })`
   font-size: 3rem;
-  font-family: var(--yyj-digits), sans-serif;
   transform: translateY(-1.25rem);
 `;

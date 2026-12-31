@@ -61,8 +61,6 @@ const StyledGroup = styled.div`
     font-size: 13px;
     line-height: 19px;
     & > b {
-      font-family: var(--yyj-latin), sans-serif;
-      font-weight: 500;
       font-size: 15px;
       color: var(--light-mid-gray);
     }
@@ -122,7 +120,7 @@ export default function EquipSelect() {
               return (
                 <StyledGroup key={equip.uniEquipId} role="group" aria-label={`${equip.typeName2} ${equip.uniEquipName}`}>
                   <div>
-                    <b>{equip.typeName2}</b>
+                    <b className="yyj-gsf">{equip.typeName2}</b>
                     {equip.uniEquipName}
                     {locked && <small>当前练度没有解锁</small>}
                   </div>

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type {
   AutochessEffectInfo,
+  AutochessMode,
   AutochessEnemyGainGroup,
 } from "~/types/autochess";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
@@ -26,8 +27,10 @@ function sortEnemyGainGroups(
 
 export default function DecisionPhaseSection({
   effectInfoDataDict,
+  modes,
   enemyGains,
 }: {
+  modes?: AutochessMode[];
   effectInfoDataDict: Record<string, AutochessEffectInfo>;
   enemyGains: AutochessEnemyGainGroup[];
 }) {
@@ -59,9 +62,12 @@ export default function DecisionPhaseSection({
       >
         机变阶段
       </StyledTitle>
-      <div className="max-h-[85vh] overflow-auto">
+      <div className={mode === "敌人悬赏" ? "" : "max-h-[75vh] overflow-auto"}>
         {mode === "敌人悬赏" ? (
-          <AutochessEnemyGainSelectorLayout rows={sortedEnemyGains} />
+          <AutochessEnemyGainSelectorLayout
+            rows={sortedEnemyGains}
+            modes={modes}
+          />
         ) : mode === "联合增益" ? (
           <table className="w-full table-auto border border-mid-gray bg-black-gray-70">
             <thead className="sticky top-0 z-10 bg-black-gray">

@@ -1,3 +1,5 @@
+import type { AutochessMode } from "~/types/autochess";
+
 /**
  * 卫戍协议：按模式、难度、波次对 maxHp / atk 做预处理与波次叠乘。
  * - 多数模式：查「敌人强化次数」表得 n，再生命 ×1.2^n、攻击 ×1.1^n。
@@ -268,7 +270,8 @@ export function roundAttributeNumbers(
 }
 
 export function formatAutochessAttrNumber(n: number): string {
-  const r = Math.round(n * 10 ** ATTR_ROUND_DECIMALS) / 10 ** ATTR_ROUND_DECIMALS;
+  const r =
+    Math.round(n * 10 ** ATTR_ROUND_DECIMALS) / 10 ** ATTR_ROUND_DECIMALS;
   if (!Number.isFinite(r)) return String(n);
   return String(Number(r.toFixed(ATTR_ROUND_DECIMALS)));
 }
@@ -299,6 +302,59 @@ export type EnemyHpAtkCalcBreakdown = {
 export type DisplayedEnemyAttributesResult = WaveCalcResult & {
   breakdown: EnemyHpAtkCalcBreakdown;
 };
+
+/** 按当前模式生效的各次强化独立叠乘。未提供安排时不套用其他赛季的倍率。 */
+export function getSeasonWaveMultipliers(
+  mode: AutochessMode,
+  wave: number,
+  enemyId?: string,
+) {
+  if (!mode.waveEffects?.length || !mode.waves.includes(wave)) return null;
+  let hp = 1;
+  let atk = 1;
+  let speed = 1;
+  for (const effect of mode.waveEffects) {
+    if (enemyId && effect.excluded?.includes(enemyId)) continue;
+    for (const from of effect.waves) {
+      if (from > wave) continue;
+      hp *= effect.hp ?? 1;
+      atk *= effect.atk ?? 1;
+      speed *= effect.speed ?? 1;
+    }
+  }
+  return { hp, atk, speed };
+}
+
+export function computeSeasonEnemyAttributes(
+  base: Record<string, number>,
+  multipliers: { hp: number; atk: number },
+): DisplayedEnemyAttributesResult {
+  const attributes = { ...base };
+  if (isFiniteNumber(attributes.maxHp)) attributes.maxHp *= multipliers.hp;
+  if (isFiniteNumber(attributes.atk)) attributes.atk *= multipliers.atk;
+  const result = {
+    enhancementCount: null,
+    waveHpMultiplier: multipliers.hp,
+    waveAtkMultiplier: multipliers.atk,
+  };
+  const rounded = roundAttributeNumbers(attributes);
+  return {
+    ...result,
+    attributes: rounded,
+    breakdown: {
+      ...result,
+      baseMaxHp: numOrNull(base.maxHp),
+      baseAtk: numOrNull(base.atk),
+      preprocessMult: 1,
+      afterPreMaxHp: numOrNull(base.maxHp),
+      afterPreAtk: numOrNull(base.atk),
+      afterWaveMaxHp: numOrNull(attributes.maxHp),
+      afterWaveAtk: numOrNull(attributes.atk),
+      displayMaxHp: numOrNull(rounded.maxHp),
+      displayAtk: numOrNull(rounded.atk),
+    },
+  };
+}
 
 /**
  * 预处理 → 波次强化（maxHp/atk）→ 数值四舍五入至两位小数。

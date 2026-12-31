@@ -4,16 +4,20 @@ import {
   getBondActiveMethodLabel,
   parseAutochessDesc,
 } from "../utils/autochess";
-import { getPath, imageHost } from "~/utils/tools";
+import { bondIcon } from "../utils/icons";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 
-type BondTableRow = AutochessBond & { enabled?: boolean; active?: boolean };
+type BondTableRow = AutochessBond & {
+  count?: number;
+  enabled?: boolean;
+  active?: boolean;
+};
 
 type BondTableMode = "激活盟约" | "关联盟约" | "显示全部";
 
 const emptyMessageByMode: Record<BondTableMode, string> = {
   激活盟约: "暂无已激活盟约",
-  关联盟约: "暂无未激活盟约",
+  关联盟约: "将干员加入 Pick 池后，可查看关联盟约。",
   显示全部: "暂无盟约数据",
 };
 
@@ -37,8 +41,8 @@ export default function BondTable({ bonds }: { bonds: BondTableRow[] }) {
       </StyledTitle>
       <div className="border border-mid-gray bg-black-gray-70">
         <div className="max-h-[80vh] overflow-auto">
-          <table className="w-full table-auto">
-            <thead className="sticky top-0 z-10 bg-black-gray">
+          <table className="w-full table-auto max-md:block">
+            <thead className="sticky top-0 z-10 bg-black-gray max-md:sr-only">
               <tr className="text-left border-b border-mid-gray">
                 <th className="p-3 whitespace-nowrap">图片</th>
                 <th className="p-3 whitespace-nowrap">盟约名称</th>
@@ -47,25 +51,25 @@ export default function BondTable({ bonds }: { bonds: BondTableRow[] }) {
                 <th className="p-3 whitespace-nowrap">盟约描述</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {tableRows.length === 0 ? (
-                <tr>
-                  <td className="p-3 text-light-gray" colSpan={5}>
+                <tr className="max-md:block">
+                  <td className="p-3 text-light-gray max-md:block" colSpan={5}>
                     {emptyMessageByMode[mode]}
                   </td>
                 </tr>
               ) : (
                 tableRows.map((bond) => (
-                  <tr key={bond.bondId} className="border-b border-mid-gray">
-                    <td className="p-3">
+                  <tr
+                    key={bond.bondId}
+                    className="border-b border-mid-gray max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1 max-md:p-3"
+                  >
+                    <td className="md:p-3">
                       <img
-                        src={
-                          imageHost +
-                          getPath(`卫戍协议：盟约_icon_${bond.bondId}.png`)
-                        }
-                        alt="bond-logo"
+                        src={bondIcon(bond.name)}
+                        alt={bond.name}
                         loading="lazy"
-                        className="w-10 h-10 object-cover"
+                        className="size-9 object-contain md:size-10"
                         onError={(evt) => {
                           (evt.target as HTMLImageElement).onerror = null;
                           (evt.target as HTMLImageElement).src =
@@ -73,10 +77,18 @@ export default function BondTable({ bonds }: { bonds: BondTableRow[] }) {
                         }}
                       />
                     </td>
-                    <td className="p-3">{bond.name}</td>
-                    <td className="p-3">{bond.activeCount}</td>
-                    <td className="p-3">{getBondActiveMethodLabel(bond)}</td>
-                    <td className="p-3 text-sm whitespace-pre-line">
+                    <td className="md:p-3 max-md:font-bold">{bond.name}</td>
+                    <td className="md:p-3 whitespace-nowrap max-md:text-ak-blue">
+                      {bond.hideOperatorList
+                        ? "精锐 "
+                        : (bond.count ?? 0) + "/"}
+                      {bond.activeCount}
+                      {bond.maxActiveCount && "（仅限）"}
+                    </td>
+                    <td className="md:p-3 max-md:ml-auto max-md:text-sm max-md:text-light-gray">
+                      {getBondActiveMethodLabel(bond)}
+                    </td>
+                    <td className="text-sm leading-relaxed whitespace-pre-line max-md:basis-full md:min-w-72 md:p-3">
                       {parseAutochessDesc(bond.desc)}
                     </td>
                   </tr>

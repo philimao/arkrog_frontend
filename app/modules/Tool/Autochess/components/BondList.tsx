@@ -1,6 +1,9 @@
-import { getPath, imageHost } from "~/utils/tools";
+import { bondIcon } from "../utils/icons";
 import { Tooltip } from "@heroui/react";
-import { getBondActiveMethodLabel, parseAutochessDesc } from "../utils/autochess";
+import {
+  getBondActiveMethodLabel,
+  parseAutochessDesc,
+} from "../utils/autochess";
 import type { AutochessBond } from "~/types/autochess";
 
 interface BondListItem extends Pick<
@@ -37,9 +40,7 @@ export default function BondList({ bonds }: { bonds: BondListItem[] }) {
               style={{ opacity: bond.active ? 1 : 0.7 }}
             >
               <img
-                src={
-                  imageHost + getPath(`卫戍协议：盟约_icon_${bond.bondId}.png`)
-                }
+                src={bondIcon(bond.name)}
                 alt="bond-logo"
                 loading="lazy"
                 className="w-10 h-10 object-cover"

@@ -59,6 +59,7 @@ export type GameDataState = GameDataBasic &
     basicError: Error | null;
     extLoaded: boolean;
     autochessLoaded: boolean;
+    autochessFetchedAt: number;
   };
 
 /**
@@ -176,6 +177,7 @@ export const useGameDataStore = create<GameDataState & GameDataAction>()(
       basicError: null,
       extLoaded: false,
       autochessLoaded: false,
+      autochessFetchedAt: 0,
       // stageEnemies: undefined,
       fetchGameDataBasic: async (options) => {
         const force = options?.force ?? false;
@@ -269,15 +271,29 @@ export const useGameDataStore = create<GameDataState & GameDataAction>()(
       },
       fetchAutochessData: async () => {
         try {
-          if (get().autochessLoaded) return get().autochess;
+          const { autochessLoaded, autochess, autochessFetchedAt } = get();
+          const until = autochess?.season?.validUntil;
+          if (
+            autochessLoaded &&
+            Date.now() - autochessFetchedAt < 300_000 &&
+            (!until || Date.now() < until * 1000)
+          ) {
+            return autochess;
+          }
           const { data } = await api.get<AutochessPayload>(
             "/gamedata/autochess",
           );
+          if (
+            !Array.isArray(data?.operators) || !data.operators.length ||
+            !Array.isArray(data.bonds) || !Array.isArray(data.enemyGroups) ||
+            !Array.isArray(data.bands) || !data.operatorsByBond || !data.operatorsByLevel
+          ) throw new Error("卫戍协议数据不完整");
           set(
             (state) => ({
               ...state,
               autochess: data,
               autochessLoaded: true,
+              autochessFetchedAt: Date.now(),
             }),
             undefined,
             "fetchAutochessData",

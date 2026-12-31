@@ -1,5 +1,5 @@
-import type { AutochessBond } from "~/types/autochess";
-import { getPath, imageHost } from "~/utils/tools";
+import type { AutochessBond, AutochessTransfer } from "~/types/autochess";
+import { bondIcon, transferIcon } from "../utils/icons";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
 
 /**
@@ -22,70 +22,68 @@ const ITEM_BOND_MAPPING: { itemName: string; bondName: string }[] = [
   { itemName: "口袋法阵", bondName: "奥术" },
 ];
 
-function findBondByName(bonds: AutochessBond[], bondName: string) {
-  return bonds.find((b) => b.name === bondName || b.name.includes(bondName));
-}
-
-interface ClassChangeQuickRefProps {
-  bonds: AutochessBond[];
-}
-
 export default function ClassChangeQuickRef({
   bonds,
-}: ClassChangeQuickRefProps) {
+  transfers,
+}: {
+  bonds: AutochessBond[];
+  transfers?: AutochessTransfer[];
+}) {
+  const rows =
+    transfers ??
+    ITEM_BOND_MAPPING.flatMap(({ itemName, bondName }) => {
+      const bond = bonds.find((b) => b.name === bondName);
+      return bond ? [{ bondId: bond.bondId, itemNames: [itemName] }] : [];
+    });
   return (
     <section className="mb-8">
       <StyledTitle>转职速查</StyledTitle>
       <p className="text-sm text-light-gray mb-4">
-        变形同构体：携带者获得额外盟约（由另一件携带装备而定）
+        变形同构体搭配下列装备时，携带者获得对应的额外盟约。
       </p>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-4 bg-black-gray-70 p-4">
-        {ITEM_BOND_MAPPING.map(({ itemName, bondName }) => {
-          const bond = findBondByName(bonds, bondName);
-          const bondIconSrc = bond
-            ? imageHost + getPath(`卫戍协议：盟约_icon_${bond.bondId}.png`)
-            : "/images/logo/logo.png";
-          const itemImgSrc =
-            imageHost + getPath(`卫戍协议_道具_${itemName}.png`);
-
+      <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-px bg-mid-gray border border-mid-gray">
+        {rows.map(({ bondId, itemNames }) => {
+          const bond = bonds.find((b) => b.bondId === bondId);
+          const [item, ...variants] = itemNames;
+          if (!bond || !item) return null;
           return (
             <div
-              key={itemName}
-              className="flex flex-col items-center justify-center gap-2 p-3"
+              key={bondId}
+              className="min-w-0 bg-black-gray py-3 px-1 text-center text-xs"
             >
-              <div className="flex items-center gap-2 w-full justify-center">
-                <div className="flex flex-col items-center gap-1">
+              <div className="grid grid-cols-[1fr_auto_1fr] gap-1 items-start">
+                <div>
                   <img
-                    src={itemImgSrc}
-                    alt={itemName}
+                    src={transferIcon(item)}
+                    alt=""
                     loading="lazy"
-                    className="w-12 h-12 object-cover rounded"
-                    onError={(evt) => {
-                      (evt.target as HTMLImageElement).onerror = null;
-                      (evt.target as HTMLImageElement).src =
-                        "/images/logo/logo.png";
-                    }}
+                    className="mx-auto mb-1 size-11 object-contain"
                   />
-                  <span className="text-xs text-center">{itemName}</span>
+                  {item}
                 </div>
-                <span className="text-light-gray text-lg">→</span>
-                <div className="flex flex-col items-center gap-1 shrink-0">
+                <span className="text-light-gray text-base leading-[2.75rem]">
+                  →
+                </span>
+                <div>
                   <img
-                    src={bondIconSrc}
-                    alt={bondName}
+                    src={bondIcon(bond.name)}
+                    alt=""
                     loading="lazy"
-                    className="w-12 h-12 min-w-12 min-h-12 object-contain rounded"
-                    onError={(evt) => {
-                      (evt.target as HTMLImageElement).onerror = null;
-                      (evt.target as HTMLImageElement).src =
-                        "/images/logo/logo.png";
-                    }}
+                    className="mx-auto mb-1 size-11 object-contain"
                   />
-                  <span className="text-xs text-center">
-                    {bond?.name ?? bondName}
-                  </span>
+                  {bond.name}
                 </div>
               </div>
+              {variants.length > 0 && (
+                <details className="pt-1 px-2 leading-5">
+                  <summary className="cursor-pointer text-ak-blue">
+                    另有 {variants.length} 种形态
+                  </summary>
+                  {variants.map((name) => (
+                    <div key={name}>{name}</div>
+                  ))}
+                </details>
+              )}
             </div>
           );
         })}

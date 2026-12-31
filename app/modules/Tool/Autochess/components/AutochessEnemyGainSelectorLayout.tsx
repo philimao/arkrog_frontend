@@ -5,32 +5,35 @@
  *
  * 顶部敌方标价过滤（group.enemyPrice）：样式对齐 OperatorPicker 盟约按钮网格（minmax(7rem,1fr)）。
  */
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { styled } from "styled-components";
 import EnemyAvatar from "~/components/Character/Enemy/EnemyAvatar";
 import ToolSelect from "~/modules/Tool/components/ToolSelect";
-import type { AutochessEnemyGainGroup } from "~/types/autochess";
+import type { AutochessEnemyGainGroup, AutochessMode } from "~/types/autochess";
 import {
   type AutochessCalcDifficulty,
   type AutochessCalcModeType,
   computeDisplayedEnemyAttributes,
+  computeSeasonEnemyAttributes,
+  getSeasonWaveMultipliers,
 } from "../utils/calculate";
 import AutochessEnemyGainReadonlyPanel from "./AutochessEnemyGainReadonlyPanel";
 
 /** 与 StageSelector 一致 */
 const StyledStageSelectorBody = styled.div`
-  display: flex;
-  height: 34rem;
-  align-items: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
   & > div:first-child {
-    flex-grow: 1;
-    max-height: 100%;
-    max-width: 35rem;
-    margin-right: 1.5rem;
-    position: relative;
+    height: 34rem;
+    min-width: 0;
   }
-  & > div:last-child {
-    width: 33rem;
+  @media (max-width: 900px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+    & > div:first-child {
+      height: auto;
+    }
   }
 `;
 
@@ -47,17 +50,20 @@ const StyledEnemiesLabel = styled.div`
 `;
 
 const StyledEnemies = styled.div`
-  height: calc(100% - 1.75rem);
+  max-height: calc(34rem - 1.75rem);
+  @media (max-width: 900px) {
+    max-height: 13.25rem;
+  }
   overflow: auto;
   display: grid;
   grid-template-columns: repeat(auto-fill, 4rem);
   gap: 0.5rem;
   align-content: start;
   align-items: start;
-  justify-content: center;
+  justify-content: start;
   padding: 0.5rem;
   background: rgba(78, 78, 78, 0.5);
-  box-shadow: 4px 4px 6px 0 rgba(0, 0, 0, 0.25);
+
   user-select: none;
   &::-webkit-scrollbar {
     width: 4px;
@@ -68,25 +74,14 @@ const StyledEnemies = styled.div`
   &::-webkit-scrollbar-track {
     background-color: rgba(0, 0, 0, 0.3);
   }
-  &::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 4rem;
-    background: linear-gradient(
-      180deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(36, 36, 36, 0.8) 100%
-    );
-    background-blend-mode: darken;
-  }
 `;
 
-const StyledEnemy = styled.div<{ $selected: boolean }>`
-  box-shadow: ${({ $selected }) =>
-    $selected ? "0px 0px 10px 2px #FFF" : "none"};
+const StyledEnemy = styled.button<{ $selected: boolean }>`
+  outline: ${({ $selected }) =>
+    $selected ? "2px solid var(--ak-blue)" : "none"};
+  &:focus-visible {
+    outline: 2px solid white;
+  }
   width: 4rem;
 `;
 
@@ -136,118 +131,148 @@ const CALC_WAVE_OPTIONS = Array.from({ length: 15 }, (_, i) => {
 });
 
 const ENEMY_GAIN_CALC_SUMMARY =
-  "属性计算：先按模式与难度对生命、攻击做预处理（单人标准/险境 ×0.7、绝境/终极 ×0.8；联机标准/险境 ×0.8、绝境/终极不降低）；再按所选波次查表得强化次数 n，生命 ×1.2^n、攻击 ×1.1^n。界面数值四舍五入至两位小数；悬停生命上限与攻击力可查看分步过程。";
+  "单人标准和险境的初始生命与攻击为 70%，绝境为 80%，终极为 100%。联机标准和险境为 80%，绝境和终极为 100%。强化按波次累计，可查看生命和攻击的计算过程。";
 
 type Props = {
   rows: AutochessEnemyGainGroup[];
+  modes?: AutochessMode[];
 };
 
-export default function AutochessEnemyGainSelectorLayout({ rows }: Props) {
+export default function AutochessEnemyGainSelectorLayout({
+  rows,
+  modes,
+}: Props) {
   const [enemyPriceFilter, setEnemyPriceFilter] = useState(0);
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null);
   const [calcModeType, setCalcModeType] =
     useState<AutochessCalcModeType>("MULTI");
   const [calcDifficulty, setCalcDifficulty] =
     useState<AutochessCalcDifficulty>("ABYSS");
-  const [calcWave, setCalcWave] = useState(3);
-
-  const filteredRows = useMemo(
-    () => rows.filter((r) => matchesEnemyPriceFilter(r, enemyPriceFilter)),
-    [rows, enemyPriceFilter],
+  const [modeIds, setModeIds] = useState({
+    MULTI: "mode_multi_abyss",
+    SINGLE: "mode_single_1",
+  });
+  const [wave, setWave] = useState(3);
+  const modeTypes = CALC_MODE_TYPE_OPTIONS.filter(
+    (type) => !modes || modes.some((m) => m.modeType === type.id),
   );
+  const currentType =
+    modeTypes.find((type) => type.id === calcModeType)?.id ?? modeTypes[0]?.id;
+  const available = modes?.filter((m) => m.modeType === currentType);
+  const mode =
+    available?.find((m) => m.modeId === modeIds[calcModeType]) ??
+    available?.[0];
+  const difficulties =
+    available?.map((m) => ({ id: m.modeId, label: m.name })) ??
+    CALC_DIFFICULTY_OPTIONS;
+  const waves =
+    mode?.waves.map((w) => ({ id: String(w), label: String(w) })) ??
+    CALC_WAVE_OPTIONS;
+  const calcWave =
+    mode && !mode.waves.includes(wave)
+      ? mode.waves[mode.waves.length - 1]
+      : wave;
 
-  useEffect(() => {
-    setSelectedGroupId((prev) => {
-      const ids = filteredRows.map((r) => r.id);
-      if (ids.length === 0) return null;
-      if (prev && ids.includes(prev)) return prev;
-      return ids[0];
-    });
-  }, [filteredRows]);
-
-  const selectedRow = useMemo(
-    () => filteredRows.find((r) => r.id === selectedGroupId) ?? null,
-    [filteredRows, selectedGroupId],
+  const prices = useMemo(
+    () => [...new Set(rows.map(getGroupEnemyPrice))].sort((a, b) => a - b),
+    [rows],
   );
+  const price = prices.includes(enemyPriceFilter)
+    ? enemyPriceFilter
+    : prices[0];
+  const filteredRows = rows.filter((r) => matchesEnemyPriceFilter(r, price));
+  const selectedRow =
+    filteredRows.find((r) => r.id === selectedGroupId) ?? filteredRows[0];
+  const enemyId = selectedRow?.enemyData?.enemyId;
+  const base = selectedRow?.enemyData?.attributes ?? {};
+  const multipliers = mode && getSeasonWaveMultipliers(mode, calcWave, enemyId);
+  const displayEnemyCalc = modes
+    ? multipliers
+      ? computeSeasonEnemyAttributes(base, multipliers)
+      : undefined
+    : computeDisplayedEnemyAttributes(
+        calcModeType,
+        calcDifficulty,
+        calcWave,
+        base,
+      );
+  const summary = !modes
+    ? ENEMY_GAIN_CALC_SUMMARY
+    : multipliers
+      ? "生命和攻击按该模式截至所选波次的累计倍率估算，未计入额外决策和局内效果。"
+      : "当前模式暂无可靠的波次倍率，仅展示关卡基础属性。";
 
-  const displayEnemyCalc = useMemo(() => {
-    if (!selectedRow) return undefined;
-    const base = (selectedRow.enemyData?.attributes ?? {}) as Record<
-      string,
-      number
-    >;
-    return computeDisplayedEnemyAttributes(
-      calcModeType,
-      calcDifficulty,
-      calcWave,
-      base,
-    );
-  }, [selectedRow, calcModeType, calcDifficulty, calcWave]);
-
-  if (rows.length === 0) {
-    return (
-      <div className="px-2 pb-2">
-        <p className="p-3 text-light-gray">暂无数据</p>
-        <p className="mt-2 border-t border-mid-gray/50 px-3 pb-1 pt-3 text-xs leading-relaxed text-light-mid-gray">
-          {ENEMY_GAIN_CALC_SUMMARY}
-        </p>
-      </div>
-    );
-  }
+  if (!rows.length) return <p className="p-3 text-light-gray">暂无数据</p>;
 
   return (
     <div className="px-2 pb-2">
-      <div
-        className="mb-3 grid min-w-0 gap-x-4 gap-y-1"
-        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))" }}
-      >
-        <ToolSelect
-          disallowEmptySelection
-          label="模式"
-          array={CALC_MODE_TYPE_OPTIONS}
-          getKey={(o) => o.id}
-          getValue={(o) => o.label}
-          selectedKeys={[calcModeType]}
-          onChange={(e) =>
-            setCalcModeType(e.target.value as AutochessCalcModeType)
-          }
-        />
-        <ToolSelect
-          disallowEmptySelection
-          label="难度"
-          array={CALC_DIFFICULTY_OPTIONS}
-          getKey={(o) => o.id}
-          getValue={(o) => o.label}
-          selectedKeys={[calcDifficulty]}
-          onChange={(e) =>
-            setCalcDifficulty(e.target.value as AutochessCalcDifficulty)
-          }
-        />
-        <ToolSelect
-          disallowEmptySelection
-          label="波次"
-          array={CALC_WAVE_OPTIONS}
-          getKey={(o) => o.id}
-          getValue={(o) => o.label}
-          selectedKeys={[String(calcWave)]}
-          onChange={(e) => setCalcWave(Number(e.target.value))}
-        />
-      </div>
-      {calcDifficulty === "ABYSS" ? (
-        <p className="-mt-2 mb-2 text-xs leading-snug text-ak-red">
-          终极模拟：从第3波起，全体敌人移速变为115%。
+      {currentType && (
+        <div className="mb-3 grid min-w-0 grid-cols-[1fr_1.6fr_0.9fr] gap-2 sm:grid-cols-3 sm:gap-4">
+          <ToolSelect
+            label="模式"
+            array={modeTypes}
+            getKey={(o) => o.id}
+            getValue={(o) => o.label}
+            selectedKeys={[currentType]}
+            onChange={(e) =>
+              setCalcModeType(e.target.value as AutochessCalcModeType)
+            }
+          />
+          <ToolSelect
+            label="难度"
+            array={difficulties}
+            getKey={(o) => o.id}
+            getValue={(o) => o.label}
+            selectedKeys={[mode?.modeId ?? calcDifficulty]}
+            onChange={(e) => {
+              if (modes) {
+                const selectedId = e.target.value;
+                setModeIds((prev) => ({ ...prev, [calcModeType]: selectedId }));
+              } else
+                setCalcDifficulty(e.target.value as AutochessCalcDifficulty);
+            }}
+          />
+          <ToolSelect
+            label="波次"
+            array={waves}
+            getKey={(o) => o.id}
+            getValue={(o) => o.label}
+            selectedKeys={[String(calcWave)]}
+            onChange={(e) => setWave(Number(e.target.value))}
+          />
+        </div>
+      )}
+      {!modes && calcDifficulty === "ABYSS" && (
+        <p className="mb-2 text-xs text-ak-red">
+          终极模拟从第 3 波起，敌人移速变为 115%。
         </p>
-      ) : null}
+      )}
+      {mode && enemyId && mode.inactiveEnemyIds?.includes(enemyId) && (
+        <p className="mb-2 text-xs text-ak-red">
+          该敌人在此模式的常规敌人池中缺席。
+        </p>
+      )}
+      {multipliers && (
+        <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-light-gray">
+          <span>累计倍率</span>
+          <span>生命 ×{Number(multipliers.hp.toFixed(4))}</span>
+          <span>攻击 ×{Number(multipliers.atk.toFixed(4))}</span>
+          {multipliers.speed !== 1 && <span>移速 ×{multipliers.speed}</span>}
+        </div>
+      )}
+      {modes && !multipliers && (
+        <p className="mb-3 text-xs text-light-gray">{summary}</p>
+      )}
       <div className="mb-2 text-xs font-bold text-light-gray">选择赏金</div>
-      {/* OperatorPicker.tsx 第 74 行盟约网格同款 */}
-      <div className="mb-3 grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-[1px] bg-black-gray">
-        {Array.from({ length: 7 }, (_, n) => (
+      <div className="mb-3 grid grid-flow-col auto-cols-fr gap-[1px] bg-black-gray">
+        {prices.map((n) => (
           <button
             key={n}
+            aria-pressed={price === n}
             type="button"
             className={
               "text-center font-bold leading-[2.5rem] text-sm " +
-              (enemyPriceFilter === n
+              (price === n
                 ? "bg-ak-blue text-black"
                 : "bg-black-gray text-white")
             }
@@ -270,7 +295,10 @@ export default function AutochessEnemyGainSelectorLayout({ rows }: Props) {
               {filteredRows.map((row) => (
                 <StyledEnemy
                   key={row.id}
-                  $selected={row.id === selectedGroupId}
+                  type="button"
+                  aria-label={displayNameForEntry(row)}
+                  aria-pressed={row.id === selectedRow?.id}
+                  $selected={row.id === selectedRow?.id}
                   onClick={() => setSelectedGroupId(row.id)}
                 >
                   <EnemyAvatar
@@ -293,9 +321,11 @@ export default function AutochessEnemyGainSelectorLayout({ rows }: Props) {
           )}
         </StyledStageSelectorBody>
       )}
-      <p className="mt-3 pt-3 text-xs leading-relaxed text-light-mid-gray">
-        {ENEMY_GAIN_CALC_SUMMARY}
-      </p>
+      {(!modes || multipliers) && (
+        <p className="mt-3 pt-3 text-xs leading-relaxed text-light-mid-gray">
+          {summary}
+        </p>
+      )}
     </div>
   );
 }

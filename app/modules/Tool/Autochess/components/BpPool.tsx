@@ -10,10 +10,16 @@ import {
   Tooltip,
 } from "@heroui/react";
 import OperatorAvatar from "~/components/Character/Operator/OperatorAvatar";
-import type { AutochessBond, AutochessOperator } from "~/types/autochess";
-import { getPath, imageHost } from "~/utils/tools";
+import type {
+  AutochessBond,
+  AutochessMode,
+  AutochessOperator,
+} from "~/types/autochess";
+import { bondIcon } from "../utils/icons";
 import {
   getAvailableOperatorCountByBond,
+  getExcludedOperators,
+  isBondActive,
   getBondActiveMethodLabel,
   parseAutochessDesc,
   splitBondsByCore,
@@ -25,6 +31,8 @@ const MANUAL_BAN_EXTRA_MAX = 4;
 
 export interface ManualBondBanConfig {
   allOperators: AutochessOperator[];
+  versioned?: boolean;
+  modes?: AutochessMode[];
   operatorsByBond: Record<string, AutochessOperator[]>;
   banOperatorIds: string[];
   onApplyMatching: (chessIds: string[]) => void;
@@ -69,6 +77,22 @@ export default function BpPool({
 
   const { core, extra } = useMemo(() => splitBondsByCore(bonds), [bonds]);
 
+  const versioned = Boolean(manualBondBan?.versioned);
+  const manualPresets = useMemo(() => {
+    const presets = new Map<string, { ids: string[]; names: string[] }>();
+    for (const mode of manualBondBan?.modes ?? []) {
+      const ids = mode.inactiveBondIds?.filter((id) =>
+        [...core, ...extra].some((bond) => bond.bondId === id),
+      );
+      if (!ids?.length) continue;
+      const key = ids.sort().join(",");
+      const entry = presets.get(key) ?? { ids, names: [] };
+      entry.names.push(mode.name);
+      presets.set(key, entry);
+    }
+    return [...presets.values()];
+  }, [manualBondBan?.modes, core, extra]);
+
   const openManualBanModal = useCallback(() => {
     setSelectedCoreIds([]);
     setSelectedExtraIds([]);
@@ -81,44 +105,49 @@ export default function BpPool({
     setSelectedExtraIds([]);
   }, []);
 
-  const toggleCoreBond = useCallback((bondId: string) => {
-    setSelectedCoreIds((prev) => {
-      if (prev.includes(bondId)) return prev.filter((id) => id !== bondId);
-      if (prev.length >= MANUAL_BAN_CORE_MAX) return prev;
-      return [...prev, bondId];
-    });
-  }, []);
+  const toggleCoreBond = useCallback(
+    (bondId: string) => {
+      setSelectedCoreIds((prev) => {
+        if (prev.includes(bondId)) return prev.filter((id) => id !== bondId);
+        if (!versioned && prev.length >= MANUAL_BAN_CORE_MAX) return prev;
+        return [...prev, bondId];
+      });
+    },
+    [versioned],
+  );
 
-  const toggleExtraBond = useCallback((bondId: string) => {
-    setSelectedExtraIds((prev) => {
-      if (prev.includes(bondId)) return prev.filter((id) => id !== bondId);
-      if (prev.length >= MANUAL_BAN_EXTRA_MAX) return prev;
-      return [...prev, bondId];
-    });
-  }, []);
-
-  const canConfirmManualBan =
-    selectedCoreIds.length === MANUAL_BAN_CORE_MAX &&
-    selectedExtraIds.length === MANUAL_BAN_EXTRA_MAX;
-
-  const applyManualBan = useCallback(() => {
-    if (!manualBondBan || !canConfirmManualBan) return;
-    const required = [...selectedCoreIds, ...selectedExtraIds];
-    const chessIds = manualBondBan.allOperators
-      .filter((op) => op.bondIds.every((bid) => required.includes(bid)))
-      .map((op) => op.chessId);
-    manualBondBan.onApplyMatching(chessIds);
-    closeManualBanModal();
-  }, [
-    manualBondBan,
-    canConfirmManualBan,
-    selectedCoreIds,
-    selectedExtraIds,
-    closeManualBanModal,
-  ]);
+  const toggleExtraBond = useCallback(
+    (bondId: string) => {
+      setSelectedExtraIds((prev) => {
+        if (prev.includes(bondId)) return prev.filter((id) => id !== bondId);
+        if (!versioned && prev.length >= MANUAL_BAN_EXTRA_MAX) return prev;
+        return [...prev, bondId];
+      });
+    },
+    [versioned],
+  );
 
   const operatorsByBond = manualBondBan?.operatorsByBond;
   const banOperatorIds = manualBondBan?.banOperatorIds ?? [];
+  const matches =
+    manualBanOpen && manualBondBan
+      ? getExcludedOperators(
+          manualBondBan.allOperators,
+          bonds,
+          [...selectedCoreIds, ...selectedExtraIds],
+          versioned,
+        ).filter((op) => !banOperatorIds.includes(op.chessId))
+      : [];
+  const canConfirmManualBan = versioned
+    ? matches.length > 0
+    : selectedCoreIds.length === MANUAL_BAN_CORE_MAX &&
+      selectedExtraIds.length === MANUAL_BAN_EXTRA_MAX;
+
+  const applyManualBan = () => {
+    if (!manualBondBan || !canConfirmManualBan) return;
+    manualBondBan.onApplyMatching(matches.map((op) => op.chessId));
+    closeManualBanModal();
+  };
 
   interface BondGroup {
     bondId: string;
@@ -145,7 +174,7 @@ export default function BpPool({
           operators: groupOps,
           count: isPickPool ? count : undefined,
           activeCount: isPickPool ? bond.activeCount : undefined,
-          active: isPickPool ? count >= bond.activeCount : undefined,
+          active: isPickPool ? isBondActive(bond, count) : undefined,
         });
       }
     }
@@ -166,7 +195,7 @@ export default function BpPool({
 
   return (
     <section className="mb-8">
-      <div className="text-lg font-bold mb-3 flex items-center justify-between gap-2">
+      <div className="text-lg font-bold mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <h3>{title}</h3>
           {typeof limit === "number" && (
@@ -183,7 +212,7 @@ export default function BpPool({
         {title === "Ban 池" && manualBondBan && (
           <button
             type="button"
-            className="text-sm bg-mid-gray border border-mid-gray rounded-lg py-1 px-2 ms-4 me-auto"
+            className="text-sm bg-mid-gray border border-mid-gray py-2 px-2 me-auto"
             onClick={openManualBanModal}
           >
             手动选择盟约
@@ -206,6 +235,7 @@ export default function BpPool({
               <div className="flex items-center gap-2">
                 <label className="text-sm font-normal">批量修改</label>
                 <Switch
+                  aria-label={title + "批量修改"}
                   isSelected={batchModifyActive}
                   onValueChange={onBatchModifyChange}
                   size="sm"
@@ -237,10 +267,7 @@ export default function BpPool({
             >
               {group.bondId !== "__other__" ? (
                 <img
-                  src={
-                    imageHost +
-                    getPath(`卫戍协议：盟约_icon_${group.bondId}.png`)
-                  }
+                  src={bondIcon(group.name)}
                   alt={group.name}
                   loading="lazy"
                   className="w-10 h-10 object-cover"
@@ -335,16 +362,45 @@ export default function BpPool({
             if (!open) closeManualBanModal();
           }}
           size="2xl"
+          scrollBehavior="inside"
         >
           <ModalContent>
             <ModalHeader className="flex flex-col gap-1">
               <span>手动选择盟约</span>
               <span className="text-xs font-normal text-default-500">
-                请选择 {MANUAL_BAN_CORE_MAX} 个核心盟约与 {MANUAL_BAN_EXTRA_MAX}{" "}
-                个附加盟约，确定后将同时包含上述盟约的干员加入 Ban 池
+                {versioned ? (
+                  <>
+                    选择本局缺席的盟约。任一核心缺席，或拥有的附加盟约全部缺席，干员将加入
+                    Ban 池并从 Pick 池移除。
+                  </>
+                ) : (
+                  <>
+                    请选择 {MANUAL_BAN_CORE_MAX} 个核心盟约与{" "}
+                    {MANUAL_BAN_EXTRA_MAX}{" "}
+                    个附加盟约，将所属盟约全部缺席的干员加入 Ban 池。
+                  </>
+                )}
               </span>
             </ModalHeader>
             <ModalBody>
+              {versioned &&
+                manualPresets.map(({ ids, names }) => (
+                  <button
+                    key={ids.join(",")}
+                    type="button"
+                    className="text-left text-sm text-ak-blue border-l-2 border-ak-blue pl-2 py-1"
+                    onClick={() => {
+                      setSelectedCoreIds(
+                        ids.filter((id) => core.some((b) => b.bondId === id)),
+                      );
+                      setSelectedExtraIds(
+                        ids.filter((id) => extra.some((b) => b.bondId === id)),
+                      );
+                    }}
+                  >
+                    预选固定缺席盟约 · {names.join("、")}
+                  </button>
+                ))}
               <div className="mb-4 flex flex-col gap-2">
                 <div className="text-sm text-light-gray">核心盟约</div>
                 <div className="grid grid-cols-[repeat(auto-fit,minmax(7rem,1fr))] gap-[1px] bg-black-gray">
@@ -358,6 +414,7 @@ export default function BpPool({
                     return (
                       <button
                         key={bond.bondId}
+                        aria-pressed={active}
                         type="button"
                         className={
                           "text-center font-bold leading-[2.5rem] text-sm " +
@@ -382,6 +439,7 @@ export default function BpPool({
                     return (
                       <button
                         key={bond.bondId}
+                        aria-pressed={active}
                         type="button"
                         className={
                           "text-center font-bold leading-[2.5rem] text-sm " +
@@ -397,6 +455,14 @@ export default function BpPool({
               </div>
             </ModalBody>
             <ModalFooter>
+              {versioned && (
+                <span
+                  className="mr-auto self-center text-sm"
+                  aria-live="polite"
+                >
+                  新增 {matches.length} 人
+                </span>
+              )}
               <Button variant="flat" onPress={closeManualBanModal}>
                 取消
               </Button>

@@ -33,7 +33,9 @@ export default function OperatorPicker({
 }: OperatorPickerProps) {
   const [mode, setMode] = useState<Mode>("按盟约");
   const [level, setLevel] = useState("1");
-  const [bondId, setBondId] = useState(bonds[0]?.bondId || "");
+  const [bondId, setBondId] = useState(
+    () => bonds.find((bond) => !bond.hideOperatorList)?.bondId || "",
+  );
   const [showOperatorDetails, setShowOperatorDetails] = useState(false);
   const { core, extra } = useMemo(() => splitBondsByCore(bonds), [bonds]);
 
@@ -72,6 +74,7 @@ export default function OperatorPicker({
             return (
               <button
                 key={key}
+                aria-pressed={active}
                 className={
                   "text-center font-bold leading-[3rem] " +
                   `${active ? "bg-ak-blue text-black" : "bg-black-gray text-white"}`
@@ -97,6 +100,7 @@ export default function OperatorPicker({
               return (
                 <button
                   key={bond.bondId}
+                  aria-pressed={active}
                   className={
                     "text-center font-bold leading-[2.5rem] text-sm " +
                     `${active ? "bg-ak-blue text-black" : "bg-black-gray text-white"}`
@@ -120,6 +124,7 @@ export default function OperatorPicker({
               return (
                 <button
                   key={bond.bondId}
+                  aria-pressed={active}
                   className={
                     "text-center font-bold leading-[2.5rem] text-sm " +
                     `${active ? "bg-ak-blue text-black" : "bg-black-gray text-white"}`
@@ -137,6 +142,7 @@ export default function OperatorPicker({
       <div className="flex justify-end items-center gap-2 mb-3">
         <span className="text-sm text-light-gray">详细信息</span>
         <Switch
+          aria-label="干员详细信息"
           isSelected={showOperatorDetails}
           onValueChange={setShowOperatorDetails}
           size="sm"
@@ -151,6 +157,7 @@ export default function OperatorPicker({
           return (
             <button
               key={operator.chessId}
+              aria-pressed={selected}
               draggable={!selected}
               onDragStart={(evt) => {
                 evt.dataTransfer.setData("text/plain", operator.chessId);

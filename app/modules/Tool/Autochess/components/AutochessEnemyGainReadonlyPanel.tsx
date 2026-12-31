@@ -46,9 +46,7 @@ function AttrCalcProcessTooltip({
   const stackPow =
     n != null && n > 0 ? Number((perStack ** n).toFixed(6)) : null;
   const waveMult =
-    kind === "maxHp"
-      ? breakdown.waveHpMultiplier
-      : breakdown.waveAtkMultiplier;
+    kind === "maxHp" ? breakdown.waveHpMultiplier : breakdown.waveAtkMultiplier;
   const useWaveMult =
     waveMult != null && Number.isFinite(waveMult) && waveMult > 0;
 
@@ -130,7 +128,11 @@ const StyledLayoutColumn = styled.div`
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  min-width: 0;
   padding-top: 1.25rem;
+  @media (max-width: 900px) {
+    padding-top: 0;
+  }
 `;
 
 const StyledPanelHeader = styled.div`
@@ -150,7 +152,7 @@ const StyledTopRow = styled.div`
 `;
 
 const StyledAvatarCell = styled.div`
-  width: 10rem;
+  width: min(30%, 10rem);
   flex-shrink: 0;
 `;
 
@@ -166,7 +168,7 @@ const StyledName = styled.div`
   font-size: 1.5rem;
   color: white;
   font-weight: bold;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 `;
 
 const StyledEnemyTag = styled.div`
@@ -189,7 +191,8 @@ const StyledEnmeyLevelBadge = styled(StyledEnemyTag)<{ $levelType: string }>`
 
 const StyledEnemyAvatar = styled(EnemyAvatar)`
   width: 10rem;
-  height: 10rem;
+  aspect-ratio: 1;
+  height: auto;
   max-width: 100%;
   display: block;
   object-fit: contain;
@@ -220,8 +223,12 @@ const StyledEffectTitle = styled.div`
 const StyledAttrGrid = styled.div`
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  @media (max-width: 640px) {
+    gap: 0.75rem 0.5rem;
+    padding: 0.5rem;
+  }
   background: rgba(24, 24, 24, 0.7);
   padding: 1rem;
   margin-bottom: 0;
@@ -244,7 +251,11 @@ const StyledAttrValueBox = styled.div.attrs({ className: "yyj-gsf" })`
   align-items: center;
   padding: 0 0.75rem;
   background: var(--black-gray);
-  font-size: 1.25rem;
+  font-size: clamp(1rem, 4vw, 1.25rem);
+  font-variant-numeric: tabular-nums;
+  @media (max-width: 640px) {
+    padding: 0 0.375rem;
+  }
 `;
 
 const StyledEmptyHint = styled.div`
@@ -291,7 +302,7 @@ export default function AutochessEnemyGainReadonlyPanel({
     <StyledLayoutColumn>
       <StyledPanelHeader>
         <StyledName>{titleName}</StyledName>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {ed?.levelType ? (
             <StyledEnmeyLevelBadge $levelType={ed.levelType}>
               {levelTypeMap[ed.levelType] ?? ed.levelType}

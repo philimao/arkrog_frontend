@@ -16,6 +16,7 @@ import BpPool from "./components/BpPool";
 import BondTable from "./components/BondTable";
 import ClassChangeQuickRef from "./components/ClassChangeQuickRef";
 import KeyChess from "./components/KeyChess";
+import SeasonKeyChess from "./components/SeasonKeyChess";
 import EnemyPicker from "./components/EnemyPicker";
 import BandTable from "./components/BandTable";
 import DecisionPhaseSection from "./components/DecisionPhaseSection";
@@ -27,7 +28,9 @@ type BatchModifyTarget = "pick" | "ban" | null;
 
 export default function AutochessPage() {
   const { autochess, fetchAutochessData } = useGameDataStore();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [recognitionEntries, setRecognitionEntries] = useState<
     RecognitionEntry[]
   >([]);
@@ -94,9 +97,20 @@ export default function AutochessPage() {
   }, [recognitionEntries, recognition]);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    fetchAutochessData().finally(() => setLoading(false));
-  }, [fetchAutochessData]);
+    setFailed(false);
+    fetchAutochessData()
+      .catch(() => {
+        if (active) setFailed(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [attempt, fetchAutochessData]);
 
   const matchedEnemyTypes = useMemo(() => {
     const enemyEntry = [...recognitionEntries]
@@ -138,7 +152,7 @@ export default function AutochessPage() {
     }
   };
 
-  const handleNewGame = useCallback(() => {
+  const handleNewGame = () => {
     deck.resetDeck();
     setBatchModifyTarget(null);
     setRecognitionEntries((prev) => {
@@ -146,21 +160,48 @@ export default function AutochessPage() {
       return [];
     });
     setEnemyPickerResetKey((k) => k + 1);
-    toast.success("干员/敌人BP信息已重置", { autoClose: 1000 });
-  }, [deck.resetDeck, recognition]);
+    toast.success("已重置干员和敌人选择", { autoClose: 1000 });
+  };
 
-  if (loading || !autochess) return <Loading />;
+  if (loading) return <Loading />;
+  if (failed || !autochess) {
+    return (
+      <section role="alert" className="bg-black-gray px-4 py-10 text-center">
+        <p>暂时无法加载卫戍协议数据</p>
+        <button
+          type="button"
+          className="mt-4 bg-ak-blue px-6 py-2 font-bold text-black"
+          onClick={() => setAttempt((value) => value + 1)}
+        >
+          重新加载
+        </button>
+      </section>
+    );
+  }
+  const versioned = autochess.season?.versioned === true;
 
   return (
     <>
       <div
         className={`relative min-h-screen ${recognition.isProcessing ? "pointer-events-none opacity-70" : ""}`}
       >
-        <div className="relative z-10 mb-4 flex flex-col items-end gap-2 md:absolute md:top-0 md:left-1/2 md:mb-0 md:block md:w-screen md:-translate-x-1/2 md:pr-0">
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-bold">
+              卫戍协议{" "}
+              <span className="text-ak-blue">
+                · {autochess.season?.name ?? "盟约"}
+              </span>
+            </h2>
+            <p className="mt-0.5 text-xs text-light-gray">
+              {autochess.operators.length} 名预设干员 · {autochess.bonds.length}{" "}
+              项盟约
+            </p>
+          </div>
           <button
             type="button"
             onClick={handleNewGame}
-            className="absolute right-0 -top-4 h-10 w-32 bg-black-gray text-white max-md:relative max-md:top-auto max-md:right-auto"
+            className="h-10 shrink-0 border border-mid-gray bg-black-gray px-6 text-white hover:border-ak-blue"
           >
             新游戏
           </button>
@@ -171,59 +212,82 @@ export default function AutochessPage() {
             groups={autochess.enemyGroups}
             matchedActiveTypes={matchedEnemyTypes}
           />
-          <div className="flex justify-between items-center">
-            <div className="flex flex-col gap-2">
-              <p className="text-sm text-default-500">
-                在页面空白处粘贴截图可触发识别，截图要求16:9，画面中{" "}
-                <strong className="text-ak-red">不要包含模拟器UI</strong>{" "}
-                ，可参考右侧示例图片
-                <br />
-                推荐使用{" "}
-                <a
-                  className="text-ak-blue underline"
-                  href="https://pixpin.cn/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  PixPin
-                </a>{" "}
-                快速截图，智能识别UI一键粘贴到页面，注意宽度要求至少720px
-                <br />
-                请根据使用的是 <strong>模拟器</strong> 还是{" "}
-                <strong>PC版</strong> ，选择对应的设备类型，使用{" "}
-                <strong>手机版</strong> 时两种选项都可以尝试
-                <br />
-                使用中遇到无法识别的问题或有好的建议，请加入影语集反馈群{" "}
-                <span
-                  className="text-ak-blue underline cursor-pointer"
-                  onClick={() => {
-                    navigator.clipboard.writeText("909687635");
-                    toast.success("已复制到剪贴板");
-                  }}
-                >
-                  909687635
-                </span>{" "}
-                联系管理员
+          <div className="flex flex-col gap-2 bg-black-gray-70 p-3 md:flex-row md:justify-between md:items-center md:gap-5">
+            <div className="min-w-0 text-sm leading-relaxed text-light-gray">
+              <p>
+                粘贴或上传 16∶9 截图，宽度至少 720 px，
+                <strong className="text-ak-red">不含模拟器边框</strong>。
               </p>
+              <details className="mt-1">
+                <summary className="w-fit cursor-pointer py-1 text-ak-blue">
+                  截图说明与反馈
+                </summary>
+                <p>
+                  电脑端可用{" "}
+                  <a
+                    className="text-ak-blue underline"
+                    href="https://pixpin.cn/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    PixPin
+                  </a>{" "}
+                  截取游戏画面，在页面空白处粘贴。请按截图来源选择设备类型，手机截图可尝试两种类型。
+                </p>
+                <p>
+                  识别有误时，可在影语集反馈群{" "}
+                  <button
+                    type="button"
+                    className="text-ak-blue underline"
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText("909687635");
+                        toast.success("已复制群号");
+                      } catch {
+                        toast.info("请手动复制群号 909687635");
+                      }
+                    }}
+                  >
+                    909687635
+                  </button>{" "}
+                  联系管理员。
+                </p>
+              </details>
             </div>
-            <div className="flex flex-col items-center gap-4">
-              <div className="flex items-center gap-2">
-                <span className="text-sm text-default-600">模拟器</span>
-                <Switch isSelected={isPC} onValueChange={setIsPC} size="sm" />
-                <span className="text-sm text-default-600">PC版 / 手机版</span>
+            <div className="flex shrink-0 flex-col items-center gap-3">
+              <div className="flex items-center gap-2 text-sm">
+                <span className={isPC ? "text-light-gray" : "text-white"}>
+                  模拟器
+                </span>
+                <Switch
+                  aria-label="PC版或手机版截图"
+                  isSelected={isPC}
+                  onValueChange={setIsPC}
+                  size="sm"
+                />
+                <span className={isPC ? "text-white" : "text-light-gray"}>
+                  PC版 / 手机版
+                </span>
               </div>
-              <div className="flex gap-0.5">
+              <div className="grid w-full grid-cols-3 gap-1">
                 <Button
-                  className="rounded-none px-5 py-2.5 text-base bg-black-gray text-white hover:opacity-90 border border-mid-gray"
+                  className="min-w-0 rounded-none bg-black-gray text-white border border-mid-gray"
                   onPress={() => setSamplePreview("enemy")}
                 >
                   敌人示例
                 </Button>
                 <Button
-                  className="rounded-none px-5 py-2.5 text-base bg-black-gray text-white hover:opacity-90 border border-mid-gray"
+                  className="min-w-0 rounded-none bg-black-gray text-white border border-mid-gray"
                   onPress={() => setSamplePreview("operator")}
                 >
                   干员示例
+                </Button>
+                <Button
+                  className="min-w-0 rounded-none bg-ak-blue font-bold text-black"
+                  onPress={() => batchInputRef.current?.click()}
+                  isDisabled={recognition.isProcessing}
+                >
+                  批量识别
                 </Button>
               </div>
               <input
@@ -240,13 +304,6 @@ export default function AutochessPage() {
                   e.target.value = "";
                 }}
               />
-              <Button
-                className="w-full block sm:hidden rounded-none px-5 py-2.5 text-base bg-black-gray text-white hover:opacity-90 border border-mid-gray"
-                onPress={() => batchInputRef.current?.click()}
-                isDisabled={recognition.isProcessing}
-              >
-                批量识别
-              </Button>
             </div>
           </div>
         </section>
@@ -262,7 +319,7 @@ export default function AutochessPage() {
             onOperatorClick={handleOperatorClick}
           />
           <p className="text-sm text-light-gray mb-3">
-            拖动将干员加入bp池，点击批量添加后可点击加入对应池子
+            拖动干员至对应池，或开启下方的批量修改后点选干员。
           </p>
           <BpPool
             title="Pick 池"
@@ -288,6 +345,8 @@ export default function AutochessPage() {
             }
             manualBondBan={{
               allOperators: autochess.operators,
+              versioned,
+              modes: autochess.modes,
               operatorsByBond: autochess.operatorsByBond,
               banOperatorIds: deck.banOperatorIds,
               onApplyMatching: (chessIds) => {
@@ -298,13 +357,27 @@ export default function AutochessPage() {
         </section>
 
         <BondTable bonds={deck.bondsWithState} />
-        <KeyChess
-          operators={autochess.operators}
-          banOperatorIds={deck.banOperatorIds}
+        {versioned ? (
+          <SeasonKeyChess
+            bonds={autochess.bonds}
+            operatorsByBond={autochess.operatorsByBond}
+            picked={deck.pickOperators}
+            banned={deck.banOperatorIds}
+            onPick={handlePick}
+          />
+        ) : (
+          <KeyChess
+            operators={autochess.operators}
+            banOperatorIds={deck.banOperatorIds}
+            bonds={autochess.bonds}
+          />
+        )}
+        <ClassChangeQuickRef
           bonds={autochess.bonds}
+          transfers={autochess.transfers}
         />
-        <ClassChangeQuickRef bonds={autochess.bonds} />
         <DecisionPhaseSection
+          modes={versioned ? autochess.modes : undefined}
           effectInfoDataDict={autochess.effectInfoDataDict ?? {}}
           enemyGains={autochess.enemyGains ?? []}
         />
@@ -392,6 +465,9 @@ export default function AutochessPage() {
         onClose={() => setSamplePreview(null)}
       >
         <ModalContent>
+          <ModalHeader className="sr-only">
+            {samplePreview === "enemy" ? "敌人示例" : "干员示例"}
+          </ModalHeader>
           <ModalBody className="p-0">
             {sampleImageUrl && (
               <img

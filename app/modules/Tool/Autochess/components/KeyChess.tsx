@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { AutochessBond, AutochessOperator } from "~/types/autochess";
 import OperatorAvatar from "~/components/Character/Operator/OperatorAvatar";
 import { StyledTitle } from "~/modules/Tool/components/Shared";
-import { getPath, imageHost } from "~/utils/tools";
+import { bondIcon } from "../utils/icons";
 import { parseAutochessDesc } from "../utils/autochess";
 
 /** 与 character_table 一致；用户文案中的「莱因哈特」游戏内为「莱恩哈特」 */
@@ -209,9 +209,7 @@ function OperatorBondRow({
             ) : null}
             {bond ? (
               <img
-                src={
-                  imageHost + getPath(`卫戍协议：盟约_icon_${bond.bondId}.png`)
-                }
+                src={bondIcon(bond.name)}
                 alt={label}
                 className="w-5 h-5 object-contain rounded shrink-0"
                 loading="lazy"

@@ -55,7 +55,8 @@ export function parseAutochessDesc(text: string): ReactNode[] {
     }
     const openIndex = remaining.indexOf(openMatch[0]);
     const beforeTag = remaining.slice(0, openIndex);
-    if (beforeTag) pushWithLineBreaks(beforeTag, result, `pre-${openIndex}`);
+    if (beforeTag)
+      pushWithLineBreaks(beforeTag, result, `pre-${result.length}`);
 
     const tagName = openMatch[1];
     const afterOpen = remaining.slice(openIndex + openMatch[0].length);
@@ -99,8 +100,10 @@ export function countBondStacks(operators: AutochessOperator[]) {
 }
 
 export function getBondActiveMethodLabel(
-  bond: Pick<AutochessBond, "isActiveInDeck">,
+  bond: Pick<AutochessBond, "isActiveInDeck" | "activeCondition">,
 ) {
+  if (bond.activeCondition === "BOARD_AND_DECK") return "在场或整备区";
+  if (bond.activeCondition === "BOARD_ALL_CHESS") return "在场精锐";
   return bond.isActiveInDeck ? "编队生效" : "在场生效";
 }
 
@@ -109,9 +112,11 @@ export function isCoreBond(bondId: string) {
 }
 
 export function splitBondsByCore(bonds: AutochessBond[]) {
+  const selectable = bonds.filter((bond) => !bond.hideOperatorList);
+  const core = (bond: AutochessBond) => bond.isCore ?? isCoreBond(bond.bondId);
   return {
-    core: bonds.filter((bond) => isCoreBond(bond.bondId)),
-    extra: bonds.filter((bond) => !isCoreBond(bond.bondId)),
+    core: selectable.filter(core),
+    extra: selectable.filter((bond) => !core(bond)),
   };
 }
 
@@ -124,4 +129,60 @@ export function getAvailableOperatorCountByBond(
   if (!all.length) return 0;
   const bannedSet = new Set(banOperatorIds);
   return all.filter((operator) => !bannedSet.has(operator.chessId)).length;
+}
+
+export function isBondActive(bond: AutochessBond, count: number) {
+  return (
+    count >= bond.activeCount &&
+    (bond.maxActiveCount == null || count <= bond.maxActiveCount)
+  );
+}
+
+/** 旧赛季所有盟约均缺席才禁用。规程中任一核心缺席或所有附加缺席即禁用。 */
+export function getExcludedOperators(
+  operators: AutochessOperator[],
+  bonds: AutochessBond[],
+  absent: string[],
+  versioned: boolean,
+) {
+  const excluded = new Set(absent);
+  const { core, extra } = splitBondsByCore(bonds);
+  const coreIds = new Set(core.map((b) => b.bondId));
+  const extraIds = new Set(extra.map((b) => b.bondId));
+  return operators.filter(({ bondIds }) => {
+    if (!versioned)
+      return bondIds.length > 0 && bondIds.every((id) => excluded.has(id));
+    if (bondIds.some((id) => coreIds.has(id) && excluded.has(id))) return true;
+    const extras = bondIds.filter((id) => extraIds.has(id));
+    return extras.length > 0 && extras.every((id) => excluded.has(id));
+  });
+}
+
+/** 只根据本局可用干员和各盟约首档人数推导，不计转职、精锐或其他局内效果。 */
+export function getBondCandidates(
+  bonds: AutochessBond[],
+  operatorsByBond: Record<string, AutochessOperator[]>,
+  picked: AutochessOperator[],
+  banned: string[],
+) {
+  const counts = countBondStacks(picked);
+  const unavailable = new Set([...picked.map((op) => op.chessId), ...banned]);
+  return bonds.flatMap((bond) => {
+    const count = counts[bond.bondId] ?? 0;
+    if (!count || bond.hideOperatorList) return [];
+    const candidates = (operatorsByBond[bond.bondId] ?? []).filter(
+      (op) => !unavailable.has(op.chessId),
+    );
+    if (bond.maxActiveCount != null && count > bond.maxActiveCount) {
+      return [
+        { bond, count, candidates: [], reason: "超出人数上限，需减少在场干员" },
+      ];
+    }
+    const missing = bond.activeCount - count;
+    if (missing <= 0) return [];
+    if (candidates.length < missing) {
+      return [{ bond, count, candidates: [], reason: "可用干员不足" }];
+    }
+    return missing === 1 ? [{ bond, count, candidates, reason: "" }] : [];
+  });
 }

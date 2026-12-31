@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import type { AutochessBond, AutochessOperator } from "~/types/autochess";
-import { countBondStacks } from "../utils/autochess";
+import { countBondStacks, isBondActive } from "../utils/autochess";
 
 const PICK_LIMIT = 9;
 
@@ -49,7 +49,7 @@ export function useAutochessDeck(
         ...bond,
         count,
         enabled: count > 0,
-        active: count >= bond.activeCount,
+        active: isBondActive(bond, count),
       };
     });
   }, [bondCountMap, bonds]);

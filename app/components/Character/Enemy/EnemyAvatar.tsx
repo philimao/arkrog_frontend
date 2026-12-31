@@ -35,17 +35,6 @@ Object.assign(
   ),
 );
 
-Object.assign(
-  preset,
-  ["弑君者"].reduce(
-    (acc, name) => {
-      acc[name] = encodeURI(imageHost + getPath(`头像_敌人_${name}(敌方).png`));
-      return acc;
-    },
-    {} as Record<string, string>,
-  ),
-);
-
 const enemyNameTransform = {
   深池方阵步兵: "深池方阵战士",
   鼠王: "“鼠王”",

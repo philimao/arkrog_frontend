@@ -5,7 +5,9 @@ export type AutochessEnemyTypeKey =
   | "DOT"
   | "INVISIBLE"
   | "REFLECTION"
-  | "SPECIAL";
+  | "SPECIAL"
+  | "CRITIC"
+  | "REBORN";
 
 export interface AutochessOperatorStatus {
   evolvePhase: string;
@@ -37,6 +39,10 @@ export interface AutochessOperator {
 
 export interface AutochessBond {
   bondId: string;
+  isCore?: boolean;
+  hideOperatorList?: boolean;
+  /** 超出上限时盟约失效，例如独行。 */
+  maxActiveCount?: number;
   name: string;
   desc: string;
   activeCount: number;
@@ -98,13 +104,51 @@ export interface AutochessEffectInfo {
   effectDesc: string;
 }
 
+export interface AutochessSeason {
+  activityId: string;
+  versionId: string;
+  name: string;
+  /** 旧赛季直接存活动明细，新赛季按版本分表。 */
+  versioned: boolean;
+  revision: string;
+  /** 下一次开期或当前期结束的时间（秒）。 */
+  validUntil?: number;
+}
+
+export interface AutochessWaveEffect {
+  waves: number[];
+  hp?: number;
+  atk?: number;
+  speed?: number;
+  excluded?: string[];
+}
+
+export interface AutochessMode {
+  waveEffects?: AutochessWaveEffect[];
+  modeId: string;
+  name: string;
+  modeType: "SINGLE" | "MULTI";
+  modeDifficulty: string;
+  waves: number[];
+  inactiveBondIds?: string[];
+  inactiveEnemyIds?: string[];
+}
+
+export interface AutochessTransfer {
+  bondId: string;
+  itemNames: string[];
+}
+
 export interface AutochessPayload {
+  season?: AutochessSeason;
+  modes?: AutochessMode[];
+  transfers?: AutochessTransfer[];
   operators: AutochessOperator[];
   operatorsByLevel: Record<string, AutochessOperator[]>;
   operatorsByBond: Record<string, AutochessOperator[]>;
   bonds: AutochessBond[];
   bands: AutochessBand[];
-  enemyTypeDict: Record<AutochessEnemyTypeKey, string>;
+  enemyTypeDict: Partial<Record<AutochessEnemyTypeKey, string>>;
   enemyGroups: AutochessEnemyGroup[];
   effectInfoDataDict: Record<string, AutochessEffectInfo>;
   enemyGains: AutochessEnemyGainGroup[];
